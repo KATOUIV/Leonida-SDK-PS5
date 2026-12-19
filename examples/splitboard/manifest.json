@@ -1,0 +1,10 @@
+{
+  "id": "org.example.splitboard",
+  "name": "Split Board",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.lua",
+  "description": "Hold L1 + R1 and tap R3 to start or complete a lap. Tap L2 for older laps, R2 for newer laps or click the touchpad to reset. Keeps 32 laps and your session best.",
+  "permissions": ["input.read", "graphics.draw"]
+}

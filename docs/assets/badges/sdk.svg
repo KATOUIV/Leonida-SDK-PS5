@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="93" height="24" viewBox="0 0 93 24" role="img" aria-label="SDK 0.1.0">
+  <title>SDK 0.1.0</title>
+  <rect width="93" height="24" rx="5" fill="#303947"/>
+  <path d="M44 0H88q5 0 5 5v14q0 5-5 5H44Z" fill="#245edb"/>
+  <g font-family="Verdana, DejaVu Sans, sans-serif" font-size="12" text-anchor="middle" fill="#fff">
+    <text x="22.0" y="16.3">SDK</text>
+    <text x="68.5" y="16.3" font-weight="600">0.1.0</text>
+  </g>
+</svg>

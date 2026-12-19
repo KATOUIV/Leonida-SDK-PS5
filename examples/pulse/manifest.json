@@ -1,0 +1,10 @@
+{
+  "id": "org.example.pulse",
+  "name": "Pulse",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.luau",
+  "description": "A compact player status display with health loss, six wanted segments and explicit gaps for missing readings.",
+  "permissions": ["player.read", "graphics.draw"]
+}

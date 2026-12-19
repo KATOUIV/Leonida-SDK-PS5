@@ -1,0 +1,10 @@
+{
+  "id": "org.example.gauge",
+  "name": "Gauge",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.luau",
+  "description": "A circular speedometer with a 240 km/h dial and a digital readout that keeps counting beyond the scale.",
+  "permissions": ["player.read", "vehicle.read", "graphics.draw"]
+}

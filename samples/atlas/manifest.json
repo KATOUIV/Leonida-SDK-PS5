@@ -1,0 +1,9 @@
+{
+  "id":"org.example.atlas",
+  "name":"Atlas",
+  "author":"Leonida SDK examples",
+  "version":"0.1.0",
+  "entry":"main.lua",
+  "sdk":"0.1.0",
+  "permissions":["graphics.assets","graphics.draw","input.read","world.read","player.read","blip.write"]
+}

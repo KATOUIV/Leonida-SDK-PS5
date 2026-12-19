@@ -1,0 +1,21 @@
+{
+  "grants":["player.read","vehicle.read","graphics.draw"],
+  "steps":[
+    {"op":"start"},
+    {"op":"tick","time":0,"snapshot":{
+      "player":{"id":"p1","position":{"x":0,"y":0,"z":2},"vehicle":"v1","seat":0},
+      "vehicles":{"v1":{"speed":10}},
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990}
+    }},
+    {"op":"draw","time":0,"width":1280,"height":720},
+    {"op":"tick","time":20,"snapshot":{"safeArea":{"x":60,"y":45,"width":1800,"height":990},"vehicles":{"v1":{"speed":25}}}},
+    {"op":"draw","time":25,"width":1280,"height":720},
+    {"op":"grants","grants":["player.read","graphics.draw"]},
+    {"op":"tick","time":40},
+    {"op":"draw","time":45,"width":1280,"height":720},
+    {"op":"grants","grants":["player.read","vehicle.read","graphics.draw"]},
+    {"op":"tick","time":60,"snapshot":{"player":{"vehicle":false}}},
+    {"op":"draw","time":65,"width":1280,"height":720},
+    {"op":"stop"}
+  ]
+}

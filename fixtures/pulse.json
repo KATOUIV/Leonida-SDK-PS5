@@ -1,0 +1,79 @@
+{
+  "grants": ["player.read", "graphics.draw"],
+  "steps": [
+    {"op":"start"},
+    {"op":"tick","time":0,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},
+      "player":{"id":"a","health":120,"maxHealth":120,"wanted":0,"maxWanted":6}
+    }},
+    {"op":"draw","time":0,"width":1920,"height":1080},
+
+    {"op":"tick","time":400,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},
+      "player":{"id":"a","health":84,"maxHealth":120,"wanted":3,"maxWanted":6}
+    }},
+    {"op":"draw","time":400,"width":1920,"height":1080},
+
+    {"op":"tick","time":1800,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},
+      "player":{"id":"a","health":84,"maxHealth":120,"wanted":3,"maxWanted":6}
+    }},
+    {"op":"draw","time":1800,"width":1920,"height":1080},
+
+    {"op":"tick","time":2000,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},
+      "player":{"id":"a","health":24,"maxHealth":120,"wanted":6,"maxWanted":6}
+    }},
+    {"op":"draw","time":2000,"width":1920,"height":1080},
+
+    {"op":"tick","time":2100,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},
+      "player":{"id":"b","health":12,"maxHealth":120,"wanted":1,"maxWanted":5}
+    }},
+    {"op":"draw","time":2100,"width":1920,"height":1080},
+
+    {"op":"tick","time":2200,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},
+      "player":{"id":"b","health":0,"maxHealth":120,"wanted":0,"maxWanted":0}
+    }},
+    {"op":"draw","time":2200,"width":1920,"height":1080},
+
+    {"op":"tick","time":2300,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},"player":false
+    }},
+    {"op":"draw","time":2300,"width":1920,"height":1080},
+
+    {"op":"tick","time":2400,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},
+      "player":{"id":"c","health":75,"maxHealth":100,"wanted":2,"maxWanted":6}
+    }},
+    {"op":"draw","time":2400,"width":1920,"height":1080},
+
+    {"op":"grants","grants":["graphics.draw"]},
+    {"op":"tick","time":2500,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},
+      "player":{"id":"c","health":64,"maxHealth":100,"wanted":4,"maxWanted":6}
+    }},
+    {"op":"draw","time":2500,"width":1920,"height":1080},
+
+    {"op":"grants","grants":["player.read","graphics.draw"]},
+    {"op":"tick","time":2600,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},
+      "player":{"id":"c","health":41,"maxHealth":100,"wanted":4,"maxWanted":6}
+    }},
+    {"op":"draw","time":2600,"width":1920,"height":1080},
+
+    {"op":"tick","time":2700,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},
+      "player":{"id":"c","wanted":5,"maxWanted":6}
+    }},
+    {"op":"draw","time":2700,"width":1920,"height":1080},
+
+    {"op":"tick","time":2800,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},
+      "player":{"id":"c","health":35,"maxHealth":100}
+    }},
+    {"op":"draw","time":2800,"width":1920,"height":1080},
+    {"op":"stop"}
+  ]
+}

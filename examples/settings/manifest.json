@@ -1,0 +1,9 @@
+{
+  "id": "org.example.settings",
+  "name": "Trip counter",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.lua",
+  "permissions": ["storage.read", "storage.write"]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "org.example.truce",
+  "name": "Truce",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.lua",
+  "description": "Toggle a temporary cap on new stars and separately request an end to an ordinary pursuit.",
+  "permissions": ["graphics.draw", "input.read", "player.read", "player.wanted"]
+}

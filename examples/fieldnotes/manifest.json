@@ -1,0 +1,10 @@
+{
+  "id": "org.example.fieldnotes",
+  "name": "Field Notes",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.lua",
+  "description": "Scout a campsite and keep track of your car. Hold L1 + L2 with R1 released and tap Square to mark or move the site, Cross to confirm or reopen it, Triangle to track a car or stop tracking, and Circle to clear both markers.",
+  "permissions": ["blip.write", "input.read", "player.read", "vehicle.read"]
+}

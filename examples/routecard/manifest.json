@@ -1,0 +1,10 @@
+{
+  "id": "org.example.routecard",
+  "name": "Route Card",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.lua",
+  "description": "Track straight-line map distance and progress since choosing a waypoint.",
+  "permissions": ["graphics.draw", "player.read", "world.read"]
+}

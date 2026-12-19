@@ -1,0 +1,6642 @@
+{
+  "profile": {
+    "name": "Leonida SDK",
+    "version": "0.1.0",
+    "status": "proposed",
+    "runtime": "not-shipped",
+    "mode": "story",
+    "languages": [
+      "Lua 5.4",
+      "Luau"
+    ],
+    "import": "@leonida/sdk",
+    "phases": {
+      "start": "Load the entry module, seal subscriptions, call start handlers once.",
+      "tick": "Read one snapshot, apply input edges, enqueue requests and consume completions.",
+      "draw": "Build an ordered display list from an immutable snapshot. No gameplay writes or waits.",
+      "stop": "Bounded final cleanup. No new tasks, resources or writes."
+    },
+    "errors": {
+      "INVALID_ARGUMENT": "Invalid type, value, range or combination. Fix the caller.",
+      "WRONG_PHASE": "Operation not allowed in this phase. Move it to an allowed callback.",
+      "UNSUPPORTED": "Feature absent in this host or version. Choose a fallback.",
+      "DENIED": "Capability not requested, not granted or revoked. Do not retry automatically.",
+      "NOT_READY": "No valid snapshot or result yet. Check on a later tick.",
+      "STALE_HANDLE": "Object identity or generation changed. Acquire a new reference.",
+      "NOT_FOUND": "Named resource or object does not exist.",
+      "NOT_OWNED": "Caller has no authority over this resource.",
+      "LIMIT": "Quota exceeded. Reduce use before retrying.",
+      "BUSY": "A conflicting operation is pending. Wait for its completion.",
+      "CANCELLED": "Work interrupted before commit. Discard its pending state.",
+      "TIMEOUT": "Deadline passed. Check current state before retrying.",
+      "CONFLICT": "A different owner or changed precondition prevents this operation.",
+      "IO": "Local asset or private storage operation failed.",
+      "INTERNAL": "Unexpected host failure. Stop this operation and report the public error."
+    },
+    "alsoRequires": {
+      "Input.focus": [
+        "input.read"
+      ]
+    },
+    "implicitErrors": [
+      "INVALID_ARGUMENT",
+      "WRONG_PHASE",
+      "UNSUPPORTED",
+      "DENIED",
+      "LIMIT",
+      "INTERNAL"
+    ],
+    "limits": {
+      "package": {
+        "manifestBytes": 16384,
+        "sourceFileBytes": 131072,
+        "sourceBytes": 1048576,
+        "assetFileBytes": 8388608,
+        "assetBytes": 33554432,
+        "files": 256,
+        "pathBytes": 160,
+        "segments": 8
+      },
+      "script": {
+        "vmBytes": 8388608,
+        "activeTasks": 32,
+        "terminalTasks": 64,
+        "leases": 64,
+        "subscriptions": 64,
+        "timers": 32,
+        "commandsPerTick": 32,
+        "logsPerSecond": 10,
+        "logBytes": 512,
+        "tickMs": 4,
+        "drawMs": 3,
+        "startMs": 50,
+        "stopMs": 10
+      },
+      "storage": {
+        "totalBytes": 1048576,
+        "valueBytes": 65536,
+        "keyBytes": 64,
+        "maxDepth": 16
+      },
+      "gameplay": {
+        "peds": 12,
+        "vehicles": 8,
+        "objects": 48,
+        "blips": 24,
+        "audioLoops": 4,
+        "audioOneShots": 8,
+        "particleLoops": 8,
+        "burstsPerSecond": 8,
+        "activeProbes": 4,
+        "activeSpawns": 2,
+        "nearbyResults": 64,
+        "inventoryEntries": 128
+      },
+      "draw": {
+        "measurements": 64,
+        "commands": 512,
+        "glyphs": 4096,
+        "geometryPoints": 4096,
+        "stackDepth": 16,
+        "textures": 16,
+        "textureEdge": 2048,
+        "textureBytes": 16777216,
+        "fonts": 4,
+        "fontFileBytes": 2097152,
+        "assetTasks": 4
+      }
+    }
+  },
+  "capabilities": {
+    "ai.command": "Direct voluntary movement of owned non-player characters.",
+    "ai.read": "Observe the calling mod’s active character directives.",
+    "animation.play": "Play animations on owned characters.",
+    "animation.player": "Play interruptible animations on the local character.",
+    "animation.read": "Observe public clip state.",
+    "audio.play": "Play public sound cues with bounded volume and range.",
+    "blip.write": "Create temporary map markers without editing story markers.",
+    "camera.control": "Temporarily control the story camera.",
+    "camera.read": "Read the active view and project points.",
+    "entity.appearance": "Override visibility or opacity of this mod’s entities.",
+    "entity.delete": "Remove an entity created by this mod.",
+    "entity.move": "Move or attach entities owned by this mod.",
+    "entity.read": "Read identity, pose and visible state of streamed entities.",
+    "graphics.assets": "Load and release validated PNG images and TTF fonts in this mod's assets/ directory.",
+    "graphics.draw": "Read the story viewport, measure text and submit the mod's own 2D drawing list.",
+    "hud.notify": "Display bounded, attributed notices and prompts.",
+    "hud.visibility": "Temporarily hide nonessential story HUD components.",
+    "input.focus": "Request temporary controller focus. A visible menu can also reserve the D-pad, Cross and Circle and play interface sounds on supported hosts.",
+    "input.read": "Observe the local player's routed controller snapshot in story mode.",
+    "inventory.equip": "Temporarily equip a compatible public item already held.",
+    "inventory.grant": "Lend temporary non-story items and manage the calling mod’s loaned quantities.",
+    "inventory.read": "Read public inventory entries on the player or owned characters.",
+    "object.read": "Read prop state.",
+    "object.spawn": "Create temporary props from public models.",
+    "object.write": "Temporarily adjust owned prop collision and scale.",
+    "particle.play": "Play local cosmetic particle effects.",
+    "ped.read": "Read visible characters and occupancy.",
+    "ped.spawn": "Create temporary non-story characters.",
+    "ped.write": "Modify health, appearance and protection of owned characters.",
+    "physics.read": "Read motion and contact state.",
+    "physics.write": "Apply bounded forces to owned dynamic objects and unoccupied vehicles.",
+    "player.control": "Temporarily restrict character movement or actions while playing.",
+    "player.health": "Restore the current local character’s health or armour.",
+    "player.protect": "Grant reversible protection to the current local character.",
+    "player.read": "Read the local character, occupancy, controls and pursuit state.",
+    "player.seat": "Move the local character into a free seat or request a safe exit.",
+    "player.teleport": "Relocate the local character or their driven vehicle after a landing check.",
+    "player.wanted": "Change story pursuit state or temporarily limit its severity.",
+    "route.display": "Temporarily show navigation guidance and read its progress.",
+    "route.plan": "Calculate bounded road or walking routes between world points.",
+    "storage.read": "Read settings owned by this installed package.",
+    "storage.write": "Persist or remove JSON values in this package's private store.",
+    "vehicle.appearance": "Override paint, wheels and styling on owned vehicles.",
+    "vehicle.read": "Read streamed vehicle motion, occupancy and condition.",
+    "vehicle.repair": "Repair owned vehicles or the vehicle currently driven by the player.",
+    "vehicle.spawn": "Create temporary vehicles from public models.",
+    "vehicle.write": "Control operating state of owned vehicles.",
+    "world.query": "Request bounded collision, ground and line-of-sight queries.",
+    "world.read": "Read public time, weather, the map waypoint and nearby entities.",
+    "world.time": "Temporarily override the clock, advance story time or slow simulation.",
+    "world.weather": "Temporarily override ordinary weather."
+  },
+  "types": {
+    "AiAction": {
+      "kind": "enum",
+      "values": [
+        "walk",
+        "follow",
+        "wait",
+        "drive",
+        "enter",
+        "leave",
+        "patrol"
+      ],
+      "doc": "Movement intent scheduled by this mod."
+    },
+    "AiState": {
+      "kind": "record",
+      "fields": {
+        "action": "AiAction",
+        "destination": "Vec3?",
+        "blocked": "boolean"
+      },
+      "doc": "Current owned intent. Destination can be absent while following or waiting."
+    },
+    "AnimationLayer": {
+      "kind": "enum",
+      "values": [
+        "fullBody",
+        "upperBody",
+        "face"
+      ],
+      "doc": "Character animation channel. Full body also claims the upper body channel."
+    },
+    "AnimationSpec": {
+      "kind": "record",
+      "fields": {
+        "clip": "string",
+        "layer": "AnimationLayer?",
+        "rate": "number?",
+        "loop": "boolean?",
+        "blendMs": "integer?"
+      },
+      "doc": "Public clip name. Defaults fullBody, rate 1, loop false and blend 200 ms. Rate 0.25–2 and blend 0–2000 ms."
+    },
+    "AnimationState": {
+      "kind": "record",
+      "fields": {
+        "clip": "string",
+        "progress": "number",
+        "rate": "number",
+        "looping": "boolean"
+      },
+      "doc": "Current normalized cycle progress 0–1, clip identifier, rate and looping state."
+    },
+    "AssetInfo": {
+      "kind": "record",
+      "fields": {
+        "kind": "AssetKind",
+        "id": "string",
+        "label": "string",
+        "tags": "string[]"
+      },
+      "doc": "Public content metadata for this host profile. Use id in matching fields and label only for presentation."
+    },
+    "AssetKind": {
+      "kind": "enum",
+      "values": [
+        "ped",
+        "vehicle",
+        "object",
+        "animation",
+        "audio",
+        "particle",
+        "blip",
+        "item",
+        "outfit"
+      ],
+      "doc": "Public content groups announced by the host. A name is a logical identifier, never an address or a file path."
+    },
+    "Attachment": {
+      "kind": "record",
+      "fields": {
+        "offset": "Vec3",
+        "rotation": "Vec3",
+        "socket": "string?"
+      },
+      "doc": "Parent-local pose in metres and degrees. Optional public socket name, default parent origin."
+    },
+    "AudioOptions": {
+      "kind": "record",
+      "fields": {
+        "volume": "number?",
+        "pitch": "number?",
+        "radius": "number?"
+      },
+      "doc": "Volume 0–1, default 0.7. Pitch multiplier 0.5–2, default 1. Spatial radius 1–100 m, default 25."
+    },
+    "BlipIcon": {
+      "kind": "enum",
+      "values": [
+        "pin",
+        "car",
+        "character",
+        "shop",
+        "flag",
+        "star",
+        "circle"
+      ],
+      "doc": "Portable map marker symbols."
+    },
+    "BlipStyle": {
+      "kind": "record",
+      "fields": {
+        "icon": "BlipIcon",
+        "sprite": "string?",
+        "label": "string",
+        "color": "Color",
+        "scale": "number?",
+        "nearbyOnly": "boolean?"
+      },
+      "doc": "Plain label of 1–48 characters. Scale 0.5–2, default 1. Nearby only defaults to false. Optional sprite selects blip.0001 through blip.1609. Keep icon for previews."
+    },
+    "Bounds3": {
+      "kind": "record",
+      "fields": {
+        "minimum": "Vec3",
+        "maximum": "Vec3"
+      },
+      "doc": "Axis-aligned local bounding box in metres relative to the entity origin."
+    },
+    "CameraKey": {
+      "kind": "record",
+      "fields": {
+        "view": "CameraView",
+        "timeMs": "integer"
+      },
+      "doc": "Absolute offset from path start in milliseconds, 0–60000."
+    },
+    "CameraProjection": {
+      "kind": "record",
+      "fields": {
+        "point": "Vec2",
+        "depth": "number",
+        "inside": "boolean"
+      },
+      "doc": "Normalized viewport position, top-left origin, positive depth in metres and a viewport inclusion flag."
+    },
+    "CameraRay": {
+      "kind": "record",
+      "fields": {
+        "origin": "Vec3",
+        "direction": "Vec3"
+      },
+      "doc": "World ray from the active view with a unit direction."
+    },
+    "CameraView": {
+      "kind": "record",
+      "fields": {
+        "pose": "Pose",
+        "fov": "number"
+      },
+      "doc": "Camera world pose and vertical field of view from 20 to 100 degrees."
+    },
+    "CatalogPage": {
+      "kind": "record",
+      "fields": {
+        "items": "AssetInfo[]",
+        "nextCursor": "string?"
+      },
+      "doc": "Page of up to 32 entries in stable id order. Missing nextCursor means the last page."
+    },
+    "ClockTime": {
+      "kind": "record",
+      "fields": {
+        "hour": "integer",
+        "minute": "integer",
+        "second": "integer"
+      },
+      "doc": "24-hour local story time. Hour 0–23, minute and second 0–59."
+    },
+    "Color": {
+      "kind": "record",
+      "fields": {
+        "r": "integer",
+        "g": "integer",
+        "b": "integer",
+        "a": "integer"
+      },
+      "doc": "Straight RGBA channels, 0 to 255 inclusive."
+    },
+    "DrawHandler": {
+      "kind": "callback",
+      "params": {
+        "frame": "Frame"
+      },
+      "doc": "Build a fresh display list for the current frame."
+    },
+    "DrawUsage": {
+      "kind": "record",
+      "fields": {
+        "commands": "integer",
+        "glyphs": "integer",
+        "points": "integer",
+        "measurements": "integer",
+        "depth": "integer"
+      },
+      "doc": "Counts already used by this mod in the current draw pass. Depth is the current callback's saved state count."
+    },
+    "EntityKind": {
+      "kind": "enum",
+      "values": [
+        "ped",
+        "vehicle",
+        "object"
+      ],
+      "doc": "Public entity family. Each live reference has exactly one kind."
+    },
+    "EntityRef": {
+      "kind": "handle",
+      "doc": "Common world reference. Obtain it from a typed reference or a spatial query. Conversion preserves ownership and identity."
+    },
+    "Error": {
+      "kind": "record",
+      "fields": {
+        "code": "ErrorCode",
+        "message": "string",
+        "operation": "string",
+        "retryable": "boolean"
+      },
+      "doc": "Public error. Branch on code, never parse the message. Operation is a dotted API name."
+    },
+    "ErrorCode": {
+      "kind": "enum",
+      "values": [
+        "INVALID_ARGUMENT",
+        "WRONG_PHASE",
+        "UNSUPPORTED",
+        "DENIED",
+        "NOT_READY",
+        "STALE_HANDLE",
+        "NOT_FOUND",
+        "NOT_OWNED",
+        "LIMIT",
+        "BUSY",
+        "CANCELLED",
+        "TIMEOUT",
+        "CONFLICT",
+        "IO",
+        "INTERNAL"
+      ],
+      "doc": "Stable machine value. See the profile for recovery."
+    },
+    "FocusOptions": {
+      "kind": "record",
+      "fields": {
+        "capture": "boolean?",
+        "sounds": "boolean?"
+      },
+      "doc": "Both default to false. With the menu controls extension, capture reserves D-pad, Cross and Circle for a visible focused panel. Sounds enable navigation, adjust, select and back clicks. Older hosts ignore both options."
+    },
+    "FontRef": {
+      "kind": "handle",
+      "doc": "Owned immutable typeface returned by Font.load. Omit TextStyle.font to use the built-in face."
+    },
+    "ForceSpace": {
+      "kind": "enum",
+      "values": [
+        "world",
+        "localAxes"
+      ],
+      "doc": "Use world axes or the body axes at commit."
+    },
+    "Frame": {
+      "kind": "record",
+      "fields": {
+        "delta": "number",
+        "time": "number",
+        "width": "integer",
+        "height": "integer"
+      },
+      "doc": "Elapsed seconds, monotonic milliseconds, width and height in 1080p reference points."
+    },
+    "GradientAxis": {
+      "kind": "enum",
+      "values": [
+        "horizontal",
+        "vertical"
+      ],
+      "doc": "Interpolation direction in local coordinates, left to right or top to bottom."
+    },
+    "HudPart": {
+      "kind": "enum",
+      "values": [
+        "radar",
+        "speedometer",
+        "reticle"
+      ],
+      "doc": "Optional story HUD elements. Protected prompts and accessibility indicators cannot be hidden."
+    },
+    "InventoryEntry": {
+      "kind": "record",
+      "fields": {
+        "item": "string",
+        "category": "ItemCategory",
+        "count": "integer",
+        "loaned": "integer",
+        "equipped": "boolean"
+      },
+      "doc": "Visible total count, portion still on loan from this mod and current equipped state."
+    },
+    "ItemCategory": {
+      "kind": "enum",
+      "values": [
+        "tool",
+        "consumable",
+        "equipment",
+        "accessory"
+      ],
+      "doc": "Public inventory categories excluding progress, currency and story keys."
+    },
+    "Json": {
+      "kind": "json",
+      "doc": "A boolean, finite number, UTF-8 string, dense list or string-keyed object composed of the same values. No null or cycles."
+    },
+    "Lease": {
+      "kind": "handle",
+      "doc": "Owned reversible change. Releasing it restores the prior state only if this mod still owns that change."
+    },
+    "LightMode": {
+      "kind": "enum",
+      "values": [
+        "automatic",
+        "off",
+        "low",
+        "high"
+      ],
+      "doc": "Headlight setting for compatible vehicles."
+    },
+    "MotionState": {
+      "kind": "record",
+      "fields": {
+        "velocity": "Vec3",
+        "angularVelocity": "Vec3",
+        "grounded": "boolean",
+        "submerged": "number"
+      },
+      "doc": "World velocity in m/s, angular velocity in degrees/s, ground contact and submerged fraction 0–1."
+    },
+    "NativeInfo": {
+      "kind": "record",
+      "fields": {
+        "name": "string",
+        "operation": "string",
+        "capability": "string?",
+        "since": "string"
+      },
+      "doc": "Reviewed public alias to an existing SDK operation. Its presence does not confer permission to call that operation."
+    },
+    "NoticeTone": {
+      "kind": "enum",
+      "values": [
+        "info",
+        "success",
+        "warning"
+      ],
+      "doc": "Display treatment for attributed messages."
+    },
+    "ObjectRef": {
+      "kind": "handle",
+      "doc": "Generation-checked world prop. Map geometry is excluded."
+    },
+    "ObjectSpawn": {
+      "kind": "record",
+      "fields": {
+        "model": "string",
+        "pose": "Pose",
+        "dynamic": "boolean?"
+      },
+      "doc": "Public prop model and requested world pose. Static by default. Dynamic requires a physics-capable model."
+    },
+    "OutfitChoice": {
+      "kind": "record",
+      "fields": {
+        "slot": "string",
+        "item": "string",
+        "tint": "integer?"
+      },
+      "doc": "Compatible public clothing slot and item. Tint index 0–31, default 0."
+    },
+    "PadButton": {
+      "kind": "enum",
+      "values": [
+        "cross",
+        "circle",
+        "square",
+        "triangle",
+        "dpadUp",
+        "dpadRight",
+        "dpadDown",
+        "dpadLeft",
+        "l1",
+        "r1",
+        "l2",
+        "r2",
+        "l3",
+        "r3",
+        "touchpad"
+      ],
+      "doc": "Physical controller buttons. The touchpad reports a click only. Triggers use a digital threshold with hysteresis."
+    },
+    "PadStick": {
+      "kind": "enum",
+      "values": [
+        "left",
+        "right"
+      ],
+      "doc": "Analog stick. Positive axes point right and down."
+    },
+    "PadTrigger": {
+      "kind": "enum",
+      "values": [
+        "l2",
+        "r2"
+      ],
+      "doc": "Analog trigger with normalized travel."
+    },
+    "ParticleStyle": {
+      "kind": "record",
+      "fields": {
+        "scale": "number?",
+        "tint": "Color?",
+        "intensity": "number?"
+      },
+      "doc": "Scale 0.1–3, intensity 0–1, defaults 1. Optional tint only for colourable effects."
+    },
+    "PedRef": {
+      "kind": "handle",
+      "doc": "Generation-checked character in the streamed world, including the local character."
+    },
+    "PedSpawn": {
+      "kind": "record",
+      "fields": {
+        "model": "string",
+        "position": "Vec3",
+        "heading": "number?"
+      },
+      "doc": "Public character model and ground point. Heading defaults to 0 degrees."
+    },
+    "PlayerControl": {
+      "kind": "enum",
+      "values": [
+        "movement",
+        "attack",
+        "enterVehicle",
+        "jump",
+        "sprint"
+      ],
+      "doc": "Gameplay control group. System, pause and mod management controls cannot be blocked."
+    },
+    "Pose": {
+      "kind": "record",
+      "fields": {
+        "position": "Vec3",
+        "rotation": "Vec3"
+      },
+      "doc": "World position in metres and Euler rotation in degrees. Rotation components are pitch, roll and heading."
+    },
+    "ProbeResult": {
+      "kind": "record",
+      "fields": {
+        "hit": "SurfaceHit?"
+      },
+      "doc": "A completed query. Missing hit means the loaded region contained no matching surface."
+    },
+    "PursuitState": {
+      "kind": "record",
+      "fields": {
+        "level": "integer",
+        "maximum": "integer",
+        "active": "boolean?",
+        "searching": "boolean?"
+      },
+      "doc": "Level and maximum are nonnegative star counts. Active and searching are absent without separate observations. Never infer them from the stars."
+    },
+    "RayQuery": {
+      "kind": "record",
+      "fields": {
+        "origin": "Vec3",
+        "target": "Vec3",
+        "ignore": "EntityRef?",
+        "includeWater": "boolean?"
+      },
+      "doc": "Segment of length 0.01–200 m. Optional entity to skip, water excluded by default."
+    },
+    "Rect": {
+      "kind": "record",
+      "fields": {
+        "x": "number",
+        "y": "number",
+        "width": "number",
+        "height": "number"
+      },
+      "doc": "Upper left corner and nonnegative dimensions in reference points."
+    },
+    "RouteMode": {
+      "kind": "enum",
+      "values": [
+        "walking",
+        "driving"
+      ],
+      "doc": "Navigation profile for a planned path."
+    },
+    "RoutePlan": {
+      "kind": "record",
+      "fields": {
+        "mode": "RouteMode",
+        "points": "Vec3[]",
+        "distance": "number",
+        "durationMs": "integer"
+      },
+      "doc": "Immutable public polyline with 2–256 points. Total distance in metres and approximate duration in milliseconds."
+    },
+    "RouteProgress": {
+      "kind": "record",
+      "fields": {
+        "nextIndex": "integer",
+        "remaining": "number",
+        "offRoute": "boolean",
+        "arrived": "boolean"
+      },
+      "doc": "One-based next point, estimated remaining metres and status. At arrival the index is the final point."
+    },
+    "SpatialQuery": {
+      "kind": "record",
+      "fields": {
+        "origin": "Vec3",
+        "radius": "number",
+        "kind": "EntityKind?",
+        "limit": "integer?",
+        "ownedOnly": "boolean?"
+      },
+      "doc": "Radius 0.1–150 m. Default all kinds, nearest 32, ownedOnly false. Maximum 64 results."
+    },
+    "StartHandler": {
+      "kind": "callback",
+      "params": {},
+      "doc": "Called once after successful entry evaluation."
+    },
+    "StopHandler": {
+      "kind": "callback",
+      "params": {
+        "reason": "string"
+      },
+      "doc": "Best effort. Reason is stopped, reload, fault, session or shutdown."
+    },
+    "Subscription": {
+      "kind": "handle",
+      "doc": "An event or timer registration local to this generation."
+    },
+    "SurfaceHit": {
+      "kind": "record",
+      "fields": {
+        "point": "Vec3",
+        "normal": "Vec3",
+        "water": "boolean",
+        "entity": "EntityRef?"
+      },
+      "doc": "World contact in metres with unit surface normal and an optional public entity. Static geometry has no entity."
+    },
+    "Task": {
+      "kind": "handle",
+      "doc": "Task<T> represents a pending or retained typed result. Only the creating VM may consume it."
+    },
+    "TaskState": {
+      "kind": "enum",
+      "values": [
+        "pending",
+        "succeeded",
+        "failed",
+        "cancelled"
+      ],
+      "doc": "A terminal state cannot transition again."
+    },
+    "TeleportOptions": {
+      "kind": "record",
+      "fields": {
+        "heading": "number?",
+        "takeVehicle": "boolean?",
+        "timeoutMs": "integer?"
+      },
+      "doc": "Heading in degrees, default preserve. Take the driven vehicle by default. Timeout 250–10000 ms, default 2500. False requires being on foot."
+    },
+    "TextAlign": {
+      "kind": "enum",
+      "values": [
+        "left",
+        "center",
+        "right"
+      ],
+      "doc": "Horizontal anchor on each line. Vertical anchor is always the top of the first line box."
+    },
+    "TextMetrics": {
+      "kind": "record",
+      "fields": {
+        "width": "number",
+        "height": "number",
+        "baseline": "number",
+        "lines": "integer",
+        "glyphs": "integer",
+        "truncated": "boolean"
+      },
+      "doc": "Maximum retained line width, total line box height and first baseline offset in local points, line count, glyph charge and whether content was omitted."
+    },
+    "TextOverflow": {
+      "kind": "enum",
+      "values": [
+        "clip",
+        "ellipsis",
+        "wrap"
+      ],
+      "doc": "Clip at the width limit, fit a trailing ellipsis, or continue on the next line."
+    },
+    "TextStyle": {
+      "kind": "record",
+      "fields": {
+        "font": "FontRef?",
+        "size": "number?",
+        "align": "TextAlign?",
+        "maxWidth": "number?",
+        "overflow": "TextOverflow?",
+        "maxLines": "integer?",
+        "lineHeight": "number?"
+      },
+      "doc": "Built-in face at 24 points, left aligned. Width is unlimited unless specified. Overflow defaults to clip. Line height defaults to 1.25 times size. At most 32 lines."
+    },
+    "TextureRef": {
+      "kind": "handle",
+      "doc": "Owned immutable image returned by Texture.load. Valid until released or the mod stops."
+    },
+    "TextureSize": {
+      "kind": "record",
+      "fields": {
+        "width": "integer",
+        "height": "integer"
+      },
+      "doc": "Source dimensions in whole pixels, independent of the screen and transform."
+    },
+    "Tick": {
+      "kind": "record",
+      "fields": {
+        "delta": "number",
+        "time": "number",
+        "sequence": "integer"
+      },
+      "doc": "Elapsed seconds since last simulation callback, monotonic milliseconds and increasing snapshot number."
+    },
+    "TickHandler": {
+      "kind": "callback",
+      "params": {
+        "tick": "Tick"
+      },
+      "doc": "Called once per new simulation snapshot."
+    },
+    "TimerHandler": {
+      "kind": "callback",
+      "params": {
+        "tick": "Tick"
+      },
+      "doc": "Called in tick phase. Missed intervals coalesce."
+    },
+    "TravelOptions": {
+      "kind": "record",
+      "fields": {
+        "speed": "number?",
+        "radius": "number?",
+        "timeoutMs": "integer?"
+      },
+      "doc": "Walking speed 0.5–6 m/s, default 1.5. Driving speed 1–30 m/s, default 12. Arrival radius 0.5–10 m, default 2. Timeout 1000–60000 ms, default 20000."
+    },
+    "Vec2": {
+      "kind": "record",
+      "fields": {
+        "x": "number",
+        "y": "number"
+      },
+      "doc": "Finite pair. Drawing uses reference points."
+    },
+    "Vec3": {
+      "kind": "record",
+      "fields": {
+        "x": "number",
+        "y": "number",
+        "z": "number"
+      },
+      "doc": "Finite triple. World positions use metres."
+    },
+    "VehicleClass": {
+      "kind": "enum",
+      "values": [
+        "car",
+        "motorcycle",
+        "bicycle",
+        "truck",
+        "boat",
+        "aircraft",
+        "trailer",
+        "other"
+      ],
+      "doc": "Broad display class. Availability of a class does not permit spawning it."
+    },
+    "VehicleCondition": {
+      "kind": "record",
+      "fields": {
+        "body": "number",
+        "engine": "number?",
+        "fuel": "number?",
+        "driveable": "boolean"
+      },
+      "doc": "Body, engine and fuel use normalized fractions from 0 to 1. Missing systems are absent."
+    },
+    "VehiclePaint": {
+      "kind": "record",
+      "fields": {
+        "primary": "Color",
+        "secondary": "Color?",
+        "gloss": "number?"
+      },
+      "doc": "Opaque body paints. Secondary defaults to primary. Gloss 0–1, default preserve."
+    },
+    "VehicleRef": {
+      "kind": "handle",
+      "doc": "Generation-checked vehicle in the streamed world."
+    },
+    "VehicleSeat": {
+      "kind": "record",
+      "fields": {
+        "index": "integer",
+        "occupant": "PedRef?",
+        "available": "boolean"
+      },
+      "doc": "Zero-based logical index. An empty reserved seat has no occupant and is unavailable."
+    },
+    "VehicleSpawn": {
+      "kind": "record",
+      "fields": {
+        "model": "string",
+        "position": "Vec3",
+        "heading": "number?"
+      },
+      "doc": "Public road vehicle model and intended surface point. Heading defaults to 0 degrees. Spawn does not automatically seat anyone."
+    },
+    "VehicleStyle": {
+      "kind": "record",
+      "fields": {
+        "slot": "string",
+        "variant": "string"
+      },
+      "doc": "Public compatible part variant in one public customization slot."
+    },
+    "VitalStats": {
+      "kind": "record",
+      "fields": {
+        "health": "integer",
+        "maxHealth": "integer",
+        "armour": "integer?",
+        "maxArmour": "integer?",
+        "alive": "boolean"
+      },
+      "doc": "Current and maximum health in character points. Armour fields are absent together when unobserved. Zero is a measured value."
+    },
+    "WeatherKind": {
+      "kind": "enum",
+      "values": [
+        "clear",
+        "cloudy",
+        "overcast",
+        "rain",
+        "storm",
+        "fog",
+        "other"
+      ],
+      "doc": "Normalized weather categories. Other is read-only."
+    },
+    "WeatherState": {
+      "kind": "record",
+      "fields": {
+        "current": "WeatherKind",
+        "next": "WeatherKind?",
+        "blend": "number",
+        "rain": "number"
+      },
+      "doc": "Current category and optional transition destination. Blend and rain intensity are fractions 0–1."
+    }
+  },
+  "modules": {
+    "AI": "One movement directive per owned character. Never redirects ambient crowds, mission actors or the player.",
+    "Animation": "Interruptible animation playback. A lease ends automatically when playback finishes.",
+    "Audio": "Public sound effects. Playback follows player mute and volume settings.",
+    "Blip": "Map markers live for the lifetime of their leases.",
+    "Camera": "Snapshot projection and one interruptible scripted view.",
+    "Catalog": "Discover compatible game content by public name. Results are immutable metadata for the selected host profile.",
+    "Color": "Pure helpers for straight-alpha sRGB colors with integer channels in 0..255.",
+    "Debug": "Bounded local diagnostics labelled with the mod ID and phase. Never include personal data.",
+    "Draw": "Immediate 2D commands for a single draw callback. Each callback begins with clean state. Coordinates and lengths use logical points.",
+    "Entity": "Common identity, transforms and lifecycle. Entity references never imply permission to mutate.",
+    "Events": "Ordered registrations. Handlers never yield and do not run concurrently in a VM.",
+    "Font": "Typeface ownership and text layout. The built-in face needs no asset permission.",
+    "Graphics": "Read the latest logical display snapshot. The reference height is 1080 points.",
+    "HUD": "Story HUD changes issued from ticks. Use the drawing modules for custom graphics.",
+    "Input": "Controller snapshots sampled once per story tick. Focus is exclusive only among SDK mods. Optional menu capture never claims system controls.",
+    "Inventory": "Temporary item loans isolated from persistent player inventory and story progression.",
+    "Layout": "Pure 2D geometry in points. Rectangles have nonnegative extents and exclude their right and bottom edges.",
+    "Lease": "Scoped ownership of a reversible change. Releasing a lease never rolls back another owner's newer change.",
+    "Math": "Portable finite vector and layout helpers. Inputs are never mutated.",
+    "Native": "Inspect reviewed aliases for typed operations. There is no generic invocation API. Motion v1 lists two animation aliases. Canvas v4 includes those two among 22 aliases. Status v1 preserves all 22 and adds seven for a total of 29. Game verification is pending.",
+    "Object": "Temporary props. Map buildings and protected mission objects cannot be replaced.",
+    "Particle": "Short cosmetic effects with no damage, collision or persistent world state.",
+    "Ped": "Characters in the streamed world. Commands require an owned non-player character.",
+    "Physics": "Motion snapshots and bounded simulation controls. Story characters cannot receive scripted forces.",
+    "Player": "Local story character. Mutations bind to the character active at submission and cannot follow a character switch.",
+    "Route": "Navigation and display independent of the player’s map waypoint. Guidance never drives the vehicle.",
+    "SDK": "Public host discovery. A capability and an implemented function are separate checks.",
+    "Storage": "Private installed-package settings. A write is durable only after the task succeeds.",
+    "Task": "Nonblocking typed requests. A pending request does not imply a successful change.",
+    "Texture": "Package-local static images with explicit ownership. Source dimensions use pixels.",
+    "Timer": "Timers use active simulation time. Never busy-wait in a callback.",
+    "Vehicle": "Road vehicle creation, telemetry and temporary customization. Occupancy never changes ownership.",
+    "World": "Public observations, environmental changes and bounded queries in story mode."
+  },
+  "operations": {
+    "AI.driveTo": {
+      "permissions": [
+        "ai.command"
+      ],
+      "module": "AI",
+      "name": "driveTo",
+      "signature": "driveTo(ped:PedRef, destination:Vec3, options:TravelOptions?) -> Task<boolean>",
+      "params": {
+        "ped": "PedRef",
+        "destination": "Vec3",
+        "options": "TravelOptions?"
+      },
+      "returns": "Task<boolean>",
+      "capability": "ai.command",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "NOT_FOUND",
+        "BUSY",
+        "TIMEOUT"
+      ],
+      "doc": "Drive an owned vehicle already occupied as driver along public roads. Refuse player passengers. Complete on arrival.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "AI.enter": {
+      "permissions": [
+        "ai.command"
+      ],
+      "module": "AI",
+      "name": "enter",
+      "signature": "enter(ped:PedRef, vehicle:VehicleRef, seat:integer) -> Task<boolean>",
+      "params": {
+        "ped": "PedRef",
+        "vehicle": "VehicleRef",
+        "seat": "integer"
+      },
+      "returns": "Task<boolean>",
+      "capability": "ai.command",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "BUSY",
+        "TIMEOUT"
+      ],
+      "doc": "Walk to and enter a free zero-based seat of an owned vehicle within 15 m. Never replace an occupant.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "AI.follow": {
+      "permissions": [
+        "ai.command"
+      ],
+      "module": "AI",
+      "name": "follow",
+      "signature": "follow(ped:PedRef, target:PedRef, distance:number?) -> Task<Lease>",
+      "params": {
+        "ped": "PedRef",
+        "target": "PedRef",
+        "distance": "number?"
+      },
+      "returns": "Task<Lease>",
+      "capability": "ai.command",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "CONFLICT",
+        "LIMIT"
+      ],
+      "doc": "Follow the local character or another owned character on foot at 1–15 m, default 3. Refuse cycles.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "AI.leave": {
+      "permissions": [
+        "ai.command"
+      ],
+      "module": "AI",
+      "name": "leave",
+      "signature": "leave(ped:PedRef) -> Task<boolean>",
+      "params": {
+        "ped": "PedRef"
+      },
+      "returns": "Task<boolean>",
+      "capability": "ai.command",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "BUSY",
+        "TIMEOUT"
+      ],
+      "doc": "Exit a stopped owned vehicle when safe ground is available.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "AI.patrol": {
+      "permissions": [
+        "ai.command"
+      ],
+      "module": "AI",
+      "name": "patrol",
+      "signature": "patrol(ped:PedRef, points:Vec3[], speed:number?) -> Task<Lease>",
+      "params": {
+        "ped": "PedRef",
+        "points": "Vec3[]",
+        "speed": "number?"
+      },
+      "returns": "Task<Lease>",
+      "capability": "ai.command",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "NOT_FOUND",
+        "CONFLICT",
+        "LIMIT",
+        "TIMEOUT"
+      ],
+      "doc": "Walk a loop through 2–16 reachable local points. Speed 0.5–6 m/s, default 1.5. Stop on lost navigation.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "AI.state": {
+      "permissions": [
+        "ai.read"
+      ],
+      "module": "AI",
+      "name": "state",
+      "signature": "state(ped:PedRef) -> AiState?",
+      "params": {
+        "ped": "PedRef"
+      },
+      "returns": "AiState?",
+      "capability": "ai.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "STALE_HANDLE",
+        "NOT_OWNED"
+      ],
+      "doc": "Read the calling mod’s current intent or nil if idle.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "AI.waitAt": {
+      "permissions": [
+        "ai.command"
+      ],
+      "module": "AI",
+      "name": "waitAt",
+      "signature": "waitAt(ped:PedRef, durationMs:integer) -> Task<Lease>",
+      "params": {
+        "ped": "PedRef",
+        "durationMs": "integer"
+      },
+      "returns": "Task<Lease>",
+      "capability": "ai.command",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "CONFLICT",
+        "LIMIT"
+      ],
+      "doc": "Wait at the current position for 100–60000 ms or until released.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "AI.walkTo": {
+      "permissions": [
+        "ai.command"
+      ],
+      "module": "AI",
+      "name": "walkTo",
+      "signature": "walkTo(ped:PedRef, destination:Vec3, options:TravelOptions?) -> Task<boolean>",
+      "params": {
+        "ped": "PedRef",
+        "destination": "Vec3",
+        "options": "TravelOptions?"
+      },
+      "returns": "Task<boolean>",
+      "capability": "ai.command",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "NOT_FOUND",
+        "BUSY",
+        "TIMEOUT"
+      ],
+      "doc": "Walk to a destination reachable on foot within the local 150 m area. Complete on arrival.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Animation.current": {
+      "permissions": [
+        "animation.read"
+      ],
+      "module": "Animation",
+      "name": "current",
+      "signature": "current(ped:PedRef, layer:AnimationLayer) -> AnimationState?",
+      "params": {
+        "ped": "PedRef",
+        "layer": "AnimationLayer"
+      },
+      "returns": "AnimationState?",
+      "capability": "animation.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "STALE_HANDLE"
+      ],
+      "doc": "Read the current public animation on a layer, or nil when unknown.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Animation.play": {
+      "permissions": [
+        "animation.play"
+      ],
+      "module": "Animation",
+      "name": "play",
+      "signature": "play(ped:PedRef, spec:AnimationSpec) -> Task<Lease>",
+      "params": {
+        "ped": "PedRef",
+        "spec": "AnimationSpec"
+      },
+      "returns": "Task<Lease>",
+      "capability": "animation.play",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "NOT_FOUND",
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "BUSY",
+        "CONFLICT",
+        "LIMIT",
+        "TIMEOUT"
+      ],
+      "doc": "Load a compatible clip and start playback on an owned character. Root motion is disabled.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Animation.playLocal": {
+      "permissions": [
+        "animation.player"
+      ],
+      "module": "Animation",
+      "name": "playLocal",
+      "signature": "playLocal(spec:AnimationSpec) -> Task<Lease>",
+      "params": {
+        "spec": "AnimationSpec"
+      },
+      "returns": "Task<Lease>",
+      "capability": "animation.player",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "NOT_FOUND",
+        "NOT_READY",
+        "BUSY",
+        "CONFLICT",
+        "LIMIT",
+        "TIMEOUT"
+      ],
+      "doc": "Play on the unseated local character. Ordinary movement or entering a vehicle cancels playback.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Animation.seek": {
+      "permissions": [
+        "animation.play"
+      ],
+      "module": "Animation",
+      "name": "seek",
+      "signature": "seek(playback:Lease, progress:number) -> Task<boolean>",
+      "params": {
+        "playback": "Lease",
+        "progress": "number"
+      },
+      "returns": "Task<boolean>",
+      "capability": "animation.play",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "UNSUPPORTED"
+      ],
+      "doc": "Seek an owned non-player clip to normalized progress 0–1. Require its active playback lease.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Audio.fade": {
+      "permissions": [
+        "audio.play"
+      ],
+      "module": "Audio",
+      "name": "fade",
+      "signature": "fade(loop:Lease, volume:number, durationMs:integer) -> Task<boolean>",
+      "params": {
+        "loop": "Lease",
+        "volume": "number",
+        "durationMs": "integer"
+      },
+      "returns": "Task<boolean>",
+      "capability": "audio.play",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "BUSY"
+      ],
+      "doc": "Fade an owned loop to volume 0–1 over 0–5000 ms. Complete after the fade. Zero leaves the lease active.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Audio.follow": {
+      "permissions": [
+        "audio.play"
+      ],
+      "module": "Audio",
+      "name": "follow",
+      "signature": "follow(cue:string, target:EntityRef, options:AudioOptions?) -> Task<Lease>",
+      "params": {
+        "cue": "string",
+        "target": "EntityRef",
+        "options": "AudioOptions?"
+      },
+      "returns": "Task<Lease>",
+      "capability": "audio.play",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "NOT_FOUND",
+        "LIMIT",
+        "TIMEOUT"
+      ],
+      "doc": "Loop a cue on the local character or an owned target while it remains streamed.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Audio.loopAt": {
+      "permissions": [
+        "audio.play"
+      ],
+      "module": "Audio",
+      "name": "loopAt",
+      "signature": "loopAt(cue:string, position:Vec3, options:AudioOptions?) -> Task<Lease>",
+      "params": {
+        "cue": "string",
+        "position": "Vec3",
+        "options": "AudioOptions?"
+      },
+      "returns": "Task<Lease>",
+      "capability": "audio.play",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "NOT_FOUND",
+        "UNSUPPORTED",
+        "CONFLICT",
+        "LIMIT",
+        "TIMEOUT"
+      ],
+      "doc": "Loop a loopable cue at a fixed point within 100 m until released.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Audio.play": {
+      "permissions": [
+        "audio.play"
+      ],
+      "module": "Audio",
+      "name": "play",
+      "signature": "play(cue:string, options:AudioOptions?) -> Task<boolean>",
+      "params": {
+        "cue": "string",
+        "options": "AudioOptions?"
+      },
+      "returns": "Task<boolean>",
+      "capability": "audio.play",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "NOT_FOUND",
+        "LIMIT",
+        "TIMEOUT"
+      ],
+      "doc": "Play a non-spatial one-shot cue. Complete at accepted start. Radius must be absent.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Audio.playAt": {
+      "permissions": [
+        "audio.play"
+      ],
+      "module": "Audio",
+      "name": "playAt",
+      "signature": "playAt(cue:string, position:Vec3, options:AudioOptions?) -> Task<boolean>",
+      "params": {
+        "cue": "string",
+        "position": "Vec3",
+        "options": "AudioOptions?"
+      },
+      "returns": "Task<boolean>",
+      "capability": "audio.play",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "NOT_FOUND",
+        "LIMIT",
+        "TIMEOUT"
+      ],
+      "doc": "Play a positional cue within 100 m. Maximum eight concurrent one-shots.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Blip.move": {
+      "permissions": [
+        "blip.write"
+      ],
+      "module": "Blip",
+      "name": "move",
+      "signature": "move(marker:Lease, position:Vec3) -> Task<boolean>",
+      "params": {
+        "marker": "Lease",
+        "position": "Vec3"
+      },
+      "returns": "Task<boolean>",
+      "capability": "blip.write",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "UNSUPPORTED"
+      ],
+      "doc": "Move a fixed marker owned by this mod. Tracked markers follow their target.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Blip.place": {
+      "permissions": [
+        "blip.write"
+      ],
+      "module": "Blip",
+      "name": "place",
+      "signature": "place(position:Vec3, style:BlipStyle) -> Task<Lease>",
+      "params": {
+        "position": "Vec3",
+        "style": "BlipStyle"
+      },
+      "returns": "Task<Lease>",
+      "capability": "blip.write",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "LIMIT",
+        "CONFLICT"
+      ],
+      "doc": "Place one marker at world coordinates. Maximum 24 per mod including tracked markers.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Blip.restyle": {
+      "permissions": [
+        "blip.write"
+      ],
+      "module": "Blip",
+      "name": "restyle",
+      "signature": "restyle(marker:Lease, style:BlipStyle) -> Task<boolean>",
+      "params": {
+        "marker": "Lease",
+        "style": "BlipStyle"
+      },
+      "returns": "Task<boolean>",
+      "capability": "blip.write",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "STALE_HANDLE",
+        "NOT_OWNED"
+      ],
+      "doc": "Replace an owned marker style atomically.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Blip.track": {
+      "permissions": [
+        "blip.write"
+      ],
+      "module": "Blip",
+      "name": "track",
+      "signature": "track(target:EntityRef, style:BlipStyle) -> Task<Lease>",
+      "params": {
+        "target": "EntityRef",
+        "style": "BlipStyle"
+      },
+      "returns": "Task<Lease>",
+      "capability": "blip.write",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "STALE_HANDLE",
+        "LIMIT",
+        "CONFLICT"
+      ],
+      "doc": "Track a public streamed entity until the target is lost or the marker is released.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Camera.activate": {
+      "permissions": [
+        "camera.control"
+      ],
+      "module": "Camera",
+      "name": "activate",
+      "signature": "activate(view:CameraView, blendMs:integer?) -> Task<Lease>",
+      "params": {
+        "view": "CameraView",
+        "blendMs": "integer?"
+      },
+      "returns": "Task<Lease>",
+      "capability": "camera.control",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "NOT_READY",
+        "DENIED",
+        "CONFLICT",
+        "LIMIT"
+      ],
+      "doc": "Take the camera at a clear position within 100 m of the player. Blend 0–3000 ms, default 300.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Camera.follow": {
+      "permissions": [
+        "camera.control"
+      ],
+      "module": "Camera",
+      "name": "follow",
+      "signature": "follow(target:EntityRef, offset:Vec3, fov:number?) -> Task<Lease>",
+      "params": {
+        "target": "EntityRef",
+        "offset": "Vec3",
+        "fov": "number?"
+      },
+      "returns": "Task<Lease>",
+      "capability": "camera.control",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "CONFLICT",
+        "LIMIT"
+      ],
+      "doc": "Follow the player or an owned entity. Local offset length 0.5–25 m, FOV 20–100 degrees, default 60.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Camera.path": {
+      "permissions": [
+        "camera.control"
+      ],
+      "module": "Camera",
+      "name": "path",
+      "signature": "path(keys:CameraKey[]) -> Task<Lease>",
+      "params": {
+        "keys": "CameraKey[]"
+      },
+      "returns": "Task<Lease>",
+      "capability": "camera.control",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "NOT_READY",
+        "DENIED",
+        "CONFLICT",
+        "LIMIT"
+      ],
+      "doc": "Play 2–32 keyframes at strictly increasing offsets beginning at zero. End the lease after the final key.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Camera.project": {
+      "permissions": [
+        "camera.read"
+      ],
+      "module": "Camera",
+      "name": "project",
+      "signature": "project(position:Vec3) -> CameraProjection?",
+      "params": {
+        "position": "Vec3"
+      },
+      "returns": "CameraProjection?",
+      "capability": "camera.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "NOT_READY"
+      ],
+      "doc": "Project into normalized viewport coordinates. Return nil behind the near plane. Does not test occlusion.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Camera.ray": {
+      "permissions": [
+        "camera.read"
+      ],
+      "module": "Camera",
+      "name": "ray",
+      "signature": "ray(point:Vec2) -> CameraRay",
+      "params": {
+        "point": "Vec2"
+      },
+      "returns": "CameraRay",
+      "capability": "camera.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "NOT_READY"
+      ],
+      "doc": "Convert a normalized point within [0,1]² to a world ray.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Camera.update": {
+      "permissions": [
+        "camera.control"
+      ],
+      "module": "Camera",
+      "name": "update",
+      "signature": "update(camera:Lease, view:CameraView, blendMs:integer?) -> Task<boolean>",
+      "params": {
+        "camera": "Lease",
+        "view": "CameraView",
+        "blendMs": "integer?"
+      },
+      "returns": "Task<boolean>",
+      "capability": "camera.control",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "BUSY"
+      ],
+      "doc": "Retarget a fixed camera lease over 0–3000 ms, default zero. Complete when accepted.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Camera.view": {
+      "permissions": [
+        "camera.read"
+      ],
+      "module": "Camera",
+      "name": "view",
+      "signature": "view() -> CameraView",
+      "params": {},
+      "returns": "CameraView",
+      "capability": "camera.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "NOT_READY"
+      ],
+      "doc": "Read the active camera including any committed blend.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Catalog.browse": {
+      "permissions": [],
+      "module": "Catalog",
+      "name": "browse",
+      "signature": "browse(kind:AssetKind, prefix:string?, cursor:string?) -> CatalogPage",
+      "params": {
+        "kind": "AssetKind",
+        "prefix": "string?",
+        "cursor": "string?"
+      },
+      "returns": "CatalogPage",
+      "capability": null,
+      "phases": [
+        "start",
+        "tick"
+      ],
+      "errors": [
+        "STALE_HANDLE"
+      ],
+      "doc": "Filter public IDs by an optional case-sensitive prefix of at most 64 bytes. A cursor must match this query and generation.",
+      "status": "proposed",
+      "source": "catalog.json",
+      "ranges": {}
+    },
+    "Catalog.find": {
+      "permissions": [],
+      "module": "Catalog",
+      "name": "find",
+      "signature": "find(kind:AssetKind, id:string) -> AssetInfo?",
+      "params": {
+        "kind": "AssetKind",
+        "id": "string"
+      },
+      "returns": "AssetInfo?",
+      "capability": null,
+      "phases": [
+        "start",
+        "tick"
+      ],
+      "errors": [],
+      "doc": "Return the exact public ID if this profile offers it. Missing entries are ordinary absence.",
+      "status": "proposed",
+      "source": "catalog.json",
+      "ranges": {}
+    },
+    "Color.hex": {
+      "permissions": [],
+      "module": "Color",
+      "name": "hex",
+      "signature": "hex(value:string) -> Color",
+      "params": {
+        "value": "string"
+      },
+      "returns": "Color",
+      "capability": null,
+      "phases": [
+        "start",
+        "tick",
+        "draw",
+        "stop"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT"
+      ],
+      "doc": "Parse exactly #RRGGBB or #RRGGBBAA, case insensitive. Omitted alpha is 255.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {}
+    },
+    "Color.lerp": {
+      "permissions": [],
+      "module": "Color",
+      "name": "lerp",
+      "signature": "lerp(a:Color, b:Color, t:number) -> Color",
+      "params": {
+        "a": "Color",
+        "b": "Color",
+        "t": "number"
+      },
+      "returns": "Color",
+      "capability": null,
+      "phases": [
+        "start",
+        "tick",
+        "draw",
+        "stop"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT"
+      ],
+      "doc": "Interpolate all four byte channels at t in 0..1. Round halves up.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {
+        "t": [
+          0,
+          1
+        ]
+      }
+    },
+    "Color.rgba": {
+      "permissions": [],
+      "module": "Color",
+      "name": "rgba",
+      "signature": "rgba(r:integer, g:integer, b:integer, a:integer?) -> Color",
+      "params": {
+        "r": "integer",
+        "g": "integer",
+        "b": "integer",
+        "a": "integer?"
+      },
+      "returns": "Color",
+      "capability": null,
+      "phases": [
+        "start",
+        "tick",
+        "draw",
+        "stop"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT"
+      ],
+      "doc": "Build a color from byte channels. Alpha defaults to 255. Values outside 0..255 fail.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {
+        "r": [
+          0,
+          255
+        ],
+        "g": [
+          0,
+          255
+        ],
+        "b": [
+          0,
+          255
+        ],
+        "a": [
+          0,
+          255
+        ]
+      }
+    },
+    "Color.withAlpha": {
+      "permissions": [],
+      "module": "Color",
+      "name": "withAlpha",
+      "signature": "withAlpha(color:Color, alpha:integer) -> Color",
+      "params": {
+        "color": "Color",
+        "alpha": "integer"
+      },
+      "returns": "Color",
+      "capability": null,
+      "phases": [
+        "start",
+        "tick",
+        "draw",
+        "stop"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT"
+      ],
+      "doc": "Return a copy with alpha replaced by a byte in 0..255.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {
+        "alpha": [
+          0,
+          255
+        ]
+      }
+    },
+    "Debug.log": {
+      "permissions": [],
+      "module": "Debug",
+      "name": "log",
+      "signature": "log(message:string) -> void",
+      "params": {
+        "message": "string"
+      },
+      "returns": "void",
+      "capability": null,
+      "phases": [
+        "start",
+        "tick",
+        "draw",
+        "stop"
+      ],
+      "errors": [],
+      "doc": "Append a UTF-8 message up to 512 bytes. At most ten accepted messages per second across levels.",
+      "status": "proposed",
+      "source": "core.json",
+      "ranges": {}
+    },
+    "Debug.warn": {
+      "permissions": [],
+      "module": "Debug",
+      "name": "warn",
+      "signature": "warn(message:string) -> void",
+      "params": {
+        "message": "string"
+      },
+      "returns": "void",
+      "capability": null,
+      "phases": [
+        "start",
+        "tick",
+        "draw",
+        "stop"
+      ],
+      "errors": [],
+      "doc": "Record a recoverable warning in the same budget.",
+      "status": "proposed",
+      "source": "core.json",
+      "ranges": {}
+    },
+    "Draw.arc": {
+      "permissions": [
+        "graphics.draw"
+      ],
+      "module": "Draw",
+      "name": "arc",
+      "signature": "arc(center:Vec2, radius:number, startDegrees:number, sweepDegrees:number, color:Color, width:number?) -> void",
+      "params": {
+        "center": "Vec2",
+        "radius": "number",
+        "startDegrees": "number",
+        "sweepDegrees": "number",
+        "color": "Color",
+        "width": "number?"
+      },
+      "returns": "void",
+      "capability": "graphics.draw",
+      "phases": [
+        "draw"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "LIMIT"
+      ],
+      "doc": "Stroke a circular arc from the positive X axis. Positive sweep is clockwise. Use a sweep of up to 360 degrees in either direction and a positive width up to twice the radius, default 1.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {}
+    },
+    "Draw.blip": {
+      "permissions": [
+        "graphics.draw"
+      ],
+      "module": "Draw",
+      "name": "blip",
+      "signature": "blip(sprite:string, center:Vec2, size:number) -> void",
+      "params": {
+        "sprite": "string",
+        "center": "Vec2",
+        "size": "number"
+      },
+      "returns": "void",
+      "capability": "graphics.draw",
+      "phases": [
+        "draw"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "UNSUPPORTED",
+        "LIMIT"
+      ],
+      "doc": "Draw a static HUD symbol at center. Use blip.0001 through blip.1609. Dynamic and unknown entries return UNSUPPORTED. Size must be 8 to 256 points both before and after scaling. Costs one command and four geometry points. No rotation or partial clipping. Desktop previews substitute labels.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {
+        "size": [
+          8,
+          256
+        ]
+      }
+    },
+    "Draw.button": {
+      "permissions": [
+        "graphics.draw"
+      ],
+      "module": "Draw",
+      "name": "button",
+      "signature": "button(button:PadButton, center:Vec2, size:number) -> void",
+      "params": {
+        "button": "PadButton",
+        "center": "Vec2",
+        "size": "number"
+      },
+      "returns": "void",
+      "capability": "graphics.draw",
+      "phases": [
+        "draw"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "UNSUPPORTED",
+        "LIMIT"
+      ],
+      "doc": "Draw a controller glyph at center. Size must be 8 to 256 points both before and after scaling. Costs one command and four geometry points. No rotation or partial clipping. Desktop previews use vector controller icons.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {
+        "size": [
+          8,
+          256
+        ]
+      }
+    },
+    "Draw.circle": {
+      "permissions": [
+        "graphics.draw"
+      ],
+      "module": "Draw",
+      "name": "circle",
+      "signature": "circle(center:Vec2, radius:number, color:Color) -> void",
+      "params": {
+        "center": "Vec2",
+        "radius": "number",
+        "color": "Color"
+      },
+      "returns": "void",
+      "capability": "graphics.draw",
+      "phases": [
+        "draw"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "LIMIT"
+      ],
+      "doc": "Fill a circle with a positive radius.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {}
+    },
+    "Draw.clip": {
+      "permissions": [
+        "graphics.draw"
+      ],
+      "module": "Draw",
+      "name": "clip",
+      "signature": "clip(bounds:Rect) -> void",
+      "params": {
+        "bounds": "Rect"
+      },
+      "returns": "void",
+      "capability": "graphics.draw",
+      "phases": [
+        "draw"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "UNSUPPORTED"
+      ],
+      "doc": "Intersect the current clip with the transformed local rectangle. Later transforms do not move this clip. Restore with pop.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {}
+    },
+    "Draw.gradient": {
+      "permissions": [
+        "graphics.draw"
+      ],
+      "module": "Draw",
+      "name": "gradient",
+      "signature": "gradient(rect:Rect, first:Color, last:Color, axis:GradientAxis?) -> void",
+      "params": {
+        "rect": "Rect",
+        "first": "Color",
+        "last": "Color",
+        "axis": "GradientAxis?"
+      },
+      "returns": "void",
+      "capability": "graphics.draw",
+      "phases": [
+        "draw"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "LIMIT",
+        "UNSUPPORTED"
+      ],
+      "doc": "Fill a rectangle with two interpolated colors. Default direction is vertical.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {}
+    },
+    "Draw.image": {
+      "permissions": [
+        "graphics.draw"
+      ],
+      "module": "Draw",
+      "name": "image",
+      "signature": "image(texture:TextureRef, bounds:Rect, tint:Color?, source:Rect?) -> void",
+      "params": {
+        "texture": "TextureRef",
+        "bounds": "Rect",
+        "tint": "Color?",
+        "source": "Rect?"
+      },
+      "returns": "void",
+      "capability": "graphics.draw",
+      "phases": [
+        "draw"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "LIMIT"
+      ],
+      "doc": "Stretch a loaded image into bounds. Default tint is opaque white. Source defaults to the whole image and uses integer pixel edges.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {}
+    },
+    "Draw.layer": {
+      "permissions": [
+        "graphics.draw"
+      ],
+      "module": "Draw",
+      "name": "layer",
+      "signature": "layer(index:integer) -> void",
+      "params": {
+        "index": "integer"
+      },
+      "returns": "void",
+      "capability": "graphics.draw",
+      "phases": [
+        "draw"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT"
+      ],
+      "doc": "Set the local layer for subsequent commands in -128..127. Lower layers draw first. Default 0.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {
+        "index": [
+          -128,
+          127
+        ]
+      }
+    },
+    "Draw.line": {
+      "permissions": [
+        "graphics.draw"
+      ],
+      "module": "Draw",
+      "name": "line",
+      "signature": "line(a:Vec2, b:Vec2, color:Color, width:number?) -> void",
+      "params": {
+        "a": "Vec2",
+        "b": "Vec2",
+        "color": "Color",
+        "width": "number?"
+      },
+      "returns": "void",
+      "capability": "graphics.draw",
+      "phases": [
+        "draw"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "LIMIT"
+      ],
+      "doc": "Draw a segment with flat ends. Width is positive, default 1 point.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {}
+    },
+    "Draw.opacity": {
+      "permissions": [
+        "graphics.draw"
+      ],
+      "module": "Draw",
+      "name": "opacity",
+      "signature": "opacity(value:number) -> void",
+      "params": {
+        "value": "number"
+      },
+      "returns": "void",
+      "capability": "graphics.draw",
+      "phases": [
+        "draw"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT"
+      ],
+      "doc": "Replace the current alpha multiplier with a value in 0..1. Default 1.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {
+        "value": [
+          0,
+          1
+        ]
+      }
+    },
+    "Draw.outline": {
+      "permissions": [
+        "graphics.draw"
+      ],
+      "module": "Draw",
+      "name": "outline",
+      "signature": "outline(rect:Rect, color:Color, width:number?, radius:number?) -> void",
+      "params": {
+        "rect": "Rect",
+        "color": "Color",
+        "width": "number?",
+        "radius": "number?"
+      },
+      "returns": "void",
+      "capability": "graphics.draw",
+      "phases": [
+        "draw"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "LIMIT"
+      ],
+      "doc": "Draw an inside border. Width defaults to 1 point, radius to 0. Both are bounded by half the shorter side.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {}
+    },
+    "Draw.polygon": {
+      "permissions": [
+        "graphics.draw"
+      ],
+      "module": "Draw",
+      "name": "polygon",
+      "signature": "polygon(points:Vec2[], color:Color) -> void",
+      "params": {
+        "points": "Vec2[]",
+        "color": "Color"
+      },
+      "returns": "void",
+      "capability": "graphics.draw",
+      "phases": [
+        "draw"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "LIMIT"
+      ],
+      "doc": "Fill a simple strictly convex polygon of 3..256 distinct vertices in boundary order. The closing edge is implicit.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {}
+    },
+    "Draw.polyline": {
+      "permissions": [
+        "graphics.draw"
+      ],
+      "module": "Draw",
+      "name": "polyline",
+      "signature": "polyline(points:Vec2[], color:Color, width:number?, closed:boolean?) -> void",
+      "params": {
+        "points": "Vec2[]",
+        "color": "Color",
+        "width": "number?",
+        "closed": "boolean?"
+      },
+      "returns": "void",
+      "capability": "graphics.draw",
+      "phases": [
+        "draw"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "LIMIT"
+      ],
+      "doc": "Join 2..256 points with bevel joins. Width defaults to 1 point. Closing requires 3 points and defaults to false.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {}
+    },
+    "Draw.pop": {
+      "permissions": [
+        "graphics.draw"
+      ],
+      "module": "Draw",
+      "name": "pop",
+      "signature": "pop() -> void",
+      "params": {},
+      "returns": "void",
+      "capability": "graphics.draw",
+      "phases": [
+        "draw"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT"
+      ],
+      "doc": "Restore the last saved state. An empty stack fails without changing state.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {}
+    },
+    "Draw.push": {
+      "permissions": [
+        "graphics.draw"
+      ],
+      "module": "Draw",
+      "name": "push",
+      "signature": "push() -> void",
+      "params": {},
+      "returns": "void",
+      "capability": "graphics.draw",
+      "phases": [
+        "draw"
+      ],
+      "errors": [
+        "LIMIT"
+      ],
+      "doc": "Save transform, clip, opacity and layer. Up to 16 saved states per callback.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {}
+    },
+    "Draw.rect": {
+      "permissions": [
+        "graphics.draw"
+      ],
+      "module": "Draw",
+      "name": "rect",
+      "signature": "rect(rect:Rect, color:Color, radius:number?) -> void",
+      "params": {
+        "rect": "Rect",
+        "color": "Color",
+        "radius": "number?"
+      },
+      "returns": "void",
+      "capability": "graphics.draw",
+      "phases": [
+        "draw"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "LIMIT"
+      ],
+      "doc": "Fill a rectangle with optional rounded corners. Radius defaults to 0 and cannot exceed half the shorter side.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {}
+    },
+    "Draw.rotate": {
+      "permissions": [
+        "graphics.draw"
+      ],
+      "module": "Draw",
+      "name": "rotate",
+      "signature": "rotate(degrees:number, pivot:Vec2?) -> void",
+      "params": {
+        "degrees": "number",
+        "pivot": "Vec2?"
+      },
+      "returns": "void",
+      "capability": "graphics.draw",
+      "phases": [
+        "draw"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT"
+      ],
+      "doc": "Append a clockwise rotation in degrees about a local point. Pivot defaults to the local origin.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {}
+    },
+    "Draw.scale": {
+      "permissions": [
+        "graphics.draw"
+      ],
+      "module": "Draw",
+      "name": "scale",
+      "signature": "scale(factor:number, pivot:Vec2?) -> void",
+      "params": {
+        "factor": "number",
+        "pivot": "Vec2?"
+      },
+      "returns": "void",
+      "capability": "graphics.draw",
+      "phases": [
+        "draw"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT"
+      ],
+      "doc": "Append a uniform scale about a local point, default origin. The cumulative scale must stay in 1/64..64.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {}
+    },
+    "Draw.text": {
+      "permissions": [
+        "graphics.draw"
+      ],
+      "module": "Draw",
+      "name": "text",
+      "signature": "text(text:string, position:Vec2, color:Color, style:TextStyle?) -> void",
+      "params": {
+        "text": "string",
+        "position": "Vec2",
+        "color": "Color",
+        "style": "TextStyle?"
+      },
+      "returns": "void",
+      "capability": "graphics.draw",
+      "phases": [
+        "draw"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "LIMIT",
+        "UNSUPPORTED"
+      ],
+      "doc": "Draw literal UTF-8 at an aligned top anchor using Font.measure layout. Up to 2048 bytes per call.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {}
+    },
+    "Draw.translate": {
+      "permissions": [
+        "graphics.draw"
+      ],
+      "module": "Draw",
+      "name": "translate",
+      "signature": "translate(offset:Vec2) -> void",
+      "params": {
+        "offset": "Vec2"
+      },
+      "returns": "void",
+      "capability": "graphics.draw",
+      "phases": [
+        "draw"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT"
+      ],
+      "doc": "Append a translation in local points to the current transform.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {}
+    },
+    "Entity.asObject": {
+      "permissions": [
+        "entity.read"
+      ],
+      "module": "Entity",
+      "name": "asObject",
+      "signature": "asObject(entity:EntityRef) -> ObjectRef?",
+      "params": {
+        "entity": "EntityRef"
+      },
+      "returns": "ObjectRef?",
+      "capability": "entity.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "STALE_HANDLE"
+      ],
+      "doc": "Narrow to a prop or return nil for a different family.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Entity.asPed": {
+      "permissions": [
+        "entity.read"
+      ],
+      "module": "Entity",
+      "name": "asPed",
+      "signature": "asPed(entity:EntityRef) -> PedRef?",
+      "params": {
+        "entity": "EntityRef"
+      },
+      "returns": "PedRef?",
+      "capability": "entity.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "STALE_HANDLE"
+      ],
+      "doc": "Narrow to a character or return nil for a different family.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Entity.asVehicle": {
+      "permissions": [
+        "entity.read"
+      ],
+      "module": "Entity",
+      "name": "asVehicle",
+      "signature": "asVehicle(entity:EntityRef) -> VehicleRef?",
+      "params": {
+        "entity": "EntityRef"
+      },
+      "returns": "VehicleRef?",
+      "capability": "entity.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "STALE_HANDLE"
+      ],
+      "doc": "Narrow to a vehicle or return nil for a different family.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Entity.attach": {
+      "permissions": [
+        "entity.move"
+      ],
+      "module": "Entity",
+      "name": "attach",
+      "signature": "attach(child:ObjectRef, parent:EntityRef, attachment:Attachment) -> Task<Lease>",
+      "params": {
+        "child": "ObjectRef",
+        "parent": "EntityRef",
+        "attachment": "Attachment"
+      },
+      "returns": "Task<Lease>",
+      "capability": "entity.move",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "STALE_HANDLE",
+        "NOT_FOUND",
+        "NOT_OWNED",
+        "CONFLICT",
+        "LIMIT"
+      ],
+      "doc": "Attach an owned prop to an owned parent. Require an acyclic chain of depth at most four and offsets within 10 m.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Entity.bounds": {
+      "permissions": [
+        "entity.read"
+      ],
+      "module": "Entity",
+      "name": "bounds",
+      "signature": "bounds(entity:EntityRef) -> Bounds3?",
+      "params": {
+        "entity": "EntityRef"
+      },
+      "returns": "Bounds3?",
+      "capability": "entity.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "STALE_HANDLE"
+      ],
+      "doc": "Read local bounds or nil while dimensions are unavailable.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Entity.exists": {
+      "permissions": [
+        "entity.read"
+      ],
+      "module": "Entity",
+      "name": "exists",
+      "signature": "exists(entity:EntityRef) -> boolean",
+      "params": {
+        "entity": "EntityRef"
+      },
+      "returns": "boolean",
+      "capability": "entity.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [],
+      "doc": "Return false for an expired reference without attempting to resolve its former identity.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Entity.forward": {
+      "permissions": [
+        "entity.read"
+      ],
+      "module": "Entity",
+      "name": "forward",
+      "signature": "forward(entity:EntityRef) -> Vec3",
+      "params": {
+        "entity": "EntityRef"
+      },
+      "returns": "Vec3",
+      "capability": "entity.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "STALE_HANDLE"
+      ],
+      "doc": "Read the unit forward direction, including vertical pitch.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Entity.kind": {
+      "permissions": [
+        "entity.read"
+      ],
+      "module": "Entity",
+      "name": "kind",
+      "signature": "kind(entity:EntityRef) -> EntityKind",
+      "params": {
+        "entity": "EntityRef"
+      },
+      "returns": "EntityKind",
+      "capability": "entity.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "STALE_HANDLE"
+      ],
+      "doc": "Read the entity family.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Entity.model": {
+      "permissions": [
+        "entity.read"
+      ],
+      "module": "Entity",
+      "name": "model",
+      "signature": "model(entity:EntityRef) -> string?",
+      "params": {
+        "entity": "EntityRef"
+      },
+      "returns": "string?",
+      "capability": "entity.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "STALE_HANDLE"
+      ],
+      "doc": "Read the public catalogue name, or nil when the model has no public entry.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Entity.move": {
+      "permissions": [
+        "entity.move"
+      ],
+      "module": "Entity",
+      "name": "move",
+      "signature": "move(entity:EntityRef, pose:Pose) -> Task<boolean>",
+      "params": {
+        "entity": "EntityRef",
+        "pose": "Pose"
+      },
+      "returns": "Task<boolean>",
+      "capability": "entity.move",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "BUSY",
+        "TIMEOUT"
+      ],
+      "doc": "Move an unattached owned entity within 150 m of the player after checking clearance. Refuse occupied vehicles.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Entity.offset": {
+      "permissions": [
+        "entity.read"
+      ],
+      "module": "Entity",
+      "name": "offset",
+      "signature": "offset(entity:EntityRef, localPoint:Vec3) -> Vec3",
+      "params": {
+        "entity": "EntityRef",
+        "localPoint": "Vec3"
+      },
+      "returns": "Vec3",
+      "capability": "entity.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "STALE_HANDLE"
+      ],
+      "doc": "Convert local right, forward and up offsets in metres to a world point. Each component is within ±1000 m.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Entity.opacity": {
+      "permissions": [
+        "entity.appearance"
+      ],
+      "module": "Entity",
+      "name": "opacity",
+      "signature": "opacity(entity:EntityRef, alpha:integer) -> Task<Lease>",
+      "params": {
+        "entity": "EntityRef",
+        "alpha": "integer"
+      },
+      "returns": "Task<Lease>",
+      "capability": "entity.appearance",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "CONFLICT",
+        "LIMIT"
+      ],
+      "doc": "Override opacity from 0 to 255. Refuse characters or vehicles currently transporting the player.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Entity.owned": {
+      "permissions": [
+        "entity.read"
+      ],
+      "module": "Entity",
+      "name": "owned",
+      "signature": "owned(entity:EntityRef) -> boolean",
+      "params": {
+        "entity": "EntityRef"
+      },
+      "returns": "boolean",
+      "capability": "entity.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "STALE_HANDLE"
+      ],
+      "doc": "True only for a live entity created by the calling mod.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Entity.pose": {
+      "permissions": [
+        "entity.read"
+      ],
+      "module": "Entity",
+      "name": "pose",
+      "signature": "pose(entity:EntityRef) -> Pose",
+      "params": {
+        "entity": "EntityRef"
+      },
+      "returns": "Pose",
+      "capability": "entity.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "STALE_HANDLE"
+      ],
+      "doc": "Read the current world pose.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Entity.remove": {
+      "permissions": [
+        "entity.delete"
+      ],
+      "module": "Entity",
+      "name": "remove",
+      "signature": "remove(entity:EntityRef) -> Task<boolean>",
+      "params": {
+        "entity": "EntityRef"
+      },
+      "returns": "Task<boolean>",
+      "capability": "entity.delete",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "BUSY",
+        "DENIED"
+      ],
+      "doc": "Remove an owned entity after detaching dependants. Refuse occupied vehicles and entities claimed by story activity.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Entity.same": {
+      "permissions": [
+        "entity.read"
+      ],
+      "module": "Entity",
+      "name": "same",
+      "signature": "same(a:EntityRef, b:EntityRef) -> boolean",
+      "params": {
+        "a": "EntityRef",
+        "b": "EntityRef"
+      },
+      "returns": "boolean",
+      "capability": "entity.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "STALE_HANDLE"
+      ],
+      "doc": "Compare generation and identity. Two handles to the same live entity compare equal.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Entity.visible": {
+      "permissions": [
+        "entity.read"
+      ],
+      "module": "Entity",
+      "name": "visible",
+      "signature": "visible(entity:EntityRef) -> boolean",
+      "params": {
+        "entity": "EntityRef"
+      },
+      "returns": "boolean",
+      "capability": "entity.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "STALE_HANDLE"
+      ],
+      "doc": "Read the visibility flag independently of camera occlusion.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Events.off": {
+      "permissions": [],
+      "module": "Events",
+      "name": "off",
+      "signature": "off(subscription:Subscription) -> boolean",
+      "params": {
+        "subscription": "Subscription"
+      },
+      "returns": "boolean",
+      "capability": null,
+      "phases": [
+        "start",
+        "tick",
+        "stop"
+      ],
+      "errors": [
+        "NOT_OWNED",
+        "STALE_HANDLE"
+      ],
+      "doc": "Cancel an owned registration. Returns false if already removed. An executing callback finishes once.",
+      "status": "proposed",
+      "source": "core.json",
+      "ranges": {}
+    },
+    "Events.onDraw": {
+      "permissions": [],
+      "module": "Events",
+      "name": "onDraw",
+      "signature": "onDraw(fn:DrawHandler) -> Subscription",
+      "params": {
+        "fn": "DrawHandler"
+      },
+      "returns": "Subscription",
+      "capability": null,
+      "phases": [
+        "start"
+      ],
+      "errors": [],
+      "doc": "Register a frame callback. Drawing commands still require graphics.draw.",
+      "status": "proposed",
+      "source": "core.json",
+      "ranges": {}
+    },
+    "Events.onStart": {
+      "permissions": [],
+      "module": "Events",
+      "name": "onStart",
+      "signature": "onStart(fn:StartHandler) -> Subscription",
+      "params": {
+        "fn": "StartHandler"
+      },
+      "returns": "Subscription",
+      "capability": null,
+      "phases": [
+        "start"
+      ],
+      "errors": [
+        "CONFLICT"
+      ],
+      "doc": "Register during entry evaluation only. Starts in registration order after the entry returns.",
+      "status": "proposed",
+      "source": "core.json",
+      "ranges": {}
+    },
+    "Events.onStop": {
+      "permissions": [],
+      "module": "Events",
+      "name": "onStop",
+      "signature": "onStop(fn:StopHandler) -> Subscription",
+      "params": {
+        "fn": "StopHandler"
+      },
+      "returns": "Subscription",
+      "capability": null,
+      "phases": [
+        "start"
+      ],
+      "errors": [],
+      "doc": "Register bounded cleanup in reverse registration order. Never rely on delivery after a fault.",
+      "status": "proposed",
+      "source": "core.json",
+      "ranges": {}
+    },
+    "Events.onTick": {
+      "permissions": [],
+      "module": "Events",
+      "name": "onTick",
+      "signature": "onTick(fn:TickHandler) -> Subscription",
+      "params": {
+        "fn": "TickHandler"
+      },
+      "returns": "Subscription",
+      "capability": null,
+      "phases": [
+        "start"
+      ],
+      "errors": [],
+      "doc": "Register a simulation callback. Read input edges here.",
+      "status": "proposed",
+      "source": "core.json",
+      "ranges": {}
+    },
+    "Font.load": {
+      "permissions": [
+        "graphics.assets"
+      ],
+      "module": "Font",
+      "name": "load",
+      "signature": "load(path:string) -> Task<FontRef>",
+      "params": {
+        "path": "string"
+      },
+      "returns": "Task<FontRef>",
+      "capability": "graphics.assets",
+      "phases": [
+        "start",
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "NOT_FOUND",
+        "UNSUPPORTED",
+        "LIMIT",
+        "IO",
+        "CANCELLED"
+      ],
+      "doc": "Load a static TrueType face from assets/ with a .ttf suffix. Up to 4 faces, each at most 2 MiB.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {}
+    },
+    "Font.measure": {
+      "permissions": [
+        "graphics.draw"
+      ],
+      "module": "Font",
+      "name": "measure",
+      "signature": "measure(text:string, style:TextStyle?) -> TextMetrics",
+      "params": {
+        "text": "string",
+        "style": "TextStyle?"
+      },
+      "returns": "TextMetrics",
+      "capability": "graphics.draw",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "LIMIT",
+        "UNSUPPORTED"
+      ],
+      "doc": "Measure literal UTF-8 with the same line breaking and fallback as Draw.text, before transforms and clipping. Up to 2048 bytes per call and 64 calls per tick or draw pass.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {}
+    },
+    "Font.release": {
+      "permissions": [
+        "graphics.assets"
+      ],
+      "module": "Font",
+      "name": "release",
+      "signature": "release(font:FontRef) -> void",
+      "params": {
+        "font": "FontRef"
+      },
+      "returns": "void",
+      "capability": "graphics.assets",
+      "phases": [
+        "start",
+        "tick",
+        "stop"
+      ],
+      "errors": [
+        "STALE_HANDLE",
+        "NOT_OWNED"
+      ],
+      "doc": "Invalidate an owned face for future requests. Recorded text keeps its original metrics and glyphs.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {}
+    },
+    "Graphics.project": {
+      "permissions": [
+        "graphics.draw"
+      ],
+      "module": "Graphics",
+      "name": "project",
+      "signature": "project(position:Vec3) -> Vec2?",
+      "params": {
+        "position": "Vec3"
+      },
+      "returns": "Vec2?",
+      "capability": "graphics.draw",
+      "phases": [
+        "draw"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "NOT_READY",
+        "UNSUPPORTED"
+      ],
+      "doc": "Project a world position in metres using this frame's camera. Return nil for points outside the view. No occlusion test.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {}
+    },
+    "Graphics.safeArea": {
+      "permissions": [
+        "graphics.draw"
+      ],
+      "module": "Graphics",
+      "name": "safeArea",
+      "signature": "safeArea() -> Rect",
+      "params": {},
+      "returns": "Rect",
+      "capability": "graphics.draw",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "NOT_READY"
+      ],
+      "doc": "Return the recommended visible content rectangle in display points, or the full viewport if insets are unavailable.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {}
+    },
+    "Graphics.usage": {
+      "permissions": [
+        "graphics.draw"
+      ],
+      "module": "Graphics",
+      "name": "usage",
+      "signature": "usage() -> DrawUsage",
+      "params": {},
+      "returns": "DrawUsage",
+      "capability": "graphics.draw",
+      "phases": [
+        "draw"
+      ],
+      "errors": [],
+      "doc": "Inspect used commands, glyphs, geometry points and measurements plus stack depth. Proposed limits are 512, 4096, 4096, 64 and 16.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {}
+    },
+    "Graphics.viewport": {
+      "permissions": [
+        "graphics.draw"
+      ],
+      "module": "Graphics",
+      "name": "viewport",
+      "signature": "viewport() -> Rect",
+      "params": {},
+      "returns": "Rect",
+      "capability": "graphics.draw",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "NOT_READY"
+      ],
+      "doc": "Return the full logical display with origin at the top left. In draw, dimensions match Frame.width and Frame.height.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {}
+    },
+    "HUD.hide": {
+      "permissions": [
+        "hud.visibility"
+      ],
+      "module": "HUD",
+      "name": "hide",
+      "signature": "hide(parts:HudPart[]) -> Task<Lease>",
+      "params": {
+        "parts": "HudPart[]"
+      },
+      "returns": "Task<Lease>",
+      "capability": "hud.visibility",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "DENIED",
+        "UNSUPPORTED",
+        "LIMIT",
+        "CONFLICT"
+      ],
+      "doc": "Hide 1–3 distinct supported HUD components while playing. Story prompts always take priority.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "HUD.notify": {
+      "permissions": [
+        "hud.notify"
+      ],
+      "module": "HUD",
+      "name": "notify",
+      "signature": "notify(message:string, tone:NoticeTone?, durationMs:integer?) -> Task<boolean>",
+      "params": {
+        "message": "string",
+        "tone": "NoticeTone?",
+        "durationMs": "integer?"
+      },
+      "returns": "Task<boolean>",
+      "capability": "hud.notify",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "LIMIT",
+        "BUSY"
+      ],
+      "doc": "Queue a notice of 1–160 characters for 1000–8000 ms, default info and 3000 ms. Maximum three per ten seconds.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "HUD.prompt": {
+      "permissions": [
+        "hud.notify"
+      ],
+      "module": "HUD",
+      "name": "prompt",
+      "signature": "prompt(message:string) -> Task<Lease>",
+      "params": {
+        "message": "string"
+      },
+      "returns": "Task<Lease>",
+      "capability": "hud.notify",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "CONFLICT",
+        "LIMIT"
+      ],
+      "doc": "Display a single attributed prompt of 1–96 characters until release.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "HUD.updatePrompt": {
+      "permissions": [
+        "hud.notify"
+      ],
+      "module": "HUD",
+      "name": "updatePrompt",
+      "signature": "updatePrompt(prompt:Lease, message:string) -> Task<boolean>",
+      "params": {
+        "prompt": "Lease",
+        "message": "string"
+      },
+      "returns": "Task<boolean>",
+      "capability": "hud.notify",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "LIMIT"
+      ],
+      "doc": "Replace text of an owned prompt, 1–96 characters. Maximum four updates per second.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Input.available": {
+      "permissions": [
+        "input.read"
+      ],
+      "module": "Input",
+      "name": "available",
+      "signature": "available() -> boolean",
+      "params": {},
+      "returns": "boolean",
+      "capability": "input.read",
+      "phases": [
+        "tick"
+      ],
+      "errors": [],
+      "doc": "Return whether this mod can read the local controller during this tick.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {}
+    },
+    "Input.focus": {
+      "permissions": [
+        "input.focus",
+        "input.read"
+      ],
+      "module": "Input",
+      "name": "focus",
+      "signature": "focus(options:FocusOptions?) -> Task<Lease>",
+      "params": {
+        "options": "FocusOptions?"
+      },
+      "returns": "Task<Lease>",
+      "capability": "input.focus",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "DENIED",
+        "NOT_READY",
+        "CONFLICT",
+        "LIMIT",
+        "CANCELLED"
+      ],
+      "doc": "Request exclusive SDK routing for subsequent ticks. Requires input.read as well. Use {capture=true,sounds=true} for optional menu controls. Release the granted lease promptly when interaction ends.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {}
+    },
+    "Input.focused": {
+      "permissions": [
+        "input.focus"
+      ],
+      "module": "Input",
+      "name": "focused",
+      "signature": "focused() -> boolean",
+      "params": {},
+      "returns": "boolean",
+      "capability": "input.focus",
+      "phases": [
+        "tick"
+      ],
+      "errors": [],
+      "doc": "Return true while this mod owns the active controller focus lease.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {}
+    },
+    "Input.held": {
+      "permissions": [
+        "input.read"
+      ],
+      "module": "Input",
+      "name": "held",
+      "signature": "held(button:PadButton) -> boolean",
+      "params": {
+        "button": "PadButton"
+      },
+      "returns": "boolean",
+      "capability": "input.read",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT"
+      ],
+      "doc": "Read the routed down state, including the first pressed tick.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {}
+    },
+    "Input.heldMs": {
+      "permissions": [
+        "input.read"
+      ],
+      "module": "Input",
+      "name": "heldMs",
+      "signature": "heldMs(button:PadButton) -> integer",
+      "params": {
+        "button": "PadButton"
+      },
+      "returns": "integer",
+      "capability": "input.read",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT"
+      ],
+      "doc": "Read elapsed whole milliseconds since the observed press. Zero on the first tick or when up.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {}
+    },
+    "Input.label": {
+      "permissions": [
+        "input.read"
+      ],
+      "module": "Input",
+      "name": "label",
+      "signature": "label(button:PadButton) -> string",
+      "params": {
+        "button": "PadButton"
+      },
+      "returns": "string",
+      "capability": "input.read",
+      "phases": [
+        "start",
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT"
+      ],
+      "doc": "Get a short display label for a physical button, suitable for Draw.text. This reads no controller state.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {}
+    },
+    "Input.pressed": {
+      "permissions": [
+        "input.read"
+      ],
+      "module": "Input",
+      "name": "pressed",
+      "signature": "pressed(button:PadButton) -> boolean",
+      "params": {
+        "button": "PadButton"
+      },
+      "returns": "boolean",
+      "capability": "input.read",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT"
+      ],
+      "doc": "Return true on the transition from up to down. Repeated reads in this tick agree.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {}
+    },
+    "Input.released": {
+      "permissions": [
+        "input.read"
+      ],
+      "module": "Input",
+      "name": "released",
+      "signature": "released(button:PadButton, whileUp:boolean?) -> boolean",
+      "params": {
+        "button": "PadButton",
+        "whileUp": "boolean?"
+      },
+      "returns": "boolean",
+      "capability": "input.read",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT"
+      ],
+      "doc": "By default detect the down to up edge. With whileUp true read the current up state on each routed tick. Both return false while input is unavailable.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {}
+    },
+    "Input.repeatPressed": {
+      "permissions": [
+        "input.read"
+      ],
+      "module": "Input",
+      "name": "repeatPressed",
+      "signature": "repeatPressed(button:PadButton, delayMs:integer?, intervalMs:integer?) -> boolean",
+      "params": {
+        "button": "PadButton",
+        "delayMs": "integer?",
+        "intervalMs": "integer?"
+      },
+      "returns": "boolean",
+      "capability": "input.read",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT"
+      ],
+      "doc": "Fire on press, then after a delay of 100..2000 ms and every 33..1000 ms. Defaults are 350 and 90. At most one pulse per tick.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {
+        "delayMs": [
+          100,
+          2000
+        ],
+        "intervalMs": [
+          33,
+          1000
+        ]
+      }
+    },
+    "Input.stick": {
+      "permissions": [
+        "input.read"
+      ],
+      "module": "Input",
+      "name": "stick",
+      "signature": "stick(stick:PadStick, deadZone:number?) -> Vec2",
+      "params": {
+        "stick": "PadStick",
+        "deadZone": "number?"
+      },
+      "returns": "Vec2",
+      "capability": "input.read",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT"
+      ],
+      "doc": "Read a vector with length at most 1, positive right and down. Apply a radial dead zone of 0..0.95 and rescale. Default 0.15.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {
+        "deadZone": [
+          0,
+          0.95
+        ]
+      }
+    },
+    "Input.trigger": {
+      "permissions": [
+        "input.read"
+      ],
+      "module": "Input",
+      "name": "trigger",
+      "signature": "trigger(trigger:PadTrigger) -> number",
+      "params": {
+        "trigger": "PadTrigger"
+      },
+      "returns": "number",
+      "capability": "input.read",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT"
+      ],
+      "doc": "Read normalized analog travel from 0 released to 1 fully pressed.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {}
+    },
+    "Inventory.consume": {
+      "permissions": [
+        "inventory.grant"
+      ],
+      "module": "Inventory",
+      "name": "consume",
+      "signature": "consume(loan:Lease, count:integer?) -> Task<boolean>",
+      "params": {
+        "loan": "Lease",
+        "count": "integer?"
+      },
+      "returns": "Task<boolean>",
+      "capability": "inventory.grant",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "UNSUPPORTED",
+        "NOT_READY"
+      ],
+      "doc": "Use 1–99 remaining loaned consumables, default 1. Fail atomically if the loan has insufficient units.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Inventory.count": {
+      "permissions": [
+        "inventory.read"
+      ],
+      "module": "Inventory",
+      "name": "count",
+      "signature": "count(ped:PedRef, item:string) -> integer",
+      "params": {
+        "ped": "PedRef",
+        "item": "string"
+      },
+      "returns": "integer",
+      "capability": "inventory.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "NOT_FOUND",
+        "STALE_HANDLE",
+        "NOT_OWNED"
+      ],
+      "doc": "Read available quantity, including loans. Return zero for an absent known item.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Inventory.equip": {
+      "permissions": [
+        "inventory.equip"
+      ],
+      "module": "Inventory",
+      "name": "equip",
+      "signature": "equip(ped:PedRef, item:string) -> Task<Lease>",
+      "params": {
+        "ped": "PedRef",
+        "item": "string"
+      },
+      "returns": "Task<Lease>",
+      "capability": "inventory.equip",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "NOT_FOUND",
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "DENIED",
+        "CONFLICT",
+        "LIMIT"
+      ],
+      "doc": "Equip an available compatible hand item temporarily. A manual selection ends the lease.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Inventory.equipped": {
+      "permissions": [
+        "inventory.read"
+      ],
+      "module": "Inventory",
+      "name": "equipped",
+      "signature": "equipped(ped:PedRef) -> InventoryEntry?",
+      "params": {
+        "ped": "PedRef"
+      },
+      "returns": "InventoryEntry?",
+      "capability": "inventory.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "STALE_HANDLE",
+        "NOT_OWNED"
+      ],
+      "doc": "Read the active public hand item, or nil if absent or private.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Inventory.items": {
+      "permissions": [
+        "inventory.read"
+      ],
+      "module": "Inventory",
+      "name": "items",
+      "signature": "items(ped:PedRef, category:ItemCategory?) -> InventoryEntry[]",
+      "params": {
+        "ped": "PedRef",
+        "category": "ItemCategory?"
+      },
+      "returns": "InventoryEntry[]",
+      "capability": "inventory.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "LIMIT"
+      ],
+      "doc": "Read public entries in name order, optionally filtered by category. Maximum 128, never silently truncated.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Inventory.lend": {
+      "permissions": [
+        "inventory.grant"
+      ],
+      "module": "Inventory",
+      "name": "lend",
+      "signature": "lend(ped:PedRef, item:string, count:integer?) -> Task<Lease>",
+      "params": {
+        "ped": "PedRef",
+        "item": "string",
+        "count": "integer?"
+      },
+      "returns": "Task<Lease>",
+      "capability": "inventory.grant",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "NOT_FOUND",
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "DENIED",
+        "LIMIT",
+        "CONFLICT"
+      ],
+      "doc": "Lend 1–99 compatible items, default 1. Restore only unspent units. A loan cannot be sold, stored or traded.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Layout.contains": {
+      "permissions": [],
+      "module": "Layout",
+      "name": "contains",
+      "signature": "contains(bounds:Rect, point:Vec2) -> boolean",
+      "params": {
+        "bounds": "Rect",
+        "point": "Vec2"
+      },
+      "returns": "boolean",
+      "capability": null,
+      "phases": [
+        "start",
+        "tick",
+        "draw",
+        "stop"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT"
+      ],
+      "doc": "Test a point against the half-open rectangle. Empty rectangles never contain a point.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {}
+    },
+    "Layout.fit": {
+      "permissions": [],
+      "module": "Layout",
+      "name": "fit",
+      "signature": "fit(bounds:Rect, aspect:number) -> Rect",
+      "params": {
+        "bounds": "Rect",
+        "aspect": "number"
+      },
+      "returns": "Rect",
+      "capability": null,
+      "phases": [
+        "start",
+        "tick",
+        "draw",
+        "stop"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT"
+      ],
+      "doc": "Centre the largest rectangle with the given positive width-to-height ratio inside bounds.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {}
+    },
+    "Layout.inset": {
+      "permissions": [],
+      "module": "Layout",
+      "name": "inset",
+      "signature": "inset(bounds:Rect, horizontal:number, vertical:number?) -> Rect",
+      "params": {
+        "bounds": "Rect",
+        "horizontal": "number",
+        "vertical": "number?"
+      },
+      "returns": "Rect",
+      "capability": null,
+      "phases": [
+        "start",
+        "tick",
+        "draw",
+        "stop"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT"
+      ],
+      "doc": "Inset each pair of sides by nonnegative points. Vertical defaults to horizontal. An overfull axis collapses at its centre.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {}
+    },
+    "Layout.intersect": {
+      "permissions": [],
+      "module": "Layout",
+      "name": "intersect",
+      "signature": "intersect(a:Rect, b:Rect) -> Rect?",
+      "params": {
+        "a": "Rect",
+        "b": "Rect"
+      },
+      "returns": "Rect?",
+      "capability": null,
+      "phases": [
+        "start",
+        "tick",
+        "draw",
+        "stop"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT"
+      ],
+      "doc": "Return the positive-area overlap or nil when the rectangles only touch or are disjoint.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {}
+    },
+    "Layout.point": {
+      "permissions": [],
+      "module": "Layout",
+      "name": "point",
+      "signature": "point(bounds:Rect, u:number, v:number) -> Vec2",
+      "params": {
+        "bounds": "Rect",
+        "u": "number",
+        "v": "number"
+      },
+      "returns": "Vec2",
+      "capability": null,
+      "phases": [
+        "start",
+        "tick",
+        "draw",
+        "stop"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT"
+      ],
+      "doc": "Map two fractions in 0..1 to a rectangle. Half on each axis gives its centre.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {}
+    },
+    "Lease.active": {
+      "permissions": [],
+      "module": "Lease",
+      "name": "active",
+      "signature": "active(lease:Lease, issuer:string?) -> boolean",
+      "params": {
+        "lease": "Lease",
+        "issuer": "string?"
+      },
+      "returns": "boolean",
+      "capability": null,
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "NOT_OWNED",
+        "STALE_HANDLE"
+      ],
+      "doc": "Inspect ownership. A released or superseded lease is inactive. An optional case-sensitive issuing module such as Blip must match or the call returns INVALID_ARGUMENT.",
+      "status": "proposed",
+      "source": "core.json",
+      "ranges": {}
+    },
+    "Lease.release": {
+      "permissions": [],
+      "module": "Lease",
+      "name": "release",
+      "signature": "release(lease:Lease, issuer:string?) -> boolean",
+      "params": {
+        "lease": "Lease",
+        "issuer": "string?"
+      },
+      "returns": "boolean",
+      "capability": null,
+      "phases": [
+        "tick",
+        "stop"
+      ],
+      "errors": [
+        "NOT_OWNED",
+        "STALE_HANDLE"
+      ],
+      "doc": "Release once. Repeating returns false. If the optional case-sensitive issuing module such as Blip differs, return INVALID_ARGUMENT without touching the lease.",
+      "status": "proposed",
+      "source": "core.json",
+      "ranges": {}
+    },
+    "Math.clamp": {
+      "permissions": [],
+      "module": "Math",
+      "name": "clamp",
+      "signature": "clamp(value:number, low:number, high:number) -> number",
+      "params": {
+        "value": "number",
+        "low": "number",
+        "high": "number"
+      },
+      "returns": "number",
+      "capability": null,
+      "phases": [
+        "start",
+        "tick",
+        "draw"
+      ],
+      "errors": [],
+      "doc": "Clamp inclusively. Reject low greater than high.",
+      "status": "proposed",
+      "source": "core.json",
+      "ranges": {}
+    },
+    "Math.distance": {
+      "permissions": [],
+      "module": "Math",
+      "name": "distance",
+      "signature": "distance(a:Vec3, b:Vec3) -> number",
+      "params": {
+        "a": "Vec3",
+        "b": "Vec3"
+      },
+      "returns": "number",
+      "capability": null,
+      "phases": [
+        "start",
+        "tick",
+        "draw"
+      ],
+      "errors": [],
+      "doc": "Euclidean distance in the input units.",
+      "status": "proposed",
+      "source": "core.json",
+      "ranges": {}
+    },
+    "Math.dot": {
+      "permissions": [],
+      "module": "Math",
+      "name": "dot",
+      "signature": "dot(a:Vec3, b:Vec3) -> number",
+      "params": {
+        "a": "Vec3",
+        "b": "Vec3"
+      },
+      "returns": "number",
+      "capability": null,
+      "phases": [
+        "start",
+        "tick",
+        "draw"
+      ],
+      "errors": [],
+      "doc": "Return the three-component scalar product.",
+      "status": "proposed",
+      "source": "core.json",
+      "ranges": {}
+    },
+    "Math.lerp": {
+      "permissions": [],
+      "module": "Math",
+      "name": "lerp",
+      "signature": "lerp(a:number, b:number, t:number) -> number",
+      "params": {
+        "a": "number",
+        "b": "number",
+        "t": "number"
+      },
+      "returns": "number",
+      "capability": null,
+      "phases": [
+        "start",
+        "tick",
+        "draw"
+      ],
+      "errors": [],
+      "doc": "Return a + (b - a) * t. Does not clamp t.",
+      "status": "proposed",
+      "source": "core.json",
+      "ranges": {}
+    },
+    "Math.normalize": {
+      "permissions": [],
+      "module": "Math",
+      "name": "normalize",
+      "signature": "normalize(v:Vec3) -> Vec3",
+      "params": {
+        "v": "Vec3"
+      },
+      "returns": "Vec3",
+      "capability": null,
+      "phases": [
+        "start",
+        "tick",
+        "draw"
+      ],
+      "errors": [],
+      "doc": "Return a unit vector. Zero length is invalid.",
+      "status": "proposed",
+      "source": "core.json",
+      "ranges": {}
+    },
+    "Math.rect": {
+      "permissions": [],
+      "module": "Math",
+      "name": "rect",
+      "signature": "rect(x:number, y:number, width:number, height:number) -> Rect",
+      "params": {
+        "x": "number",
+        "y": "number",
+        "width": "number",
+        "height": "number"
+      },
+      "returns": "Rect",
+      "capability": null,
+      "phases": [
+        "start",
+        "tick",
+        "draw"
+      ],
+      "errors": [],
+      "doc": "Create a rectangle. Dimensions must be nonnegative.",
+      "status": "proposed",
+      "source": "core.json",
+      "ranges": {
+        "width": [
+          0,
+          null
+        ],
+        "height": [
+          0,
+          null
+        ]
+      }
+    },
+    "Math.vec2": {
+      "permissions": [],
+      "module": "Math",
+      "name": "vec2",
+      "signature": "vec2(x:number, y:number) -> Vec2",
+      "params": {
+        "x": "number",
+        "y": "number"
+      },
+      "returns": "Vec2",
+      "capability": null,
+      "phases": [
+        "start",
+        "tick",
+        "draw"
+      ],
+      "errors": [],
+      "doc": "Create a finite pair.",
+      "status": "proposed",
+      "source": "core.json",
+      "ranges": {}
+    },
+    "Math.vec3": {
+      "permissions": [],
+      "module": "Math",
+      "name": "vec3",
+      "signature": "vec3(x:number, y:number, z:number) -> Vec3",
+      "params": {
+        "x": "number",
+        "y": "number",
+        "z": "number"
+      },
+      "returns": "Vec3",
+      "capability": null,
+      "phases": [
+        "start",
+        "tick",
+        "draw"
+      ],
+      "errors": [],
+      "doc": "Create a finite triple.",
+      "status": "proposed",
+      "source": "core.json",
+      "ranges": {}
+    },
+    "Native.aliases": {
+      "permissions": [],
+      "module": "Native",
+      "name": "aliases",
+      "signature": "aliases(operation:string) -> string[]",
+      "params": {
+        "operation": "string"
+      },
+      "returns": "string[]",
+      "capability": null,
+      "phases": [
+        "start",
+        "tick"
+      ],
+      "errors": [],
+      "doc": "List published aliases in ascending order for one public SDK operation. Unknown names yield an empty list.",
+      "status": "proposed",
+      "source": "catalog.json",
+      "ranges": {}
+    },
+    "Native.describe": {
+      "permissions": [],
+      "module": "Native",
+      "name": "describe",
+      "signature": "describe(name:string) -> NativeInfo?",
+      "params": {
+        "name": "string"
+      },
+      "returns": "NativeInfo?",
+      "capability": null,
+      "phases": [
+        "start",
+        "tick"
+      ],
+      "errors": [],
+      "doc": "Resolve one exact public symbolic alias. Unknown and unpublished names return nil without an error.",
+      "status": "proposed",
+      "source": "catalog.json",
+      "ranges": {}
+    },
+    "Object.collision": {
+      "permissions": [
+        "object.write"
+      ],
+      "module": "Object",
+      "name": "collision",
+      "signature": "collision(object:ObjectRef, enabled:boolean) -> Task<Lease>",
+      "params": {
+        "object": "ObjectRef",
+        "enabled": "boolean"
+      },
+      "returns": "Task<Lease>",
+      "capability": "object.write",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "BUSY",
+        "CONFLICT",
+        "LIMIT"
+      ],
+      "doc": "Override collision for an owned prop. Enabling requires an unobstructed volume.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Object.dynamic": {
+      "permissions": [
+        "object.read"
+      ],
+      "module": "Object",
+      "name": "dynamic",
+      "signature": "dynamic(object:ObjectRef) -> boolean",
+      "params": {
+        "object": "ObjectRef"
+      },
+      "returns": "boolean",
+      "capability": "object.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "STALE_HANDLE"
+      ],
+      "doc": "True for a physics-capable dynamic prop.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Object.entity": {
+      "permissions": [
+        "object.read"
+      ],
+      "module": "Object",
+      "name": "entity",
+      "signature": "entity(object:ObjectRef) -> EntityRef",
+      "params": {
+        "object": "ObjectRef"
+      },
+      "returns": "EntityRef",
+      "capability": "object.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "STALE_HANDLE"
+      ],
+      "doc": "Convert to a common reference.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Object.parent": {
+      "permissions": [
+        "object.read"
+      ],
+      "module": "Object",
+      "name": "parent",
+      "signature": "parent(object:ObjectRef) -> EntityRef?",
+      "params": {
+        "object": "ObjectRef"
+      },
+      "returns": "EntityRef?",
+      "capability": "object.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "STALE_HANDLE"
+      ],
+      "doc": "Read the current attachment parent or nil.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Object.scale": {
+      "permissions": [
+        "object.write"
+      ],
+      "module": "Object",
+      "name": "scale",
+      "signature": "scale(object:ObjectRef, factor:number) -> Task<Lease>",
+      "params": {
+        "object": "ObjectRef",
+        "factor": "number"
+      },
+      "returns": "Task<Lease>",
+      "capability": "object.write",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "UNSUPPORTED",
+        "CONFLICT",
+        "LIMIT"
+      ],
+      "doc": "Uniform visual scale 0.25–4 for non-colliding static props. Collision dimensions never change.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Object.spawn": {
+      "permissions": [
+        "object.spawn"
+      ],
+      "module": "Object",
+      "name": "spawn",
+      "signature": "spawn(spec:ObjectSpawn) -> Task<ObjectRef>",
+      "params": {
+        "spec": "ObjectSpawn"
+      },
+      "returns": "Task<ObjectRef>",
+      "capability": "object.spawn",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "NOT_FOUND",
+        "LIMIT",
+        "BUSY",
+        "TIMEOUT"
+      ],
+      "doc": "Create one prop in clear space within 150 m. Maximum 48 live props per mod.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Particle.attach": {
+      "permissions": [
+        "particle.play"
+      ],
+      "module": "Particle",
+      "name": "attach",
+      "signature": "attach(effect:string, target:EntityRef, attachment:Attachment, style:ParticleStyle?) -> Task<Lease>",
+      "params": {
+        "effect": "string",
+        "target": "EntityRef",
+        "attachment": "Attachment",
+        "style": "ParticleStyle?"
+      },
+      "returns": "Task<Lease>",
+      "capability": "particle.play",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "NOT_FOUND",
+        "UNSUPPORTED",
+        "LIMIT",
+        "TIMEOUT"
+      ],
+      "doc": "Loop on an owned target or the local character at the given local pose. A missing socket fails.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Particle.burst": {
+      "permissions": [
+        "particle.play"
+      ],
+      "module": "Particle",
+      "name": "burst",
+      "signature": "burst(effect:string, pose:Pose, style:ParticleStyle?) -> Task<boolean>",
+      "params": {
+        "effect": "string",
+        "pose": "Pose",
+        "style": "ParticleStyle?"
+      },
+      "returns": "Task<boolean>",
+      "capability": "particle.play",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "NOT_FOUND",
+        "UNSUPPORTED",
+        "LIMIT",
+        "TIMEOUT"
+      ],
+      "doc": "Start a one-shot effect within 100 m. Maximum eight bursts per second.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Particle.loop": {
+      "permissions": [
+        "particle.play"
+      ],
+      "module": "Particle",
+      "name": "loop",
+      "signature": "loop(effect:string, pose:Pose, style:ParticleStyle?) -> Task<Lease>",
+      "params": {
+        "effect": "string",
+        "pose": "Pose",
+        "style": "ParticleStyle?"
+      },
+      "returns": "Task<Lease>",
+      "capability": "particle.play",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "NOT_FOUND",
+        "UNSUPPORTED",
+        "LIMIT",
+        "TIMEOUT"
+      ],
+      "doc": "Start a loopable effect within 100 m. Maximum eight loops per mod including attached effects.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Particle.update": {
+      "permissions": [
+        "particle.play"
+      ],
+      "module": "Particle",
+      "name": "update",
+      "signature": "update(effect:Lease, style:ParticleStyle) -> Task<boolean>",
+      "params": {
+        "effect": "Lease",
+        "style": "ParticleStyle"
+      },
+      "returns": "Task<boolean>",
+      "capability": "particle.play",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "UNSUPPORTED"
+      ],
+      "doc": "Replace the style of a running loop, keeping its current placement.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Ped.dress": {
+      "permissions": [
+        "ped.write"
+      ],
+      "module": "Ped",
+      "name": "dress",
+      "signature": "dress(ped:PedRef, pieces:OutfitChoice[]) -> Task<Lease>",
+      "params": {
+        "ped": "PedRef",
+        "pieces": "OutfitChoice[]"
+      },
+      "returns": "Task<Lease>",
+      "capability": "ped.write",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "NOT_FOUND",
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "CONFLICT",
+        "LIMIT",
+        "TIMEOUT"
+      ],
+      "doc": "Apply 1–16 compatible items atomically, one per slot. Stream missing clothing before publication.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Ped.entity": {
+      "permissions": [
+        "ped.read"
+      ],
+      "module": "Ped",
+      "name": "entity",
+      "signature": "entity(ped:PedRef) -> EntityRef",
+      "params": {
+        "ped": "PedRef"
+      },
+      "returns": "EntityRef",
+      "capability": "ped.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "STALE_HANDLE"
+      ],
+      "doc": "Convert to a common reference without changing identity.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Ped.heal": {
+      "permissions": [
+        "ped.write"
+      ],
+      "module": "Ped",
+      "name": "heal",
+      "signature": "heal(ped:PedRef, points:integer?) -> Task<boolean>",
+      "params": {
+        "ped": "PedRef",
+        "points": "integer?"
+      },
+      "returns": "Task<boolean>",
+      "capability": "ped.write",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "NOT_READY"
+      ],
+      "doc": "Restore 1–100000 points up to maximum or fill when omitted. Cannot resurrect.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Ped.isRagdoll": {
+      "permissions": [
+        "ped.read"
+      ],
+      "module": "Ped",
+      "name": "isRagdoll",
+      "signature": "isRagdoll(ped:PedRef) -> boolean",
+      "params": {
+        "ped": "PedRef"
+      },
+      "returns": "boolean",
+      "capability": "ped.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "STALE_HANDLE",
+        "NOT_READY"
+      ],
+      "doc": "Read whether physics currently controls the character.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Ped.outfit": {
+      "permissions": [
+        "ped.read"
+      ],
+      "module": "Ped",
+      "name": "outfit",
+      "signature": "outfit(ped:PedRef) -> OutfitChoice[]",
+      "params": {
+        "ped": "PedRef"
+      },
+      "returns": "OutfitChoice[]",
+      "capability": "ped.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "STALE_HANDLE"
+      ],
+      "doc": "Read public clothing items in stable slot order. Unknown items are omitted.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Ped.protect": {
+      "permissions": [
+        "ped.write"
+      ],
+      "module": "Ped",
+      "name": "protect",
+      "signature": "protect(ped:PedRef) -> Task<Lease>",
+      "params": {
+        "ped": "PedRef"
+      },
+      "returns": "Task<Lease>",
+      "capability": "ped.write",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "CONFLICT",
+        "LIMIT"
+      ],
+      "doc": "Suppress ordinary damage for this character.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Ped.ragdoll": {
+      "permissions": [
+        "ped.write"
+      ],
+      "module": "Ped",
+      "name": "ragdoll",
+      "signature": "ragdoll(ped:PedRef, durationMs:integer) -> Task<boolean>",
+      "params": {
+        "ped": "PedRef",
+        "durationMs": "integer"
+      },
+      "returns": "Task<boolean>",
+      "capability": "ped.write",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "BUSY"
+      ],
+      "doc": "Request a fall for 100–5000 ms on an unseated character. Complete when physics takes over.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Ped.seat": {
+      "permissions": [
+        "ped.read"
+      ],
+      "module": "Ped",
+      "name": "seat",
+      "signature": "seat(ped:PedRef) -> integer?",
+      "params": {
+        "ped": "PedRef"
+      },
+      "returns": "integer?",
+      "capability": "ped.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "STALE_HANDLE"
+      ],
+      "doc": "Read the confirmed seat index or nil. Driver is zero.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Ped.spawn": {
+      "permissions": [
+        "ped.spawn"
+      ],
+      "module": "Ped",
+      "name": "spawn",
+      "signature": "spawn(spec:PedSpawn) -> Task<PedRef>",
+      "params": {
+        "spec": "PedSpawn"
+      },
+      "returns": "Task<PedRef>",
+      "capability": "ped.spawn",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "NOT_FOUND",
+        "DENIED",
+        "LIMIT",
+        "BUSY",
+        "TIMEOUT"
+      ],
+      "doc": "Stream a model and create a character on clear walkable ground within 150 m. Maximum 12 live per mod.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Ped.vehicle": {
+      "permissions": [
+        "ped.read"
+      ],
+      "module": "Ped",
+      "name": "vehicle",
+      "signature": "vehicle(ped:PedRef) -> VehicleRef?",
+      "params": {
+        "ped": "PedRef"
+      },
+      "returns": "VehicleRef?",
+      "capability": "ped.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "STALE_HANDLE"
+      ],
+      "doc": "Read the occupied vehicle, or nil on foot or while changing seats.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Ped.vitals": {
+      "permissions": [
+        "ped.read"
+      ],
+      "module": "Ped",
+      "name": "vitals",
+      "signature": "vitals(ped:PedRef) -> VitalStats",
+      "params": {
+        "ped": "PedRef"
+      },
+      "returns": "VitalStats",
+      "capability": "ped.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "STALE_HANDLE",
+        "NOT_READY"
+      ],
+      "doc": "Read health and any available armour data in points.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Physics.force": {
+      "permissions": [
+        "physics.write"
+      ],
+      "module": "Physics",
+      "name": "force",
+      "signature": "force(entity:EntityRef, force:Vec3, durationMs:integer, space:ForceSpace?) -> Task<Lease>",
+      "params": {
+        "entity": "EntityRef",
+        "force": "Vec3",
+        "durationMs": "integer",
+        "space": "ForceSpace?"
+      },
+      "returns": "Task<Lease>",
+      "capability": "physics.write",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "UNSUPPORTED",
+        "CONFLICT",
+        "LIMIT"
+      ],
+      "doc": "Apply up to 10000 N for 1–3000 ms. Acceleration is capped at 20 m/s². Default world.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Physics.freeze": {
+      "permissions": [
+        "physics.write"
+      ],
+      "module": "Physics",
+      "name": "freeze",
+      "signature": "freeze(entity:EntityRef) -> Task<Lease>",
+      "params": {
+        "entity": "EntityRef"
+      },
+      "returns": "Task<Lease>",
+      "capability": "physics.write",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "BUSY",
+        "CONFLICT",
+        "LIMIT"
+      ],
+      "doc": "Hold the current pose temporarily. Restore prior mobility without replaying saved velocity.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Physics.gravity": {
+      "permissions": [
+        "physics.write"
+      ],
+      "module": "Physics",
+      "name": "gravity",
+      "signature": "gravity(entity:EntityRef, scale:number) -> Task<Lease>",
+      "params": {
+        "entity": "EntityRef",
+        "scale": "number"
+      },
+      "returns": "Task<Lease>",
+      "capability": "physics.write",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "UNSUPPORTED",
+        "CONFLICT",
+        "LIMIT"
+      ],
+      "doc": "Set gravity multiplier 0–2 on one supported physical body.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Physics.impulse": {
+      "permissions": [
+        "physics.write"
+      ],
+      "module": "Physics",
+      "name": "impulse",
+      "signature": "impulse(entity:EntityRef, impulse:Vec3, space:ForceSpace?) -> Task<boolean>",
+      "params": {
+        "entity": "EntityRef",
+        "impulse": "Vec3",
+        "space": "ForceSpace?"
+      },
+      "returns": "Task<boolean>",
+      "capability": "physics.write",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "UNSUPPORTED",
+        "LIMIT",
+        "BUSY"
+      ],
+      "doc": "Apply a centre-of-mass impulse in N·s. Maximum magnitude 10000 and predicted speed change 15 m/s. Default world.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Physics.mass": {
+      "permissions": [
+        "physics.read"
+      ],
+      "module": "Physics",
+      "name": "mass",
+      "signature": "mass(entity:EntityRef) -> number?",
+      "params": {
+        "entity": "EntityRef"
+      },
+      "returns": "number?",
+      "capability": "physics.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "STALE_HANDLE"
+      ],
+      "doc": "Read kilograms or nil for non-physical or unsupported entities.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Physics.motion": {
+      "permissions": [
+        "physics.read"
+      ],
+      "module": "Physics",
+      "name": "motion",
+      "signature": "motion(entity:EntityRef) -> MotionState",
+      "params": {
+        "entity": "EntityRef"
+      },
+      "returns": "MotionState",
+      "capability": "physics.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "STALE_HANDLE"
+      ],
+      "doc": "Read motion and contact from the latest completed simulation step.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Physics.setVelocity": {
+      "permissions": [
+        "physics.write"
+      ],
+      "module": "Physics",
+      "name": "setVelocity",
+      "signature": "setVelocity(entity:EntityRef, velocity:Vec3) -> Task<boolean>",
+      "params": {
+        "entity": "EntityRef",
+        "velocity": "Vec3"
+      },
+      "returns": "Task<boolean>",
+      "capability": "physics.write",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "UNSUPPORTED",
+        "BUSY"
+      ],
+      "doc": "Set world velocity once. Maximum magnitude 60 m/s.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Player.clearPursuit": {
+      "permissions": [
+        "player.wanted"
+      ],
+      "module": "Player",
+      "name": "clearPursuit",
+      "signature": "clearPursuit() -> Task<boolean>",
+      "params": {},
+      "returns": "Task<boolean>",
+      "capability": "player.wanted",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "NOT_READY",
+        "STALE_HANDLE",
+        "DENIED",
+        "TIMEOUT"
+      ],
+      "doc": "End the current ordinary pursuit and clear its visible stars. Protected story pursuits are refused.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Player.enter": {
+      "permissions": [
+        "player.seat"
+      ],
+      "module": "Player",
+      "name": "enter",
+      "signature": "enter(vehicle:VehicleRef, seat:integer?) -> Task<boolean>",
+      "params": {
+        "vehicle": "VehicleRef",
+        "seat": "integer?"
+      },
+      "returns": "Task<boolean>",
+      "capability": "player.seat",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "BUSY",
+        "TIMEOUT"
+      ],
+      "doc": "Enter a free seat of a mod-owned vehicle within 15 m, default driver 0. Check seat and occupancy again on arrival.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Player.hasControl": {
+      "permissions": [
+        "player.read"
+      ],
+      "module": "Player",
+      "name": "hasControl",
+      "signature": "hasControl() -> boolean",
+      "params": {},
+      "returns": "boolean",
+      "capability": "player.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [],
+      "doc": "True only while ordinary character controls are available. This is a snapshot, not an execution guarantee.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Player.heal": {
+      "permissions": [
+        "player.health"
+      ],
+      "module": "Player",
+      "name": "heal",
+      "signature": "heal(points:integer?) -> Task<boolean>",
+      "params": {
+        "points": "integer?"
+      },
+      "returns": "Task<boolean>",
+      "capability": "player.health",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "NOT_READY",
+        "STALE_HANDLE"
+      ],
+      "doc": "Restore 1–100000 health points or fill to the current maximum when omitted. Never resurrect.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Player.invincible": {
+      "permissions": [
+        "player.protect"
+      ],
+      "module": "Player",
+      "name": "invincible",
+      "signature": "invincible() -> Task<Lease>",
+      "params": {},
+      "returns": "Task<Lease>",
+      "capability": "player.protect",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "NOT_READY",
+        "STALE_HANDLE",
+        "LIMIT",
+        "CONFLICT"
+      ],
+      "doc": "Suppress ordinary damage until release. Scripted story failures and transitions remain authoritative.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Player.leaveVehicle": {
+      "permissions": [
+        "player.seat"
+      ],
+      "module": "Player",
+      "name": "leaveVehicle",
+      "signature": "leaveVehicle() -> Task<boolean>",
+      "params": {},
+      "returns": "Task<boolean>",
+      "capability": "player.seat",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "NOT_READY",
+        "STALE_HANDLE",
+        "BUSY",
+        "TIMEOUT"
+      ],
+      "doc": "Exit a stopped vehicle onto verified walkable ground. No ejection or midair exit.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Player.limitWanted": {
+      "permissions": [
+        "player.wanted"
+      ],
+      "module": "Player",
+      "name": "limitWanted",
+      "signature": "limitWanted(maximum:integer) -> Task<Lease>",
+      "params": {
+        "maximum": "integer"
+      },
+      "returns": "Task<Lease>",
+      "capability": "player.wanted",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "NOT_READY",
+        "CONFLICT",
+        "LIMIT"
+      ],
+      "doc": "Cap new pursuit levels at 0 through the current story maximum. Does not erase existing pursuit history.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Player.ped": {
+      "permissions": [
+        "player.read"
+      ],
+      "module": "Player",
+      "name": "ped",
+      "signature": "ped() -> PedRef?",
+      "params": {},
+      "returns": "PedRef?",
+      "capability": "player.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [],
+      "doc": "Return the active character or nil while unavailable.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Player.position": {
+      "permissions": [
+        "player.read"
+      ],
+      "module": "Player",
+      "name": "position",
+      "signature": "position() -> Vec3?",
+      "params": {},
+      "returns": "Vec3?",
+      "capability": "player.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [],
+      "doc": "Read the current character position in metres, including while seated.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Player.pursuit": {
+      "permissions": [
+        "player.read"
+      ],
+      "module": "Player",
+      "name": "pursuit",
+      "signature": "pursuit() -> PursuitState?",
+      "params": {},
+      "returns": "PursuitState?",
+      "capability": "player.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [],
+      "doc": "Read the current pursuit state or nil when no character is active.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Player.restoreArmour": {
+      "permissions": [
+        "player.health"
+      ],
+      "module": "Player",
+      "name": "restoreArmour",
+      "signature": "restoreArmour(points:integer?) -> Task<boolean>",
+      "params": {
+        "points": "integer?"
+      },
+      "returns": "Task<boolean>",
+      "capability": "player.health",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "NOT_READY",
+        "STALE_HANDLE",
+        "NOT_FOUND"
+      ],
+      "doc": "Restore 1–100000 armour points, capped at the equipped maximum. Omit to fill. No armour is granted.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Player.restrict": {
+      "permissions": [
+        "player.control"
+      ],
+      "module": "Player",
+      "name": "restrict",
+      "signature": "restrict(controls:PlayerControl[], durationMs:integer) -> Task<Lease>",
+      "params": {
+        "controls": "PlayerControl[]",
+        "durationMs": "integer"
+      },
+      "returns": "Task<Lease>",
+      "capability": "player.control",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "NOT_READY",
+        "CONFLICT",
+        "LIMIT"
+      ],
+      "doc": "Block 1–5 distinct gameplay groups for 1–10000 ms or until release, whichever comes first.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Player.seat": {
+      "permissions": [
+        "player.read"
+      ],
+      "module": "Player",
+      "name": "seat",
+      "signature": "seat() -> integer?",
+      "params": {},
+      "returns": "integer?",
+      "capability": "player.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [],
+      "doc": "Return the occupied seat index, zero for driver, or nil on foot or in transit.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Player.suppressRagdoll": {
+      "permissions": [
+        "player.protect"
+      ],
+      "module": "Player",
+      "name": "suppressRagdoll",
+      "signature": "suppressRagdoll() -> Task<Lease>",
+      "params": {},
+      "returns": "Task<Lease>",
+      "capability": "player.protect",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "NOT_READY",
+        "STALE_HANDLE",
+        "LIMIT",
+        "CONFLICT"
+      ],
+      "doc": "Prevent new ordinary ragdolls until release. Existing falls are unaffected.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Player.teleport": {
+      "permissions": [
+        "player.teleport"
+      ],
+      "module": "Player",
+      "name": "teleport",
+      "signature": "teleport(position:Vec3, options:TeleportOptions?) -> Task<boolean>",
+      "params": {
+        "position": "Vec3",
+        "options": "TeleportOptions?"
+      },
+      "returns": "Task<boolean>",
+      "capability": "player.teleport",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "NOT_READY",
+        "STALE_HANDLE",
+        "DENIED",
+        "CONFLICT",
+        "TIMEOUT"
+      ],
+      "doc": "Move to a verified dry floor near the supplied coordinates. Reject unsafe destinations, passenger seats and occupied passenger cabins.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Player.teleportToWaypoint": {
+      "permissions": [
+        "player.teleport"
+      ],
+      "module": "Player",
+      "name": "teleportToWaypoint",
+      "signature": "teleportToWaypoint() -> Task<boolean>",
+      "params": {},
+      "returns": "Task<boolean>",
+      "capability": "player.teleport",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "NOT_FOUND",
+        "NOT_READY",
+        "STALE_HANDLE",
+        "DENIED",
+        "CONFLICT",
+        "TIMEOUT"
+      ],
+      "doc": "Travel to dry ground at the current waypoint within 2500 ms. Include a vehicle only when driving. Recheck the marker and occupant before moving.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Player.vehicle": {
+      "permissions": [
+        "player.read"
+      ],
+      "module": "Player",
+      "name": "vehicle",
+      "signature": "vehicle() -> VehicleRef?",
+      "params": {},
+      "returns": "VehicleRef?",
+      "capability": "player.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [],
+      "doc": "Return the vehicle occupied in the latest snapshot. Nil means no confirmed seat.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Player.vitals": {
+      "permissions": [
+        "player.read"
+      ],
+      "module": "Player",
+      "name": "vitals",
+      "signature": "vitals() -> VitalStats?",
+      "params": {},
+      "returns": "VitalStats?",
+      "capability": "player.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [],
+      "doc": "Read local health and any available armour data. Returns nil without a usable sample.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Route.plan": {
+      "permissions": [
+        "route.plan"
+      ],
+      "module": "Route",
+      "name": "plan",
+      "signature": "plan(origin:Vec3, destination:Vec3, mode:RouteMode?, via:Vec3[]?) -> Task<RoutePlan>",
+      "params": {
+        "origin": "Vec3",
+        "destination": "Vec3",
+        "mode": "RouteMode?",
+        "via": "Vec3[]?"
+      },
+      "returns": "Task<RoutePlan>",
+      "capability": "route.plan",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "NOT_FOUND",
+        "LIMIT",
+        "BUSY",
+        "TIMEOUT"
+      ],
+      "doc": "Compute a route with 0–8 ordered intermediate stops. Default driving. Total straight-line legs must not exceed 20000 m.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Route.progress": {
+      "permissions": [
+        "route.display"
+      ],
+      "module": "Route",
+      "name": "progress",
+      "signature": "progress(route:Lease) -> RouteProgress",
+      "params": {
+        "route": "Lease"
+      },
+      "returns": "RouteProgress",
+      "capability": "route.display",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "NOT_READY"
+      ],
+      "doc": "Read progress against the owned route from the latest position snapshot.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Route.reroute": {
+      "permissions": [
+        "route.display"
+      ],
+      "module": "Route",
+      "name": "reroute",
+      "signature": "reroute(route:Lease) -> Task<boolean>",
+      "params": {
+        "route": "Lease"
+      },
+      "returns": "Task<boolean>",
+      "capability": "route.display",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "NOT_FOUND",
+        "LIMIT",
+        "BUSY",
+        "TIMEOUT"
+      ],
+      "doc": "Recalculate from the player through remaining stops to the original destination. Keep the prior route on failure.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Route.show": {
+      "permissions": [
+        "route.display"
+      ],
+      "module": "Route",
+      "name": "show",
+      "signature": "show(plan:RoutePlan, color:Color?) -> Task<Lease>",
+      "params": {
+        "plan": "RoutePlan",
+        "color": "Color?"
+      },
+      "returns": "Task<Lease>",
+      "capability": "route.display",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "DENIED",
+        "NOT_READY",
+        "CONFLICT",
+        "LIMIT"
+      ],
+      "doc": "Display one verified route in the navigation layer. Use the host accent by default. Never overwrite an active story route.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "SDK.has": {
+      "permissions": [],
+      "module": "SDK",
+      "name": "has",
+      "signature": "has(capability:string) -> boolean",
+      "params": {
+        "capability": "string"
+      },
+      "returns": "boolean",
+      "capability": null,
+      "phases": [
+        "start",
+        "tick",
+        "draw"
+      ],
+      "errors": [],
+      "doc": "True only for a currently granted capability in the manifest. Unknown names return false.",
+      "status": "proposed",
+      "source": "core.json",
+      "ranges": {}
+    },
+    "SDK.language": {
+      "permissions": [],
+      "module": "SDK",
+      "name": "language",
+      "signature": "language() -> string",
+      "params": {},
+      "returns": "string",
+      "capability": null,
+      "phases": [
+        "start",
+        "tick",
+        "draw"
+      ],
+      "errors": [],
+      "doc": "Return lua or luau for this VM.",
+      "status": "proposed",
+      "source": "core.json",
+      "ranges": {}
+    },
+    "SDK.modId": {
+      "permissions": [],
+      "module": "SDK",
+      "name": "modId",
+      "signature": "modId() -> string",
+      "params": {},
+      "returns": "string",
+      "capability": null,
+      "phases": [
+        "start",
+        "tick",
+        "draw",
+        "stop"
+      ],
+      "errors": [],
+      "doc": "Return this installed package's public manifest ID.",
+      "status": "proposed",
+      "source": "core.json",
+      "ranges": {}
+    },
+    "SDK.supports": {
+      "permissions": [],
+      "module": "SDK",
+      "name": "supports",
+      "signature": "supports(operation:string) -> boolean",
+      "params": {
+        "operation": "string"
+      },
+      "returns": "boolean",
+      "capability": null,
+      "phases": [
+        "start",
+        "tick",
+        "draw"
+      ],
+      "errors": [],
+      "doc": "Test a public operation such as Vehicle.speed for host support independently of grants. Unknown names return false.",
+      "status": "proposed",
+      "source": "core.json",
+      "ranges": {}
+    },
+    "SDK.version": {
+      "permissions": [],
+      "module": "SDK",
+      "name": "version",
+      "signature": "version() -> string",
+      "params": {},
+      "returns": "string",
+      "capability": null,
+      "phases": [
+        "start",
+        "tick",
+        "draw",
+        "stop"
+      ],
+      "errors": [],
+      "doc": "Get the negotiated SDK version, not the mod version.",
+      "status": "proposed",
+      "source": "core.json",
+      "ranges": {}
+    },
+    "Storage.get": {
+      "permissions": [
+        "storage.read"
+      ],
+      "module": "Storage",
+      "name": "get",
+      "signature": "get(key:string) -> Json?",
+      "params": {
+        "key": "string"
+      },
+      "returns": "Json?",
+      "capability": "storage.read",
+      "phases": [
+        "start",
+        "tick"
+      ],
+      "errors": [
+        "IO"
+      ],
+      "doc": "Read a detached copy of the last committed value. Missing returns nil without error.",
+      "status": "proposed",
+      "source": "core.json",
+      "ranges": {}
+    },
+    "Storage.keys": {
+      "permissions": [
+        "storage.read"
+      ],
+      "module": "Storage",
+      "name": "keys",
+      "signature": "keys() -> string[]",
+      "params": {},
+      "returns": "string[]",
+      "capability": "storage.read",
+      "phases": [
+        "start",
+        "tick"
+      ],
+      "errors": [
+        "IO"
+      ],
+      "doc": "List committed keys sorted by ascending ASCII bytes.",
+      "status": "proposed",
+      "source": "core.json",
+      "ranges": {}
+    },
+    "Storage.remove": {
+      "permissions": [
+        "storage.write"
+      ],
+      "module": "Storage",
+      "name": "remove",
+      "signature": "remove(key:string) -> Task<boolean>",
+      "params": {
+        "key": "string"
+      },
+      "returns": "Task<boolean>",
+      "capability": "storage.write",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "BUSY",
+        "IO"
+      ],
+      "doc": "Atomically remove one key. Result false means it was already absent.",
+      "status": "proposed",
+      "source": "core.json",
+      "ranges": {}
+    },
+    "Storage.set": {
+      "permissions": [
+        "storage.write"
+      ],
+      "module": "Storage",
+      "name": "set",
+      "signature": "set(key:string, value:Json) -> Task<boolean>",
+      "params": {
+        "key": "string",
+        "value": "Json"
+      },
+      "returns": "Task<boolean>",
+      "capability": "storage.write",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "BUSY",
+        "IO"
+      ],
+      "doc": "Atomically replace a value up to 64 KiB. Success returns true. Concurrent writes to the same key are refused.",
+      "status": "proposed",
+      "source": "core.json",
+      "ranges": {}
+    },
+    "Task.cancel": {
+      "permissions": [],
+      "module": "Task",
+      "name": "cancel",
+      "signature": "cancel(task:Task<T>) -> boolean",
+      "params": {
+        "task": "Task<T>"
+      },
+      "returns": "boolean",
+      "capability": null,
+      "phases": [
+        "tick",
+        "stop"
+      ],
+      "errors": [
+        "STALE_HANDLE",
+        "NOT_OWNED"
+      ],
+      "doc": "Request cancellation before commit. False means completion or commit already won. Observe the terminal state.",
+      "status": "proposed",
+      "source": "core.json",
+      "ranges": {}
+    },
+    "Task.result": {
+      "permissions": [],
+      "module": "Task",
+      "name": "result",
+      "signature": "result(task:Task<T>) -> T",
+      "params": {
+        "task": "Task<T>"
+      },
+      "returns": "T",
+      "capability": null,
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "NOT_READY",
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "CANCELLED",
+        "TIMEOUT"
+      ],
+      "doc": "Consume one terminal result exactly once. Pending returns NOT_READY. Terminal errors propagate the originating operation's error.",
+      "status": "proposed",
+      "source": "core.json",
+      "ranges": {}
+    },
+    "Task.status": {
+      "permissions": [],
+      "module": "Task",
+      "name": "status",
+      "signature": "status(task:Task<T>) -> TaskState",
+      "params": {
+        "task": "Task<T>"
+      },
+      "returns": "TaskState",
+      "capability": null,
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "STALE_HANDLE",
+        "NOT_OWNED"
+      ],
+      "doc": "Inspect without consuming. The latest 64 completed but unread results are retained per VM.",
+      "status": "proposed",
+      "source": "core.json",
+      "ranges": {}
+    },
+    "Texture.load": {
+      "permissions": [
+        "graphics.assets"
+      ],
+      "module": "Texture",
+      "name": "load",
+      "signature": "load(path:string) -> Task<TextureRef>",
+      "params": {
+        "path": "string"
+      },
+      "returns": "Task<TextureRef>",
+      "capability": "graphics.assets",
+      "phases": [
+        "start",
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "NOT_FOUND",
+        "UNSUPPORTED",
+        "LIMIT",
+        "IO",
+        "CANCELLED"
+      ],
+      "doc": "Load an 8-bit RGB or RGBA PNG from assets/. Up to 8 MiB per file, 2048 pixels per axis and 16 MiB decoded across 16 textures per mod.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {}
+    },
+    "Texture.release": {
+      "permissions": [
+        "graphics.assets"
+      ],
+      "module": "Texture",
+      "name": "release",
+      "signature": "release(texture:TextureRef) -> void",
+      "params": {
+        "texture": "TextureRef"
+      },
+      "returns": "void",
+      "capability": "graphics.assets",
+      "phases": [
+        "start",
+        "tick",
+        "stop"
+      ],
+      "errors": [
+        "STALE_HANDLE",
+        "NOT_OWNED"
+      ],
+      "doc": "Invalidate an owned image for future requests. Already accepted display lists retain it as needed.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {}
+    },
+    "Texture.size": {
+      "permissions": [
+        "graphics.assets"
+      ],
+      "module": "Texture",
+      "name": "size",
+      "signature": "size(texture:TextureRef) -> TextureSize",
+      "params": {
+        "texture": "TextureRef"
+      },
+      "returns": "TextureSize",
+      "capability": "graphics.assets",
+      "phases": [
+        "start",
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "STALE_HANDLE",
+        "NOT_OWNED"
+      ],
+      "doc": "Read the original width and height in pixels of a loaded image.",
+      "status": "proposed",
+      "source": "graphics.json",
+      "ranges": {}
+    },
+    "Timer.after": {
+      "permissions": [],
+      "module": "Timer",
+      "name": "after",
+      "signature": "after(ms:integer, fn:TimerHandler) -> Subscription",
+      "params": {
+        "ms": "integer",
+        "fn": "TimerHandler"
+      },
+      "returns": "Subscription",
+      "capability": null,
+      "phases": [
+        "start",
+        "tick"
+      ],
+      "errors": [],
+      "doc": "Run once on the first eligible tick after 0 to 86400000 ms. Zero means the next tick.",
+      "status": "proposed",
+      "source": "core.json",
+      "ranges": {
+        "ms": [
+          0,
+          86400000
+        ]
+      }
+    },
+    "Timer.every": {
+      "permissions": [],
+      "module": "Timer",
+      "name": "every",
+      "signature": "every(ms:integer, fn:TimerHandler) -> Subscription",
+      "params": {
+        "ms": "integer",
+        "fn": "TimerHandler"
+      },
+      "returns": "Subscription",
+      "capability": null,
+      "phases": [
+        "start",
+        "tick"
+      ],
+      "errors": [],
+      "doc": "Repeat every 1 to 86400000 ms. Late intervals run once. Cancel with Events.off.",
+      "status": "proposed",
+      "source": "core.json",
+      "ranges": {
+        "ms": [
+          1,
+          86400000
+        ]
+      }
+    },
+    "Timer.now": {
+      "permissions": [],
+      "module": "Timer",
+      "name": "now",
+      "signature": "now() -> number",
+      "params": {},
+      "returns": "number",
+      "capability": null,
+      "phases": [
+        "start",
+        "tick",
+        "draw",
+        "stop"
+      ],
+      "errors": [],
+      "doc": "Monotonic session milliseconds at callback entry. Not wall clock time.",
+      "status": "proposed",
+      "source": "core.json",
+      "ranges": {}
+    },
+    "Vehicle.class": {
+      "permissions": [
+        "vehicle.read"
+      ],
+      "module": "Vehicle",
+      "name": "class",
+      "signature": "class(vehicle:VehicleRef) -> VehicleClass",
+      "params": {
+        "vehicle": "VehicleRef"
+      },
+      "returns": "VehicleClass",
+      "capability": "vehicle.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "STALE_HANDLE"
+      ],
+      "doc": "Read the vehicle family.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Vehicle.condition": {
+      "permissions": [
+        "vehicle.read"
+      ],
+      "module": "Vehicle",
+      "name": "condition",
+      "signature": "condition(vehicle:VehicleRef) -> VehicleCondition",
+      "params": {
+        "vehicle": "VehicleRef"
+      },
+      "returns": "VehicleCondition",
+      "capability": "vehicle.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "STALE_HANDLE"
+      ],
+      "doc": "Read normalized condition and operational state.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Vehicle.customize": {
+      "permissions": [
+        "vehicle.appearance"
+      ],
+      "module": "Vehicle",
+      "name": "customize",
+      "signature": "customize(vehicle:VehicleRef, parts:VehicleStyle[]) -> Task<Lease>",
+      "params": {
+        "vehicle": "VehicleRef",
+        "parts": "VehicleStyle[]"
+      },
+      "returns": "Task<Lease>",
+      "capability": "vehicle.appearance",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "NOT_FOUND",
+        "CONFLICT",
+        "LIMIT",
+        "TIMEOUT"
+      ],
+      "doc": "Apply 1–16 distinct compatible customization slots atomically after loading their parts.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Vehicle.door": {
+      "permissions": [
+        "vehicle.write"
+      ],
+      "module": "Vehicle",
+      "name": "door",
+      "signature": "door(vehicle:VehicleRef, index:integer, open:boolean) -> Task<Lease>",
+      "params": {
+        "vehicle": "VehicleRef",
+        "index": "integer",
+        "open": "boolean"
+      },
+      "returns": "Task<Lease>",
+      "capability": "vehicle.write",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "UNSUPPORTED",
+        "BUSY",
+        "CONFLICT",
+        "LIMIT"
+      ],
+      "doc": "Temporarily open or close a supported door, zero-based 0–15. Refuse during entry or exit.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Vehicle.driver": {
+      "permissions": [
+        "vehicle.read"
+      ],
+      "module": "Vehicle",
+      "name": "driver",
+      "signature": "driver(vehicle:VehicleRef) -> PedRef?",
+      "params": {
+        "vehicle": "VehicleRef"
+      },
+      "returns": "PedRef?",
+      "capability": "vehicle.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "STALE_HANDLE"
+      ],
+      "doc": "Read the confirmed driver or nil if unoccupied or driverless.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Vehicle.engine": {
+      "permissions": [
+        "vehicle.write"
+      ],
+      "module": "Vehicle",
+      "name": "engine",
+      "signature": "engine(vehicle:VehicleRef, running:boolean) -> Task<Lease>",
+      "params": {
+        "vehicle": "VehicleRef",
+        "running": "boolean"
+      },
+      "returns": "Task<Lease>",
+      "capability": "vehicle.write",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "UNSUPPORTED",
+        "CONFLICT",
+        "LIMIT"
+      ],
+      "doc": "Request an engine state while the vehicle remains operable. Release when the engine fails.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Vehicle.engineRunning": {
+      "permissions": [
+        "vehicle.read"
+      ],
+      "module": "Vehicle",
+      "name": "engineRunning",
+      "signature": "engineRunning(vehicle:VehicleRef) -> boolean",
+      "params": {
+        "vehicle": "VehicleRef"
+      },
+      "returns": "boolean",
+      "capability": "vehicle.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "STALE_HANDLE",
+        "UNSUPPORTED"
+      ],
+      "doc": "Read whether the motor is running. Unsupported on unpowered vehicles.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Vehicle.entity": {
+      "permissions": [
+        "vehicle.read"
+      ],
+      "module": "Vehicle",
+      "name": "entity",
+      "signature": "entity(vehicle:VehicleRef) -> EntityRef",
+      "params": {
+        "vehicle": "VehicleRef"
+      },
+      "returns": "EntityRef",
+      "capability": "vehicle.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "STALE_HANDLE"
+      ],
+      "doc": "Convert to a common reference.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Vehicle.gear": {
+      "permissions": [
+        "vehicle.read"
+      ],
+      "module": "Vehicle",
+      "name": "gear",
+      "signature": "gear(vehicle:VehicleRef) -> integer?",
+      "params": {
+        "vehicle": "VehicleRef"
+      },
+      "returns": "integer?",
+      "capability": "vehicle.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "STALE_HANDLE"
+      ],
+      "doc": "Read current gear, −1 reverse, 0 neutral, positive forward, nil when unavailable.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Vehicle.lights": {
+      "permissions": [
+        "vehicle.write"
+      ],
+      "module": "Vehicle",
+      "name": "lights",
+      "signature": "lights(vehicle:VehicleRef, mode:LightMode) -> Task<Lease>",
+      "params": {
+        "vehicle": "VehicleRef",
+        "mode": "LightMode"
+      },
+      "returns": "Task<Lease>",
+      "capability": "vehicle.write",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "UNSUPPORTED",
+        "CONFLICT",
+        "LIMIT"
+      ],
+      "doc": "Override headlights on a compatible vehicle.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Vehicle.paint": {
+      "permissions": [
+        "vehicle.read"
+      ],
+      "module": "Vehicle",
+      "name": "paint",
+      "signature": "paint(vehicle:VehicleRef) -> VehiclePaint?",
+      "params": {
+        "vehicle": "VehicleRef"
+      },
+      "returns": "VehiclePaint?",
+      "capability": "vehicle.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "STALE_HANDLE"
+      ],
+      "doc": "Read public body paint or nil for an unpaintable vehicle.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Vehicle.paintBody": {
+      "permissions": [
+        "vehicle.appearance"
+      ],
+      "module": "Vehicle",
+      "name": "paintBody",
+      "signature": "paintBody(vehicle:VehicleRef, paint:VehiclePaint) -> Task<Lease>",
+      "params": {
+        "vehicle": "VehicleRef",
+        "paint": "VehiclePaint"
+      },
+      "returns": "Task<Lease>",
+      "capability": "vehicle.appearance",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "UNSUPPORTED",
+        "CONFLICT",
+        "LIMIT"
+      ],
+      "doc": "Apply a complete temporary body paint to an owned vehicle.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Vehicle.refuel": {
+      "permissions": [
+        "vehicle.write"
+      ],
+      "module": "Vehicle",
+      "name": "refuel",
+      "signature": "refuel(vehicle:VehicleRef, fraction:number?) -> Task<boolean>",
+      "params": {
+        "vehicle": "VehicleRef",
+        "fraction": "number?"
+      },
+      "returns": "Task<boolean>",
+      "capability": "vehicle.write",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "UNSUPPORTED"
+      ],
+      "doc": "Top up a compatible tank to a fraction from 0 to 1, default 1. Never removes existing fuel.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Vehicle.repair": {
+      "permissions": [
+        "vehicle.repair"
+      ],
+      "module": "Vehicle",
+      "name": "repair",
+      "signature": "repair(vehicle:VehicleRef) -> Task<boolean>",
+      "params": {
+        "vehicle": "VehicleRef"
+      },
+      "returns": "Task<boolean>",
+      "capability": "vehicle.repair",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "DENIED",
+        "BUSY",
+        "TIMEOUT"
+      ],
+      "doc": "Repair engine, body and tyres when owned or driven by the local player. Confirm condition after the repair settles. Never refuel.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Vehicle.seats": {
+      "permissions": [
+        "vehicle.read"
+      ],
+      "module": "Vehicle",
+      "name": "seats",
+      "signature": "seats(vehicle:VehicleRef) -> VehicleSeat[]",
+      "params": {
+        "vehicle": "VehicleRef"
+      },
+      "returns": "VehicleSeat[]",
+      "capability": "vehicle.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "STALE_HANDLE"
+      ],
+      "doc": "List known seats in ascending index order, including empty seats.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Vehicle.spawn": {
+      "permissions": [
+        "vehicle.spawn"
+      ],
+      "module": "Vehicle",
+      "name": "spawn",
+      "signature": "spawn(spec:VehicleSpawn) -> Task<VehicleRef>",
+      "params": {
+        "spec": "VehicleSpawn"
+      },
+      "returns": "Task<VehicleRef>",
+      "capability": "vehicle.spawn",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "NOT_FOUND",
+        "DENIED",
+        "LIMIT",
+        "BUSY",
+        "TIMEOUT"
+      ],
+      "doc": "Stream, create and confirm an unoccupied road vehicle within 150 m on clear dry ground. Maximum 8 live per mod.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Vehicle.speed": {
+      "permissions": [
+        "vehicle.read"
+      ],
+      "module": "Vehicle",
+      "name": "speed",
+      "signature": "speed(vehicle:VehicleRef) -> number",
+      "params": {
+        "vehicle": "VehicleRef"
+      },
+      "returns": "number",
+      "capability": "vehicle.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "STALE_HANDLE"
+      ],
+      "doc": "Read nonnegative speed in metres per second from the current snapshot.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Vehicle.styles": {
+      "permissions": [
+        "vehicle.read"
+      ],
+      "module": "Vehicle",
+      "name": "styles",
+      "signature": "styles(vehicle:VehicleRef, slot:string) -> string[]",
+      "params": {
+        "vehicle": "VehicleRef",
+        "slot": "string"
+      },
+      "returns": "string[]",
+      "capability": "vehicle.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "STALE_HANDLE"
+      ],
+      "doc": "List compatible public variants in stable name order. Unknown slot returns an empty list.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "Vehicle.upright": {
+      "permissions": [
+        "vehicle.write"
+      ],
+      "module": "Vehicle",
+      "name": "upright",
+      "signature": "upright(vehicle:VehicleRef) -> Task<boolean>",
+      "params": {
+        "vehicle": "VehicleRef"
+      },
+      "returns": "Task<boolean>",
+      "capability": "vehicle.write",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "STALE_HANDLE",
+        "NOT_OWNED",
+        "BUSY",
+        "TIMEOUT"
+      ],
+      "doc": "Settle a stationary unoccupied road vehicle on its wheels at the current location. Refuse blocked surfaces.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "World.advance": {
+      "permissions": [
+        "world.time"
+      ],
+      "module": "World",
+      "name": "advance",
+      "signature": "advance(seconds:integer) -> Task<boolean>",
+      "params": {
+        "seconds": "integer"
+      },
+      "returns": "Task<boolean>",
+      "capability": "world.time",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "NOT_READY",
+        "CONFLICT",
+        "DENIED"
+      ],
+      "doc": "Advance the story clock by 1–86400 seconds once, with day rollover. Refuse under a clock override.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "World.clock": {
+      "permissions": [
+        "world.read"
+      ],
+      "module": "World",
+      "name": "clock",
+      "signature": "clock() -> ClockTime",
+      "params": {},
+      "returns": "ClockTime",
+      "capability": "world.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "NOT_READY"
+      ],
+      "doc": "Read the current story clock.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "World.clockAt": {
+      "permissions": [
+        "world.time"
+      ],
+      "module": "World",
+      "name": "clockAt",
+      "signature": "clockAt(time:ClockTime, frozen:boolean?) -> Task<Lease>",
+      "params": {
+        "time": "ClockTime",
+        "frozen": "boolean?"
+      },
+      "returns": "Task<Lease>",
+      "capability": "world.time",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "NOT_READY",
+        "CONFLICT",
+        "LIMIT"
+      ],
+      "doc": "Set story time and optionally hold it. Default running. Release restores the prior clock advanced by ordinary elapsed game time.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "World.ground": {
+      "permissions": [
+        "world.query"
+      ],
+      "module": "World",
+      "name": "ground",
+      "signature": "ground(position:Vec3, timeoutMs:integer?) -> Task<ProbeResult>",
+      "params": {
+        "position": "Vec3",
+        "timeoutMs": "integer?"
+      },
+      "returns": "Task<ProbeResult>",
+      "capability": "world.query",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "BUSY",
+        "LIMIT",
+        "TIMEOUT"
+      ],
+      "doc": "Probe vertically downward from the given height. Timeout 100–5000 ms, default 1500. Reports water separately.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "World.nearby": {
+      "permissions": [
+        "world.read"
+      ],
+      "module": "World",
+      "name": "nearby",
+      "signature": "nearby(query:SpatialQuery) -> EntityRef[]",
+      "params": {
+        "query": "SpatialQuery"
+      },
+      "returns": "EntityRef[]",
+      "capability": "world.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "NOT_READY",
+        "LIMIT"
+      ],
+      "doc": "Read streamed public entities in distance order. The query centre must be within 150 m of the player.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "World.raycast": {
+      "permissions": [
+        "world.query"
+      ],
+      "module": "World",
+      "name": "raycast",
+      "signature": "raycast(query:RayQuery) -> Task<ProbeResult>",
+      "params": {
+        "query": "RayQuery"
+      },
+      "returns": "Task<ProbeResult>",
+      "capability": "world.query",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "STALE_HANDLE",
+        "NOT_READY",
+        "LIMIT",
+        "TIMEOUT"
+      ],
+      "doc": "Return the first loaded collision along a bounded segment in the local streamed area.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "World.setWeather": {
+      "permissions": [
+        "world.weather"
+      ],
+      "module": "World",
+      "name": "setWeather",
+      "signature": "setWeather(weather:WeatherKind, transitionMs:integer?) -> Task<Lease>",
+      "params": {
+        "weather": "WeatherKind",
+        "transitionMs": "integer?"
+      },
+      "returns": "Task<Lease>",
+      "capability": "world.weather",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "UNSUPPORTED",
+        "CONFLICT",
+        "LIMIT",
+        "DENIED"
+      ],
+      "doc": "Blend to a supported category over 0–60000 ms, default 1000. Complete when the transition is accepted.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "World.slowMotion": {
+      "permissions": [
+        "world.time"
+      ],
+      "module": "World",
+      "name": "slowMotion",
+      "signature": "slowMotion(scale:number) -> Task<Lease>",
+      "params": {
+        "scale": "number"
+      },
+      "returns": "Task<Lease>",
+      "capability": "world.time",
+      "phases": [
+        "tick"
+      ],
+      "errors": [
+        "INVALID_ARGUMENT",
+        "NOT_READY",
+        "CONFLICT",
+        "LIMIT"
+      ],
+      "doc": "Temporarily scale simulation speed from 0.05 to 1. Host deadlines and callbacks use real time.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {
+        "scale": [
+          0.05,
+          1
+        ]
+      }
+    },
+    "World.timeScale": {
+      "permissions": [
+        "world.read"
+      ],
+      "module": "World",
+      "name": "timeScale",
+      "signature": "timeScale() -> number",
+      "params": {},
+      "returns": "number",
+      "capability": "world.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "NOT_READY"
+      ],
+      "doc": "Read the effective simulation speed as a fraction of ordinary speed.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "World.waypoint": {
+      "permissions": [
+        "world.read"
+      ],
+      "module": "World",
+      "name": "waypoint",
+      "signature": "waypoint() -> Vec3?",
+      "params": {},
+      "returns": "Vec3?",
+      "capability": "world.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [],
+      "doc": "Read the active map marker or nil. Height is a hint and cannot establish a walkable surface.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    },
+    "World.weather": {
+      "permissions": [
+        "world.read"
+      ],
+      "module": "World",
+      "name": "weather",
+      "signature": "weather() -> WeatherState",
+      "params": {},
+      "returns": "WeatherState",
+      "capability": "world.read",
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "errors": [
+        "NOT_READY"
+      ],
+      "doc": "Read current public weather and transition progress.",
+      "status": "proposed",
+      "source": "gameplay.json",
+      "ranges": {}
+    }
+  }
+}

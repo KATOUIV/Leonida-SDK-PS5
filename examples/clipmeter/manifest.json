@@ -1,0 +1,10 @@
+{
+  "id": "org.example.clipmeter",
+  "name": "Clip Meter",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.luau",
+  "description": "Show the current full-body clip, playback rate and progress through this cycle.",
+  "permissions": ["animation.read", "player.read", "graphics.draw"]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "org.example.dial",
+  "name": "Dial",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.luau",
+  "description": "Choose the accent of this HUD for the session. L1 + R1 + Square opens the palette. D-pad Left or Right previews a color, Cross applies it and Circle cancels.",
+  "permissions": ["graphics.draw", "input.focus", "input.read"]
+}

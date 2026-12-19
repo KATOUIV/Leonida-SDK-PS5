@@ -1,0 +1,320 @@
+{
+  "capabilities": {
+    "player.read": "Read the local character, occupancy, controls and pursuit state.",
+    "player.protect": "Grant reversible protection to the current local character.",
+    "player.health": "Restore the current local character’s health or armour.",
+    "player.teleport": "Relocate the local character or their driven vehicle after a landing check.",
+    "player.wanted": "Change story pursuit state or temporarily limit its severity.",
+    "player.control": "Temporarily restrict character movement or actions while playing.",
+    "player.seat": "Move the local character into a free seat or request a safe exit.",
+    "entity.read": "Read identity, pose and visible state of streamed entities.",
+    "entity.move": "Move or attach entities owned by this mod.",
+    "entity.appearance": "Override visibility or opacity of this mod’s entities.",
+    "entity.delete": "Remove an entity created by this mod.",
+    "ped.read": "Read visible characters and occupancy.",
+    "ped.spawn": "Create temporary non-story characters.",
+    "ped.write": "Modify health, appearance and protection of owned characters.",
+    "vehicle.read": "Read streamed vehicle motion, occupancy and condition.",
+    "vehicle.spawn": "Create temporary vehicles from public models.",
+    "vehicle.repair": "Repair owned vehicles or the vehicle currently driven by the player.",
+    "vehicle.write": "Control operating state of owned vehicles.",
+    "vehicle.appearance": "Override paint, wheels and styling on owned vehicles.",
+    "object.read": "Read prop state.",
+    "object.spawn": "Create temporary props from public models.",
+    "object.write": "Temporarily adjust owned prop collision and scale.",
+    "world.read": "Read public time, weather, the map waypoint and nearby entities.",
+    "world.query": "Request bounded collision, ground and line-of-sight queries.",
+    "world.time": "Temporarily override the clock, advance story time or slow simulation.",
+    "world.weather": "Temporarily override ordinary weather.",
+    "animation.read": "Observe public clip state.",
+    "animation.play": "Play animations on owned characters.",
+    "animation.player": "Play interruptible animations on the local character.",
+    "physics.read": "Read motion and contact state.",
+    "physics.write": "Apply bounded forces to owned dynamic objects and unoccupied vehicles.",
+    "camera.read": "Read the active view and project points.",
+    "camera.control": "Temporarily control the story camera.",
+    "audio.play": "Play public sound cues with bounded volume and range.",
+    "blip.write": "Create temporary map markers without editing story markers.",
+    "hud.notify": "Display bounded, attributed notices and prompts.",
+    "hud.visibility": "Temporarily hide nonessential story HUD components.",
+    "particle.play": "Play local cosmetic particle effects.",
+    "ai.command": "Direct voluntary movement of owned non-player characters.",
+    "ai.read": "Observe the calling mod’s active character directives.",
+    "inventory.read": "Read public inventory entries on the player or owned characters.",
+    "inventory.grant": "Lend temporary non-story items and manage the calling mod’s loaned quantities.",
+    "inventory.equip": "Temporarily equip a compatible public item already held.",
+    "route.plan": "Calculate bounded road or walking routes between world points.",
+    "route.display": "Temporarily show navigation guidance and read its progress."
+  },
+  "types": {
+    "PedRef": {"kind":"handle","doc":"Generation-checked character in the streamed world, including the local character."},
+    "VehicleRef": {"kind":"handle","doc":"Generation-checked vehicle in the streamed world."},
+    "ObjectRef": {"kind":"handle","doc":"Generation-checked world prop. Map geometry is excluded."},
+    "EntityRef": {"kind":"handle","doc":"Common world reference. Obtain it from a typed reference or a spatial query. Conversion preserves ownership and identity."},
+    "PlayerControl": {"kind":"enum","values":["movement","attack","enterVehicle","jump","sprint"],"doc":"Gameplay control group. System, pause and mod management controls cannot be blocked."},
+    "VitalStats": {"kind":"record","fields":{"health":"integer","maxHealth":"integer","armour":"integer?","maxArmour":"integer?","alive":"boolean"},"doc":"Current and maximum health in character points. Armour fields are absent together when unobserved. Zero is a measured value."},
+    "PursuitState": {"kind":"record","fields":{"level":"integer","maximum":"integer","active":"boolean?","searching":"boolean?"},"doc":"Level and maximum are nonnegative star counts. Active and searching are absent without separate observations. Never infer them from the stars."},
+    "TeleportOptions": {"kind":"record","fields":{"heading":"number?","takeVehicle":"boolean?","timeoutMs":"integer?"},"doc":"Heading in degrees, default preserve. Take the driven vehicle by default. Timeout 250–10000 ms, default 2500. False requires being on foot."},
+    "EntityKind": {"kind":"enum","values":["ped","vehicle","object"],"doc":"Public entity family. Each live reference has exactly one kind."},
+    "Pose": {"kind":"record","fields":{"position":"Vec3","rotation":"Vec3"},"doc":"World position in metres and Euler rotation in degrees. Rotation components are pitch, roll and heading."},
+    "Bounds3": {"kind":"record","fields":{"minimum":"Vec3","maximum":"Vec3"},"doc":"Axis-aligned local bounding box in metres relative to the entity origin."},
+    "Attachment": {"kind":"record","fields":{"offset":"Vec3","rotation":"Vec3","socket":"string?"},"doc":"Parent-local pose in metres and degrees. Optional public socket name, default parent origin."},
+    "PedSpawn": {"kind":"record","fields":{"model":"string","position":"Vec3","heading":"number?"},"doc":"Public character model and ground point. Heading defaults to 0 degrees."},
+    "OutfitChoice": {"kind":"record","fields":{"slot":"string","item":"string","tint":"integer?"},"doc":"Compatible public clothing slot and item. Tint index 0–31, default 0."},
+    "VehicleClass": {"kind":"enum","values":["car","motorcycle","bicycle","truck","boat","aircraft","trailer","other"],"doc":"Broad display class. Availability of a class does not permit spawning it."},
+    "LightMode": {"kind":"enum","values":["automatic","off","low","high"],"doc":"Headlight setting for compatible vehicles."},
+    "VehicleSpawn": {"kind":"record","fields":{"model":"string","position":"Vec3","heading":"number?"},"doc":"Public road vehicle model and intended surface point. Heading defaults to 0 degrees. Spawn does not automatically seat anyone."},
+    "VehicleCondition": {"kind":"record","fields":{"body":"number","engine":"number?","fuel":"number?","driveable":"boolean"},"doc":"Body, engine and fuel use normalized fractions from 0 to 1. Missing systems are absent."},
+    "VehicleSeat": {"kind":"record","fields":{"index":"integer","occupant":"PedRef?","available":"boolean"},"doc":"Zero-based logical index. An empty reserved seat has no occupant and is unavailable."},
+    "VehiclePaint": {"kind":"record","fields":{"primary":"Color","secondary":"Color?","gloss":"number?"},"doc":"Opaque body paints. Secondary defaults to primary. Gloss 0–1, default preserve."},
+    "VehicleStyle": {"kind":"record","fields":{"slot":"string","variant":"string"},"doc":"Public compatible part variant in one public customization slot."},
+    "ObjectSpawn": {"kind":"record","fields":{"model":"string","pose":"Pose","dynamic":"boolean?"},"doc":"Public prop model and requested world pose. Static by default. Dynamic requires a physics-capable model."},
+    "WeatherKind": {"kind":"enum","values":["clear","cloudy","overcast","rain","storm","fog","other"],"doc":"Normalized weather categories. Other is read-only."},
+    "WeatherState": {"kind":"record","fields":{"current":"WeatherKind","next":"WeatherKind?","blend":"number","rain":"number"},"doc":"Current category and optional transition destination. Blend and rain intensity are fractions 0–1."},
+    "ClockTime": {"kind":"record","fields":{"hour":"integer","minute":"integer","second":"integer"},"doc":"24-hour local story time. Hour 0–23, minute and second 0–59."},
+    "SpatialQuery": {"kind":"record","fields":{"origin":"Vec3","radius":"number","kind":"EntityKind?","limit":"integer?","ownedOnly":"boolean?"},"doc":"Radius 0.1–150 m. Default all kinds, nearest 32, ownedOnly false. Maximum 64 results."},
+    "SurfaceHit": {"kind":"record","fields":{"point":"Vec3","normal":"Vec3","water":"boolean","entity":"EntityRef?"},"doc":"World contact in metres with unit surface normal and an optional public entity. Static geometry has no entity."},
+    "ProbeResult": {"kind":"record","fields":{"hit":"SurfaceHit?"},"doc":"A completed query. Missing hit means the loaded region contained no matching surface."},
+    "RayQuery": {"kind":"record","fields":{"origin":"Vec3","target":"Vec3","ignore":"EntityRef?","includeWater":"boolean?"},"doc":"Segment of length 0.01–200 m. Optional entity to skip, water excluded by default."},
+    "AnimationLayer": {"kind":"enum","values":["fullBody","upperBody","face"],"doc":"Character animation channel. Full body also claims the upper body channel."},
+    "AnimationSpec": {"kind":"record","fields":{"clip":"string","layer":"AnimationLayer?","rate":"number?","loop":"boolean?","blendMs":"integer?"},"doc":"Public clip name. Defaults fullBody, rate 1, loop false and blend 200 ms. Rate 0.25–2 and blend 0–2000 ms."},
+    "AnimationState": {"kind":"record","fields":{"clip":"string","progress":"number","rate":"number","looping":"boolean"},"doc":"Current normalized cycle progress 0–1, clip identifier, rate and looping state."},
+    "MotionState": {"kind":"record","fields":{"velocity":"Vec3","angularVelocity":"Vec3","grounded":"boolean","submerged":"number"},"doc":"World velocity in m/s, angular velocity in degrees/s, ground contact and submerged fraction 0–1."},
+    "ForceSpace": {"kind":"enum","values":["world","localAxes"],"doc":"Use world axes or the body axes at commit."},
+    "CameraView": {"kind":"record","fields":{"pose":"Pose","fov":"number"},"doc":"Camera world pose and vertical field of view from 20 to 100 degrees."},
+    "CameraKey": {"kind":"record","fields":{"view":"CameraView","timeMs":"integer"},"doc":"Absolute offset from path start in milliseconds, 0–60000."},
+    "CameraProjection": {"kind":"record","fields":{"point":"Vec2","depth":"number","inside":"boolean"},"doc":"Normalized viewport position, top-left origin, positive depth in metres and a viewport inclusion flag."},
+    "CameraRay": {"kind":"record","fields":{"origin":"Vec3","direction":"Vec3"},"doc":"World ray from the active view with a unit direction."},
+    "AudioOptions": {"kind":"record","fields":{"volume":"number?","pitch":"number?","radius":"number?"},"doc":"Volume 0–1, default 0.7. Pitch multiplier 0.5–2, default 1. Spatial radius 1–100 m, default 25."},
+    "BlipIcon": {"kind":"enum","values":["pin","car","character","shop","flag","star","circle"],"doc":"Portable map marker symbols."},
+    "BlipStyle": {"kind":"record","fields":{"icon":"BlipIcon","sprite":"string?","label":"string","color":"Color","scale":"number?","nearbyOnly":"boolean?"},"doc":"Plain label of 1–48 characters. Scale 0.5–2, default 1. Nearby only defaults to false. Optional sprite selects blip.0001 through blip.1609. Keep icon for previews."},
+    "HudPart": {"kind":"enum","values":["radar","speedometer","reticle"],"doc":"Optional story HUD elements. Protected prompts and accessibility indicators cannot be hidden."},
+    "NoticeTone": {"kind":"enum","values":["info","success","warning"],"doc":"Display treatment for attributed messages."},
+    "ParticleStyle": {"kind":"record","fields":{"scale":"number?","tint":"Color?","intensity":"number?"},"doc":"Scale 0.1–3, intensity 0–1, defaults 1. Optional tint only for colourable effects."},
+    "AiAction": {"kind":"enum","values":["walk","follow","wait","drive","enter","leave","patrol"],"doc":"Movement intent scheduled by this mod."},
+    "AiState": {"kind":"record","fields":{"action":"AiAction","destination":"Vec3?","blocked":"boolean"},"doc":"Current owned intent. Destination can be absent while following or waiting."},
+    "TravelOptions": {"kind":"record","fields":{"speed":"number?","radius":"number?","timeoutMs":"integer?"},"doc":"Walking speed 0.5–6 m/s, default 1.5. Driving speed 1–30 m/s, default 12. Arrival radius 0.5–10 m, default 2. Timeout 1000–60000 ms, default 20000."},
+    "ItemCategory": {"kind":"enum","values":["tool","consumable","equipment","accessory"],"doc":"Public inventory categories excluding progress, currency and story keys."},
+    "InventoryEntry": {"kind":"record","fields":{"item":"string","category":"ItemCategory","count":"integer","loaned":"integer","equipped":"boolean"},"doc":"Visible total count, portion still on loan from this mod and current equipped state."},
+    "RouteMode": {"kind":"enum","values":["walking","driving"],"doc":"Navigation profile for a planned path."},
+    "RoutePlan": {"kind":"record","fields":{"mode":"RouteMode","points":"Vec3[]","distance":"number","durationMs":"integer"},"doc":"Immutable public polyline with 2–256 points. Total distance in metres and approximate duration in milliseconds."},
+    "RouteProgress": {"kind":"record","fields":{"nextIndex":"integer","remaining":"number","offRoute":"boolean","arrived":"boolean"},"doc":"One-based next point, estimated remaining metres and status. At arrival the index is the final point."}
+  },
+  "modules": {
+    "Player": {
+      "doc": "Local story character. Mutations bind to the character active at submission and cannot follow a character switch.",
+      "functions": [
+        ["ped() -> PedRef?","player.read","tick|draw","Return the active character or nil while unavailable.","-"],
+        ["position() -> Vec3?","player.read","tick|draw","Read the current character position in metres, including while seated.","-"],
+        ["vehicle() -> VehicleRef?","player.read","tick|draw","Return the vehicle occupied in the latest snapshot. Nil means no confirmed seat.","-"],
+        ["seat() -> integer?","player.read","tick|draw","Return the occupied seat index, zero for driver, or nil on foot or in transit.","-"],
+        ["vitals() -> VitalStats?","player.read","tick|draw","Read local health and any available armour data. Returns nil without a usable sample.","-"],
+        ["pursuit() -> PursuitState?","player.read","tick|draw","Read the current pursuit state or nil when no character is active.","-"],
+        ["hasControl() -> boolean","player.read","tick|draw","True only while ordinary character controls are available. This is a snapshot, not an execution guarantee.","-"],
+        ["heal(points:integer?) -> Task<boolean>","player.health","tick","Restore 1–100000 health points or fill to the current maximum when omitted. Never resurrect.","INVALID_ARGUMENT|NOT_READY|STALE_HANDLE"],
+        ["restoreArmour(points:integer?) -> Task<boolean>","player.health","tick","Restore 1–100000 armour points, capped at the equipped maximum. Omit to fill. No armour is granted.","INVALID_ARGUMENT|NOT_READY|STALE_HANDLE|NOT_FOUND"],
+        ["invincible() -> Task<Lease>","player.protect","tick","Suppress ordinary damage until release. Scripted story failures and transitions remain authoritative.","NOT_READY|STALE_HANDLE|LIMIT|CONFLICT"],
+        ["suppressRagdoll() -> Task<Lease>","player.protect","tick","Prevent new ordinary ragdolls until release. Existing falls are unaffected.","NOT_READY|STALE_HANDLE|LIMIT|CONFLICT"],
+        ["restrict(controls:PlayerControl[], durationMs:integer) -> Task<Lease>","player.control","tick","Block 1–5 distinct gameplay groups for 1–10000 ms or until release, whichever comes first.","INVALID_ARGUMENT|NOT_READY|CONFLICT|LIMIT"],
+        ["clearPursuit() -> Task<boolean>","player.wanted","tick","End the current ordinary pursuit and clear its visible stars. Protected story pursuits are refused.","NOT_READY|STALE_HANDLE|DENIED|TIMEOUT"],
+        ["limitWanted(maximum:integer) -> Task<Lease>","player.wanted","tick","Cap new pursuit levels at 0 through the current story maximum. Does not erase existing pursuit history.","INVALID_ARGUMENT|NOT_READY|CONFLICT|LIMIT"],
+        ["teleportToWaypoint() -> Task<boolean>","player.teleport","tick","Travel to dry ground at the current waypoint within 2500 ms. Include a vehicle only when driving. Recheck the marker and occupant before moving.","NOT_FOUND|NOT_READY|STALE_HANDLE|DENIED|CONFLICT|TIMEOUT"],
+        ["teleport(position:Vec3, options:TeleportOptions?) -> Task<boolean>","player.teleport","tick","Move to a verified dry floor near the supplied coordinates. Reject unsafe destinations, passenger seats and occupied passenger cabins.","INVALID_ARGUMENT|NOT_READY|STALE_HANDLE|DENIED|CONFLICT|TIMEOUT"],
+        ["enter(vehicle:VehicleRef, seat:integer?) -> Task<boolean>","player.seat","tick","Enter a free seat of a mod-owned vehicle within 15 m, default driver 0. Check seat and occupancy again on arrival.","INVALID_ARGUMENT|STALE_HANDLE|NOT_OWNED|BUSY|TIMEOUT"],
+        ["leaveVehicle() -> Task<boolean>","player.seat","tick","Exit a stopped vehicle onto verified walkable ground. No ejection or midair exit.","NOT_READY|STALE_HANDLE|BUSY|TIMEOUT"]
+      ]
+    },
+    "Entity": {
+      "doc": "Common identity, transforms and lifecycle. Entity references never imply permission to mutate.",
+      "functions": [
+        ["exists(entity:EntityRef) -> boolean","entity.read","tick|draw","Return false for an expired reference without attempting to resolve its former identity.","-"],
+        ["same(a:EntityRef, b:EntityRef) -> boolean","entity.read","tick|draw","Compare generation and identity. Two handles to the same live entity compare equal.","STALE_HANDLE"],
+        ["kind(entity:EntityRef) -> EntityKind","entity.read","tick|draw","Read the entity family.","STALE_HANDLE"],
+        ["owned(entity:EntityRef) -> boolean","entity.read","tick|draw","True only for a live entity created by the calling mod.","STALE_HANDLE"],
+        ["model(entity:EntityRef) -> string?","entity.read","tick|draw","Read the public catalogue name, or nil when the model has no public entry.","STALE_HANDLE"],
+        ["pose(entity:EntityRef) -> Pose","entity.read","tick|draw","Read the current world pose.","STALE_HANDLE"],
+        ["bounds(entity:EntityRef) -> Bounds3?","entity.read","tick|draw","Read local bounds or nil while dimensions are unavailable.","STALE_HANDLE"],
+        ["forward(entity:EntityRef) -> Vec3","entity.read","tick|draw","Read the unit forward direction, including vertical pitch.","STALE_HANDLE"],
+        ["offset(entity:EntityRef, localPoint:Vec3) -> Vec3","entity.read","tick|draw","Convert local right, forward and up offsets in metres to a world point. Each component is within ±1000 m.","INVALID_ARGUMENT|STALE_HANDLE"],
+        ["visible(entity:EntityRef) -> boolean","entity.read","tick|draw","Read the visibility flag independently of camera occlusion.","STALE_HANDLE"],
+        ["asPed(entity:EntityRef) -> PedRef?","entity.read","tick|draw","Narrow to a character or return nil for a different family.","STALE_HANDLE"],
+        ["asVehicle(entity:EntityRef) -> VehicleRef?","entity.read","tick|draw","Narrow to a vehicle or return nil for a different family.","STALE_HANDLE"],
+        ["asObject(entity:EntityRef) -> ObjectRef?","entity.read","tick|draw","Narrow to a prop or return nil for a different family.","STALE_HANDLE"],
+        ["move(entity:EntityRef, pose:Pose) -> Task<boolean>","entity.move","tick","Move an unattached owned entity within 150 m of the player after checking clearance. Refuse occupied vehicles.","INVALID_ARGUMENT|STALE_HANDLE|NOT_OWNED|BUSY|TIMEOUT"],
+        ["attach(child:ObjectRef, parent:EntityRef, attachment:Attachment) -> Task<Lease>","entity.move","tick","Attach an owned prop to an owned parent. Require an acyclic chain of depth at most four and offsets within 10 m.","INVALID_ARGUMENT|STALE_HANDLE|NOT_FOUND|NOT_OWNED|CONFLICT|LIMIT"],
+        ["opacity(entity:EntityRef, alpha:integer) -> Task<Lease>","entity.appearance","tick","Override opacity from 0 to 255. Refuse characters or vehicles currently transporting the player.","INVALID_ARGUMENT|STALE_HANDLE|NOT_OWNED|CONFLICT|LIMIT"],
+        ["remove(entity:EntityRef) -> Task<boolean>","entity.delete","tick","Remove an owned entity after detaching dependants. Refuse occupied vehicles and entities claimed by story activity.","STALE_HANDLE|NOT_OWNED|BUSY|DENIED"]
+      ]
+    },
+    "Ped": {
+      "doc": "Characters in the streamed world. Commands require an owned non-player character.",
+      "functions": [
+        ["entity(ped:PedRef) -> EntityRef","ped.read","tick|draw","Convert to a common reference without changing identity.","STALE_HANDLE"],
+        ["vitals(ped:PedRef) -> VitalStats","ped.read","tick|draw","Read health and any available armour data in points.","STALE_HANDLE|NOT_READY"],
+        ["vehicle(ped:PedRef) -> VehicleRef?","ped.read","tick|draw","Read the occupied vehicle, or nil on foot or while changing seats.","STALE_HANDLE"],
+        ["seat(ped:PedRef) -> integer?","ped.read","tick|draw","Read the confirmed seat index or nil. Driver is zero.","STALE_HANDLE"],
+        ["isRagdoll(ped:PedRef) -> boolean","ped.read","tick|draw","Read whether physics currently controls the character.","STALE_HANDLE|NOT_READY"],
+        ["outfit(ped:PedRef) -> OutfitChoice[]","ped.read","tick|draw","Read public clothing items in stable slot order. Unknown items are omitted.","STALE_HANDLE"],
+        ["spawn(spec:PedSpawn) -> Task<PedRef>","ped.spawn","tick","Stream a model and create a character on clear walkable ground within 150 m. Maximum 12 live per mod.","INVALID_ARGUMENT|NOT_FOUND|DENIED|LIMIT|BUSY|TIMEOUT"],
+        ["heal(ped:PedRef, points:integer?) -> Task<boolean>","ped.write","tick","Restore 1–100000 points up to maximum or fill when omitted. Cannot resurrect.","INVALID_ARGUMENT|STALE_HANDLE|NOT_OWNED|NOT_READY"],
+        ["protect(ped:PedRef) -> Task<Lease>","ped.write","tick","Suppress ordinary damage for this character.","STALE_HANDLE|NOT_OWNED|CONFLICT|LIMIT"],
+        ["dress(ped:PedRef, pieces:OutfitChoice[]) -> Task<Lease>","ped.write","tick","Apply 1–16 compatible items atomically, one per slot. Stream missing clothing before publication.","INVALID_ARGUMENT|NOT_FOUND|STALE_HANDLE|NOT_OWNED|CONFLICT|LIMIT|TIMEOUT"],
+        ["ragdoll(ped:PedRef, durationMs:integer) -> Task<boolean>","ped.write","tick","Request a fall for 100–5000 ms on an unseated character. Complete when physics takes over.","INVALID_ARGUMENT|STALE_HANDLE|NOT_OWNED|BUSY"]
+      ]
+    },
+    "Vehicle": {
+      "doc": "Road vehicle creation, telemetry and temporary customization. Occupancy never changes ownership.",
+      "functions": [
+        ["entity(vehicle:VehicleRef) -> EntityRef","vehicle.read","tick|draw","Convert to a common reference.","STALE_HANDLE"],
+        ["speed(vehicle:VehicleRef) -> number","vehicle.read","tick|draw","Read nonnegative speed in metres per second from the current snapshot.","STALE_HANDLE"],
+        ["class(vehicle:VehicleRef) -> VehicleClass","vehicle.read","tick|draw","Read the vehicle family.","STALE_HANDLE"],
+        ["condition(vehicle:VehicleRef) -> VehicleCondition","vehicle.read","tick|draw","Read normalized condition and operational state.","STALE_HANDLE"],
+        ["seats(vehicle:VehicleRef) -> VehicleSeat[]","vehicle.read","tick|draw","List known seats in ascending index order, including empty seats.","STALE_HANDLE"],
+        ["driver(vehicle:VehicleRef) -> PedRef?","vehicle.read","tick|draw","Read the confirmed driver or nil if unoccupied or driverless.","STALE_HANDLE"],
+        ["engineRunning(vehicle:VehicleRef) -> boolean","vehicle.read","tick|draw","Read whether the motor is running. Unsupported on unpowered vehicles.","STALE_HANDLE|UNSUPPORTED"],
+        ["gear(vehicle:VehicleRef) -> integer?","vehicle.read","tick|draw","Read current gear, −1 reverse, 0 neutral, positive forward, nil when unavailable.","STALE_HANDLE"],
+        ["paint(vehicle:VehicleRef) -> VehiclePaint?","vehicle.read","tick|draw","Read public body paint or nil for an unpaintable vehicle.","STALE_HANDLE"],
+        ["styles(vehicle:VehicleRef, slot:string) -> string[]","vehicle.read","tick|draw","List compatible public variants in stable name order. Unknown slot returns an empty list.","INVALID_ARGUMENT|STALE_HANDLE"],
+        ["spawn(spec:VehicleSpawn) -> Task<VehicleRef>","vehicle.spawn","tick","Stream, create and confirm an unoccupied road vehicle within 150 m on clear dry ground. Maximum 8 live per mod.","INVALID_ARGUMENT|NOT_FOUND|DENIED|LIMIT|BUSY|TIMEOUT"],
+        ["repair(vehicle:VehicleRef) -> Task<boolean>","vehicle.repair","tick","Repair engine, body and tyres when owned or driven by the local player. Confirm condition after the repair settles. Never refuel.","STALE_HANDLE|NOT_OWNED|DENIED|BUSY|TIMEOUT"],
+        ["refuel(vehicle:VehicleRef, fraction:number?) -> Task<boolean>","vehicle.write","tick","Top up a compatible tank to a fraction from 0 to 1, default 1. Never removes existing fuel.","INVALID_ARGUMENT|STALE_HANDLE|NOT_OWNED|UNSUPPORTED"],
+        ["upright(vehicle:VehicleRef) -> Task<boolean>","vehicle.write","tick","Settle a stationary unoccupied road vehicle on its wheels at the current location. Refuse blocked surfaces.","STALE_HANDLE|NOT_OWNED|BUSY|TIMEOUT"],
+        ["engine(vehicle:VehicleRef, running:boolean) -> Task<Lease>","vehicle.write","tick","Request an engine state while the vehicle remains operable. Release when the engine fails.","STALE_HANDLE|NOT_OWNED|UNSUPPORTED|CONFLICT|LIMIT"],
+        ["lights(vehicle:VehicleRef, mode:LightMode) -> Task<Lease>","vehicle.write","tick","Override headlights on a compatible vehicle.","STALE_HANDLE|NOT_OWNED|UNSUPPORTED|CONFLICT|LIMIT"],
+        ["door(vehicle:VehicleRef, index:integer, open:boolean) -> Task<Lease>","vehicle.write","tick","Temporarily open or close a supported door, zero-based 0–15. Refuse during entry or exit.","INVALID_ARGUMENT|STALE_HANDLE|NOT_OWNED|UNSUPPORTED|BUSY|CONFLICT|LIMIT"],
+        ["paintBody(vehicle:VehicleRef, paint:VehiclePaint) -> Task<Lease>","vehicle.appearance","tick","Apply a complete temporary body paint to an owned vehicle.","INVALID_ARGUMENT|STALE_HANDLE|NOT_OWNED|UNSUPPORTED|CONFLICT|LIMIT"],
+        ["customize(vehicle:VehicleRef, parts:VehicleStyle[]) -> Task<Lease>","vehicle.appearance","tick","Apply 1–16 distinct compatible customization slots atomically after loading their parts.","INVALID_ARGUMENT|STALE_HANDLE|NOT_OWNED|NOT_FOUND|CONFLICT|LIMIT|TIMEOUT"]
+      ]
+    },
+    "Object": {
+      "doc": "Temporary props. Map buildings and protected mission objects cannot be replaced.",
+      "functions": [
+        ["entity(object:ObjectRef) -> EntityRef","object.read","tick|draw","Convert to a common reference.","STALE_HANDLE"],
+        ["dynamic(object:ObjectRef) -> boolean","object.read","tick|draw","True for a physics-capable dynamic prop.","STALE_HANDLE"],
+        ["parent(object:ObjectRef) -> EntityRef?","object.read","tick|draw","Read the current attachment parent or nil.","STALE_HANDLE"],
+        ["spawn(spec:ObjectSpawn) -> Task<ObjectRef>","object.spawn","tick","Create one prop in clear space within 150 m. Maximum 48 live props per mod.","INVALID_ARGUMENT|NOT_FOUND|LIMIT|BUSY|TIMEOUT"],
+        ["collision(object:ObjectRef, enabled:boolean) -> Task<Lease>","object.write","tick","Override collision for an owned prop. Enabling requires an unobstructed volume.","STALE_HANDLE|NOT_OWNED|BUSY|CONFLICT|LIMIT"],
+        ["scale(object:ObjectRef, factor:number) -> Task<Lease>","object.write","tick","Uniform visual scale 0.25–4 for non-colliding static props. Collision dimensions never change.","INVALID_ARGUMENT|STALE_HANDLE|NOT_OWNED|UNSUPPORTED|CONFLICT|LIMIT"]
+      ]
+    },
+    "World": {
+      "doc": "Public observations, environmental changes and bounded queries in story mode.",
+      "functions": [
+        ["waypoint() -> Vec3?","world.read","tick|draw","Read the active map marker or nil. Height is a hint and cannot establish a walkable surface.","-"],
+        ["clock() -> ClockTime","world.read","tick|draw","Read the current story clock.","NOT_READY"],
+        ["weather() -> WeatherState","world.read","tick|draw","Read current public weather and transition progress.","NOT_READY"],
+        ["timeScale() -> number","world.read","tick|draw","Read the effective simulation speed as a fraction of ordinary speed.","NOT_READY"],
+        ["nearby(query:SpatialQuery) -> EntityRef[]","world.read","tick|draw","Read streamed public entities in distance order. The query centre must be within 150 m of the player.","INVALID_ARGUMENT|NOT_READY|LIMIT"],
+        ["ground(position:Vec3, timeoutMs:integer?) -> Task<ProbeResult>","world.query","tick","Probe vertically downward from the given height. Timeout 100–5000 ms, default 1500. Reports water separately.","INVALID_ARGUMENT|BUSY|LIMIT|TIMEOUT"],
+        ["raycast(query:RayQuery) -> Task<ProbeResult>","world.query","tick","Return the first loaded collision along a bounded segment in the local streamed area.","INVALID_ARGUMENT|STALE_HANDLE|NOT_READY|LIMIT|TIMEOUT"],
+        ["clockAt(time:ClockTime, frozen:boolean?) -> Task<Lease>","world.time","tick","Set story time and optionally hold it. Default running. Release restores the prior clock advanced by ordinary elapsed game time.","INVALID_ARGUMENT|NOT_READY|CONFLICT|LIMIT"],
+        ["advance(seconds:integer) -> Task<boolean>","world.time","tick","Advance the story clock by 1–86400 seconds once, with day rollover. Refuse under a clock override.","INVALID_ARGUMENT|NOT_READY|CONFLICT|DENIED"],
+        ["slowMotion(scale:number) -> Task<Lease>","world.time","tick","Temporarily scale simulation speed from 0.05 to 1. Host deadlines and callbacks use real time.","INVALID_ARGUMENT|NOT_READY|CONFLICT|LIMIT"],
+        ["setWeather(weather:WeatherKind, transitionMs:integer?) -> Task<Lease>","world.weather","tick","Blend to a supported category over 0–60000 ms, default 1000. Complete when the transition is accepted.","INVALID_ARGUMENT|UNSUPPORTED|CONFLICT|LIMIT|DENIED"]
+      ]
+    },
+    "Animation": {
+      "doc": "Interruptible animation playback. A lease ends automatically when playback finishes.",
+      "functions": [
+        ["current(ped:PedRef, layer:AnimationLayer) -> AnimationState?","animation.read","tick|draw","Read the current public animation on a layer, or nil when unknown.","STALE_HANDLE"],
+        ["play(ped:PedRef, spec:AnimationSpec) -> Task<Lease>","animation.play","tick","Load a compatible clip and start playback on an owned character. Root motion is disabled.","INVALID_ARGUMENT|NOT_FOUND|STALE_HANDLE|NOT_OWNED|BUSY|CONFLICT|LIMIT|TIMEOUT"],
+        ["playLocal(spec:AnimationSpec) -> Task<Lease>","animation.player","tick","Play on the unseated local character. Ordinary movement or entering a vehicle cancels playback.","INVALID_ARGUMENT|NOT_FOUND|NOT_READY|BUSY|CONFLICT|LIMIT|TIMEOUT"],
+        ["seek(playback:Lease, progress:number) -> Task<boolean>","animation.play","tick","Seek an owned non-player clip to normalized progress 0–1. Require its active playback lease.","INVALID_ARGUMENT|STALE_HANDLE|NOT_OWNED|UNSUPPORTED"]
+      ]
+    },
+    "Physics": {
+      "doc": "Motion snapshots and bounded simulation controls. Story characters cannot receive scripted forces.",
+      "functions": [
+        ["motion(entity:EntityRef) -> MotionState","physics.read","tick|draw","Read motion and contact from the latest completed simulation step.","STALE_HANDLE"],
+        ["mass(entity:EntityRef) -> number?","physics.read","tick|draw","Read kilograms or nil for non-physical or unsupported entities.","STALE_HANDLE"],
+        ["setVelocity(entity:EntityRef, velocity:Vec3) -> Task<boolean>","physics.write","tick","Set world velocity once. Maximum magnitude 60 m/s.","INVALID_ARGUMENT|STALE_HANDLE|NOT_OWNED|UNSUPPORTED|BUSY"],
+        ["impulse(entity:EntityRef, impulse:Vec3, space:ForceSpace?) -> Task<boolean>","physics.write","tick","Apply a centre-of-mass impulse in N·s. Maximum magnitude 10000 and predicted speed change 15 m/s. Default world.","INVALID_ARGUMENT|STALE_HANDLE|NOT_OWNED|UNSUPPORTED|LIMIT|BUSY"],
+        ["force(entity:EntityRef, force:Vec3, durationMs:integer, space:ForceSpace?) -> Task<Lease>","physics.write","tick","Apply up to 10000 N for 1–3000 ms. Acceleration is capped at 20 m/s². Default world.","INVALID_ARGUMENT|STALE_HANDLE|NOT_OWNED|UNSUPPORTED|CONFLICT|LIMIT"],
+        ["freeze(entity:EntityRef) -> Task<Lease>","physics.write","tick","Hold the current pose temporarily. Restore prior mobility without replaying saved velocity.","STALE_HANDLE|NOT_OWNED|BUSY|CONFLICT|LIMIT"],
+        ["gravity(entity:EntityRef, scale:number) -> Task<Lease>","physics.write","tick","Set gravity multiplier 0–2 on one supported physical body.","INVALID_ARGUMENT|STALE_HANDLE|NOT_OWNED|UNSUPPORTED|CONFLICT|LIMIT"]
+      ]
+    },
+    "Camera": {
+      "doc": "Snapshot projection and one interruptible scripted view.",
+      "functions": [
+        ["view() -> CameraView","camera.read","tick|draw","Read the active camera including any committed blend.","NOT_READY"],
+        ["project(position:Vec3) -> CameraProjection?","camera.read","tick|draw","Project into normalized viewport coordinates. Return nil behind the near plane. Does not test occlusion.","INVALID_ARGUMENT|NOT_READY"],
+        ["ray(point:Vec2) -> CameraRay","camera.read","tick|draw","Convert a normalized point within [0,1]² to a world ray.","INVALID_ARGUMENT|NOT_READY"],
+        ["activate(view:CameraView, blendMs:integer?) -> Task<Lease>","camera.control","tick","Take the camera at a clear position within 100 m of the player. Blend 0–3000 ms, default 300.","INVALID_ARGUMENT|NOT_READY|DENIED|CONFLICT|LIMIT"],
+        ["follow(target:EntityRef, offset:Vec3, fov:number?) -> Task<Lease>","camera.control","tick","Follow the player or an owned entity. Local offset length 0.5–25 m, FOV 20–100 degrees, default 60.","INVALID_ARGUMENT|STALE_HANDLE|NOT_OWNED|CONFLICT|LIMIT"],
+        ["path(keys:CameraKey[]) -> Task<Lease>","camera.control","tick","Play 2–32 keyframes at strictly increasing offsets beginning at zero. End the lease after the final key.","INVALID_ARGUMENT|NOT_READY|DENIED|CONFLICT|LIMIT"],
+        ["update(camera:Lease, view:CameraView, blendMs:integer?) -> Task<boolean>","camera.control","tick","Retarget a fixed camera lease over 0–3000 ms, default zero. Complete when accepted.","INVALID_ARGUMENT|STALE_HANDLE|NOT_OWNED|BUSY"]
+      ]
+    },
+    "Audio": {
+      "doc": "Public sound effects. Playback follows player mute and volume settings.",
+      "functions": [
+        ["play(cue:string, options:AudioOptions?) -> Task<boolean>","audio.play","tick","Play a non-spatial one-shot cue. Complete at accepted start. Radius must be absent.","INVALID_ARGUMENT|NOT_FOUND|LIMIT|TIMEOUT"],
+        ["playAt(cue:string, position:Vec3, options:AudioOptions?) -> Task<boolean>","audio.play","tick","Play a positional cue within 100 m. Maximum eight concurrent one-shots.","INVALID_ARGUMENT|NOT_FOUND|LIMIT|TIMEOUT"],
+        ["loopAt(cue:string, position:Vec3, options:AudioOptions?) -> Task<Lease>","audio.play","tick","Loop a loopable cue at a fixed point within 100 m until released.","INVALID_ARGUMENT|NOT_FOUND|UNSUPPORTED|CONFLICT|LIMIT|TIMEOUT"],
+        ["follow(cue:string, target:EntityRef, options:AudioOptions?) -> Task<Lease>","audio.play","tick","Loop a cue on the local character or an owned target while it remains streamed.","INVALID_ARGUMENT|STALE_HANDLE|NOT_OWNED|NOT_FOUND|LIMIT|TIMEOUT"],
+        ["fade(loop:Lease, volume:number, durationMs:integer) -> Task<boolean>","audio.play","tick","Fade an owned loop to volume 0–1 over 0–5000 ms. Complete after the fade. Zero leaves the lease active.","INVALID_ARGUMENT|STALE_HANDLE|NOT_OWNED|BUSY"]
+      ]
+    },
+    "Blip": {
+      "doc": "Map markers live for the lifetime of their leases.",
+      "functions": [
+        ["place(position:Vec3, style:BlipStyle) -> Task<Lease>","blip.write","tick","Place one marker at world coordinates. Maximum 24 per mod including tracked markers.","INVALID_ARGUMENT|LIMIT|CONFLICT"],
+        ["track(target:EntityRef, style:BlipStyle) -> Task<Lease>","blip.write","tick","Track a public streamed entity until the target is lost or the marker is released.","INVALID_ARGUMENT|STALE_HANDLE|LIMIT|CONFLICT"],
+        ["move(marker:Lease, position:Vec3) -> Task<boolean>","blip.write","tick","Move a fixed marker owned by this mod. Tracked markers follow their target.","INVALID_ARGUMENT|STALE_HANDLE|NOT_OWNED|UNSUPPORTED"],
+        ["restyle(marker:Lease, style:BlipStyle) -> Task<boolean>","blip.write","tick","Replace an owned marker style atomically.","INVALID_ARGUMENT|STALE_HANDLE|NOT_OWNED"]
+      ]
+    },
+    "HUD": {
+      "doc": "Story HUD changes issued from ticks. Use the drawing modules for custom graphics.",
+      "functions": [
+        ["notify(message:string, tone:NoticeTone?, durationMs:integer?) -> Task<boolean>","hud.notify","tick","Queue a notice of 1–160 characters for 1000–8000 ms, default info and 3000 ms. Maximum three per ten seconds.","INVALID_ARGUMENT|LIMIT|BUSY"],
+        ["prompt(message:string) -> Task<Lease>","hud.notify","tick","Display a single attributed prompt of 1–96 characters until release.","INVALID_ARGUMENT|CONFLICT|LIMIT"],
+        ["updatePrompt(prompt:Lease, message:string) -> Task<boolean>","hud.notify","tick","Replace text of an owned prompt, 1–96 characters. Maximum four updates per second.","INVALID_ARGUMENT|STALE_HANDLE|NOT_OWNED|LIMIT"],
+        ["hide(parts:HudPart[]) -> Task<Lease>","hud.visibility","tick","Hide 1–3 distinct supported HUD components while playing. Story prompts always take priority.","INVALID_ARGUMENT|DENIED|UNSUPPORTED|LIMIT|CONFLICT"]
+      ]
+    },
+    "Particle": {
+      "doc": "Short cosmetic effects with no damage, collision or persistent world state.",
+      "functions": [
+        ["burst(effect:string, pose:Pose, style:ParticleStyle?) -> Task<boolean>","particle.play","tick","Start a one-shot effect within 100 m. Maximum eight bursts per second.","INVALID_ARGUMENT|NOT_FOUND|UNSUPPORTED|LIMIT|TIMEOUT"],
+        ["loop(effect:string, pose:Pose, style:ParticleStyle?) -> Task<Lease>","particle.play","tick","Start a loopable effect within 100 m. Maximum eight loops per mod including attached effects.","INVALID_ARGUMENT|NOT_FOUND|UNSUPPORTED|LIMIT|TIMEOUT"],
+        ["attach(effect:string, target:EntityRef, attachment:Attachment, style:ParticleStyle?) -> Task<Lease>","particle.play","tick","Loop on an owned target or the local character at the given local pose. A missing socket fails.","INVALID_ARGUMENT|STALE_HANDLE|NOT_OWNED|NOT_FOUND|UNSUPPORTED|LIMIT|TIMEOUT"],
+        ["update(effect:Lease, style:ParticleStyle) -> Task<boolean>","particle.play","tick","Replace the style of a running loop, keeping its current placement.","INVALID_ARGUMENT|STALE_HANDLE|NOT_OWNED|UNSUPPORTED"]
+      ]
+    },
+    "AI": {
+      "doc": "One movement directive per owned character. Never redirects ambient crowds, mission actors or the player.",
+      "functions": [
+        ["state(ped:PedRef) -> AiState?","ai.read","tick|draw","Read the calling mod’s current intent or nil if idle.","STALE_HANDLE|NOT_OWNED"],
+        ["walkTo(ped:PedRef, destination:Vec3, options:TravelOptions?) -> Task<boolean>","ai.command","tick","Walk to a destination reachable on foot within the local 150 m area. Complete on arrival.","INVALID_ARGUMENT|STALE_HANDLE|NOT_OWNED|NOT_FOUND|BUSY|TIMEOUT"],
+        ["follow(ped:PedRef, target:PedRef, distance:number?) -> Task<Lease>","ai.command","tick","Follow the local character or another owned character on foot at 1–15 m, default 3. Refuse cycles.","INVALID_ARGUMENT|STALE_HANDLE|NOT_OWNED|CONFLICT|LIMIT"],
+        ["waitAt(ped:PedRef, durationMs:integer) -> Task<Lease>","ai.command","tick","Wait at the current position for 100–60000 ms or until released.","INVALID_ARGUMENT|STALE_HANDLE|NOT_OWNED|CONFLICT|LIMIT"],
+        ["enter(ped:PedRef, vehicle:VehicleRef, seat:integer) -> Task<boolean>","ai.command","tick","Walk to and enter a free zero-based seat of an owned vehicle within 15 m. Never replace an occupant.","INVALID_ARGUMENT|STALE_HANDLE|NOT_OWNED|BUSY|TIMEOUT"],
+        ["leave(ped:PedRef) -> Task<boolean>","ai.command","tick","Exit a stopped owned vehicle when safe ground is available.","STALE_HANDLE|NOT_OWNED|BUSY|TIMEOUT"],
+        ["driveTo(ped:PedRef, destination:Vec3, options:TravelOptions?) -> Task<boolean>","ai.command","tick","Drive an owned vehicle already occupied as driver along public roads. Refuse player passengers. Complete on arrival.","INVALID_ARGUMENT|STALE_HANDLE|NOT_OWNED|NOT_FOUND|BUSY|TIMEOUT"],
+        ["patrol(ped:PedRef, points:Vec3[], speed:number?) -> Task<Lease>","ai.command","tick","Walk a loop through 2–16 reachable local points. Speed 0.5–6 m/s, default 1.5. Stop on lost navigation.","INVALID_ARGUMENT|STALE_HANDLE|NOT_OWNED|NOT_FOUND|CONFLICT|LIMIT|TIMEOUT"]
+      ]
+    },
+    "Inventory": {
+      "doc": "Temporary item loans isolated from persistent player inventory and story progression.",
+      "functions": [
+        ["items(ped:PedRef, category:ItemCategory?) -> InventoryEntry[]","inventory.read","tick|draw","Read public entries in name order, optionally filtered by category. Maximum 128, never silently truncated.","STALE_HANDLE|NOT_OWNED|LIMIT"],
+        ["count(ped:PedRef, item:string) -> integer","inventory.read","tick|draw","Read available quantity, including loans. Return zero for an absent known item.","INVALID_ARGUMENT|NOT_FOUND|STALE_HANDLE|NOT_OWNED"],
+        ["equipped(ped:PedRef) -> InventoryEntry?","inventory.read","tick|draw","Read the active public hand item, or nil if absent or private.","STALE_HANDLE|NOT_OWNED"],
+        ["lend(ped:PedRef, item:string, count:integer?) -> Task<Lease>","inventory.grant","tick","Lend 1–99 compatible items, default 1. Restore only unspent units. A loan cannot be sold, stored or traded.","INVALID_ARGUMENT|NOT_FOUND|STALE_HANDLE|NOT_OWNED|DENIED|LIMIT|CONFLICT"],
+        ["consume(loan:Lease, count:integer?) -> Task<boolean>","inventory.grant","tick","Use 1–99 remaining loaned consumables, default 1. Fail atomically if the loan has insufficient units.","INVALID_ARGUMENT|STALE_HANDLE|NOT_OWNED|UNSUPPORTED|NOT_READY"],
+        ["equip(ped:PedRef, item:string) -> Task<Lease>","inventory.equip","tick","Equip an available compatible hand item temporarily. A manual selection ends the lease.","INVALID_ARGUMENT|NOT_FOUND|STALE_HANDLE|NOT_OWNED|DENIED|CONFLICT|LIMIT"]
+      ]
+    },
+    "Route": {
+      "doc": "Navigation and display independent of the player’s map waypoint. Guidance never drives the vehicle.",
+      "functions": [
+        ["plan(origin:Vec3, destination:Vec3, mode:RouteMode?, via:Vec3[]?) -> Task<RoutePlan>","route.plan","tick","Compute a route with 0–8 ordered intermediate stops. Default driving. Total straight-line legs must not exceed 20000 m.","INVALID_ARGUMENT|NOT_FOUND|LIMIT|BUSY|TIMEOUT"],
+        ["show(plan:RoutePlan, color:Color?) -> Task<Lease>","route.display","tick","Display one verified route in the navigation layer. Use the host accent by default. Never overwrite an active story route.","INVALID_ARGUMENT|DENIED|NOT_READY|CONFLICT|LIMIT"],
+        ["progress(route:Lease) -> RouteProgress","route.display","tick|draw","Read progress against the owned route from the latest position snapshot.","STALE_HANDLE|NOT_OWNED|NOT_READY"],
+        ["reroute(route:Lease) -> Task<boolean>","route.display","tick","Recalculate from the player through remaining stops to the original destination. Keep the prior route on failure.","STALE_HANDLE|NOT_OWNED|NOT_FOUND|LIMIT|BUSY|TIMEOUT"]
+      ]
+    }
+  }
+}

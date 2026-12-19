@@ -1,0 +1,712 @@
+# Leonida SDK public beta 0.1.0 · experimental HUD v1
+
+The default PS5 target is Symbols v1 for GTA VI 1.0.2.1 in story mode. Install Leonida Menu v0.7.1 with Lua4u v13 separately. Check the selected profile on your host.
+
+Target a single reviewed story-mode overlay in Lua 5.4 or Luau. Use only the operations below. Return a manifest and one entry file. Import with local L = require("@leonida/sdk"). Register tick and draw handlers at entry. Read input and snapshots in tick. Draw only in draw. Check L.SDK.has and handle missing values. Capture the second return value for a possible Error. Only size is accepted in a text style. Avoid hidden imports, raw calls and generated assets.
+
+Create a new source folder using sdk.py init with --profile hud-v1 and your chosen language. The blank starter needs no permissions. The optional hud starter requests graphics.draw. Keep previews outside the package. A pack --out ZIP is a source archive for review. Use pack --verify with the same profile to compare against local sources.
+
+# HUD v1 developer profile
+
+**Experimental profile · public beta 0.1.0 · PS5 story mode.** HUD v1 limits read-only overlays to [44 declared operations](../../spec/hud-v1.json). By default the desktop simulator exposes all 221 operations. Select `--profile hud-v1` to exercise these limits.
+
+Run these checks without executing the packages.
+
+```sh
+python3 tools/sdk.py check --profile hud-v1 examples/speedometer examples/coordinates
+python3 tools/sdk.py show Draw.text
+```
+
+Use one `main.lua` or `main.luau` and its manifest. Import only `@leonida/sdk`. Use direct calls spelled `L.Module.function(...)` so preflight can see them. Dynamic access, aliases and values such as text length still require review. The development adapter accepts reviewed source only. The profile does not certify third-party code.
+
+| Area | Available behaviour |
+|---|---|
+| Observation | Player position, current vehicle reference and current vehicle speed in metres per second. Reacquire the vehicle each tick. |
+| Controller | Digital buttons, held time, edges and repeat. The game still receives the buttons. Short presses between samples may be missed. |
+| Drawing | Rounded rectangles and one line of UTF-8 text per command. Use only `size` in the text style. Maximum 79 bytes per line. Use layers and opacity. |
+| Layout | Virtual 1920 × 1080 with a fixed 60 × 45 inset on each side in the example fixtures. The display has a shared limit of 48 commands. Keep overlays small. |
+| Lifecycle | Start, tick, draw, timers and subscription removal. A stop discards the display list. This profile has no user stop callback. |
+| Permissions | Request only the necessary subset of `player.read`, `vehicle.read`, `graphics.draw` and `input.read`. |
+
+Use [Road speed](../../examples/speedometer/main.luau) for vehicle numbers and [Position HUD](../../examples/coordinates/main.lua) for controller input. The [waypoint](../../examples/waypoint/main.lua) and [settings](../../examples/settings/main.lua) examples require the broader simulator. No game writes, files, raw calls, custom textures, font files or local script modules are exposed through this profile.
+
+## Preview only the HUD API
+
+After reviewing the SDK runtime, package and interpreter, run the following command using your local Luau CLI. The simulator has no sandbox.
+
+```sh
+python3 tools/simulate.py examples/speedometer --profile hud-v1 --trusted --interpreter luau --fixture fixtures/speedometer.json --out hud.json
+python3 tools/render.py hud.json --frame 1 --out hud.svg
+```
+
+The trace should list 44 supported names and the second frame should read 090 km/h. This mode restricts the registered operations, text options and recording budget. It still uses the simulated world and desktop interpreter. Real controller sampling, display composition across mods and platform budgets require hardware testing.
+
+## Allowed operations
+
+### Color.lerp
+
+`L.Color.lerp(a:Color, b:Color, t:number) -> Color`
+
+Interpolate all four byte channels at t in 0..1. Round halves up.
+
+- Permission `baseline`
+- Allowed in start, tick, draw
+- `t` 0 to 1 inclusive
+- Additional errors INVALID_ARGUMENT
+
+### Color.rgba
+
+`L.Color.rgba(r:integer, g:integer, b:integer, a:integer?) -> Color`
+
+Build a color from byte channels. Alpha defaults to 255. Values outside 0..255 fail.
+
+- Permission `baseline`
+- Allowed in start, tick, draw
+- `r` 0 to 255 inclusive
+- `g` 0 to 255 inclusive
+- `b` 0 to 255 inclusive
+- `a` 0 to 255 inclusive
+- Additional errors INVALID_ARGUMENT
+
+### Color.withAlpha
+
+`L.Color.withAlpha(color:Color, alpha:integer) -> Color`
+
+Return a copy with alpha replaced by a byte in 0..255.
+
+- Permission `baseline`
+- Allowed in start, tick, draw
+- `alpha` 0 to 255 inclusive
+- Additional errors INVALID_ARGUMENT
+
+### Debug.log
+
+`L.Debug.log(message:string) -> void`
+
+Append a UTF-8 message up to 512 bytes. At most ten accepted messages per second across levels.
+
+- Permission `baseline`
+- Allowed in start, tick, draw
+- Additional errors none declared
+
+### Debug.warn
+
+`L.Debug.warn(message:string) -> void`
+
+Record a recoverable warning in the same budget.
+
+- Permission `baseline`
+- Allowed in start, tick, draw
+- Additional errors none declared
+
+### Draw.layer
+
+`L.Draw.layer(index:integer) -> void`
+
+Set the local layer for subsequent commands in -128..127. Lower layers draw first. Default 0.
+
+- Permission `graphics.draw`
+- Allowed in draw
+- `index` -128 to 127 inclusive
+- Additional errors INVALID_ARGUMENT
+
+### Draw.opacity
+
+`L.Draw.opacity(value:number) -> void`
+
+Replace the current alpha multiplier with a value in 0..1. Default 1.
+
+- Permission `graphics.draw`
+- Allowed in draw
+- `value` 0 to 1 inclusive
+- Additional errors INVALID_ARGUMENT
+
+### Draw.pop
+
+`L.Draw.pop() -> void`
+
+Restore the last saved state. An empty stack fails without changing state.
+
+- Permission `graphics.draw`
+- Allowed in draw
+- Additional errors INVALID_ARGUMENT
+
+### Draw.push
+
+`L.Draw.push() -> void`
+
+Save layer and opacity. Up to 16 saved states per callback.
+
+- Permission `graphics.draw`
+- Allowed in draw
+- Additional errors LIMIT
+
+### Draw.rect
+
+`L.Draw.rect(rect:Rect, color:Color, radius:number?) -> void`
+
+Fill a rectangle with optional rounded corners. Radius defaults to 0 and cannot exceed half the shorter side.
+
+- Permission `graphics.draw`
+- Allowed in draw
+- Additional errors INVALID_ARGUMENT, LIMIT
+
+### Draw.text
+
+`L.Draw.text(text:string, position:Vec2, color:Color, style:TextStyle?) -> void`
+
+Draw a single literal UTF-8 line of up to 79 bytes. Supply only size in the style.
+
+- Permission `graphics.draw`
+- Allowed in draw
+- Additional errors INVALID_ARGUMENT, STALE_HANDLE, NOT_OWNED, LIMIT, UNSUPPORTED
+
+### Events.off
+
+`L.Events.off(subscription:Subscription) -> boolean`
+
+Cancel an owned registration. Returns false if already removed. An executing callback finishes once.
+
+- Permission `baseline`
+- Allowed in start, tick
+- Additional errors NOT_OWNED, STALE_HANDLE
+
+### Events.onDraw
+
+`L.Events.onDraw(fn:DrawHandler) -> Subscription`
+
+Register a frame callback. Drawing commands still require graphics.draw.
+
+- Permission `baseline`
+- Allowed in start
+- Additional errors none declared
+
+### Events.onStart
+
+`L.Events.onStart(fn:StartHandler) -> Subscription`
+
+Register during entry evaluation only. Starts in registration order after the entry returns.
+
+- Permission `baseline`
+- Allowed in start
+- Additional errors CONFLICT
+
+### Events.onTick
+
+`L.Events.onTick(fn:TickHandler) -> Subscription`
+
+Register a simulation callback. Read input edges here.
+
+- Permission `baseline`
+- Allowed in start
+- Additional errors none declared
+
+### Graphics.safeArea
+
+`L.Graphics.safeArea() -> Rect`
+
+Return the recommended visible content rectangle in display points, or the full viewport if insets are unavailable.
+
+- Permission `graphics.draw`
+- Allowed in tick, draw
+- Additional errors NOT_READY
+
+### Graphics.usage
+
+`L.Graphics.usage() -> DrawUsage`
+
+Inspect current draw counts. The HUD accepts 48 commands and 16 saved states.
+
+- Permission `graphics.draw`
+- Allowed in draw
+- Additional errors none declared
+
+### Graphics.viewport
+
+`L.Graphics.viewport() -> Rect`
+
+Return the full logical display with origin at the top left. In draw, dimensions match Frame.width and Frame.height.
+
+- Permission `graphics.draw`
+- Allowed in tick, draw
+- Additional errors NOT_READY
+
+### Input.available
+
+`L.Input.available() -> boolean`
+
+Return whether this mod can read the local controller during this tick.
+
+- Permission `input.read`
+- Allowed in tick
+- Additional errors none declared
+
+### Input.held
+
+`L.Input.held(button:PadButton) -> boolean`
+
+Read the routed down state, including the first pressed tick.
+
+- Permission `input.read`
+- Allowed in tick
+- Additional errors INVALID_ARGUMENT
+
+### Input.heldMs
+
+`L.Input.heldMs(button:PadButton) -> integer`
+
+Read elapsed whole milliseconds since the observed press. Zero on the first tick or when up.
+
+- Permission `input.read`
+- Allowed in tick
+- Additional errors INVALID_ARGUMENT
+
+### Input.label
+
+`L.Input.label(button:PadButton) -> string`
+
+Get a short display label for a physical button, suitable for Draw.text. This reads no controller state.
+
+- Permission `input.read`
+- Allowed in start, tick, draw
+- Additional errors INVALID_ARGUMENT
+
+### Input.pressed
+
+`L.Input.pressed(button:PadButton) -> boolean`
+
+Return true on the transition from up to down. Repeated reads in this tick agree.
+
+- Permission `input.read`
+- Allowed in tick
+- Additional errors INVALID_ARGUMENT
+
+### Input.released
+
+`L.Input.released(button:PadButton, whileUp:boolean?) -> boolean`
+
+By default detect the down to up edge. With whileUp true read the current up state on each routed tick. Both return false while input is unavailable.
+
+- Permission `input.read`
+- Allowed in tick
+- Additional errors INVALID_ARGUMENT
+
+### Input.repeatPressed
+
+`L.Input.repeatPressed(button:PadButton, delayMs:integer?, intervalMs:integer?) -> boolean`
+
+Fire on press, then after a delay of 100..2000 ms and every 33..1000 ms. Defaults are 350 and 90. At most one pulse per tick.
+
+- Permission `input.read`
+- Allowed in tick
+- `delayMs` 100 to 2000 inclusive
+- `intervalMs` 33 to 1000 inclusive
+- Additional errors INVALID_ARGUMENT
+
+### Math.clamp
+
+`L.Math.clamp(value:number, low:number, high:number) -> number`
+
+Clamp inclusively. Reject low greater than high.
+
+- Permission `baseline`
+- Allowed in start, tick, draw
+- Additional errors none declared
+
+### Math.distance
+
+`L.Math.distance(a:Vec3, b:Vec3) -> number`
+
+Euclidean distance in the input units.
+
+- Permission `baseline`
+- Allowed in start, tick, draw
+- Additional errors none declared
+
+### Math.dot
+
+`L.Math.dot(a:Vec3, b:Vec3) -> number`
+
+Return the three-component scalar product.
+
+- Permission `baseline`
+- Allowed in start, tick, draw
+- Additional errors none declared
+
+### Math.lerp
+
+`L.Math.lerp(a:number, b:number, t:number) -> number`
+
+Return a + (b - a) * t. Does not clamp t.
+
+- Permission `baseline`
+- Allowed in start, tick, draw
+- Additional errors none declared
+
+### Math.normalize
+
+`L.Math.normalize(v:Vec3) -> Vec3`
+
+Return a unit vector. Zero length is invalid.
+
+- Permission `baseline`
+- Allowed in start, tick, draw
+- Additional errors none declared
+
+### Math.rect
+
+`L.Math.rect(x:number, y:number, width:number, height:number) -> Rect`
+
+Create a rectangle. Dimensions must be nonnegative.
+
+- Permission `baseline`
+- Allowed in start, tick, draw
+- `width` at least 0
+- `height` at least 0
+- Additional errors none declared
+
+### Math.vec2
+
+`L.Math.vec2(x:number, y:number) -> Vec2`
+
+Create a finite pair.
+
+- Permission `baseline`
+- Allowed in start, tick, draw
+- Additional errors none declared
+
+### Math.vec3
+
+`L.Math.vec3(x:number, y:number, z:number) -> Vec3`
+
+Create a finite triple.
+
+- Permission `baseline`
+- Allowed in start, tick, draw
+- Additional errors none declared
+
+### Player.position
+
+`L.Player.position() -> Vec3?`
+
+Read the current character position in metres, including while seated.
+
+- Permission `player.read`
+- Allowed in tick, draw
+- Additional errors none declared
+
+### Player.vehicle
+
+`L.Player.vehicle() -> VehicleRef?`
+
+Return the vehicle occupied in the latest snapshot. Nil means no confirmed seat.
+
+- Permission `player.read`
+- Allowed in tick, draw
+- Additional errors none declared
+
+### SDK.has
+
+`L.SDK.has(capability:string) -> boolean`
+
+True only for a currently granted capability in the manifest. Unknown names return false.
+
+- Permission `baseline`
+- Allowed in start, tick, draw
+- Additional errors none declared
+
+### SDK.language
+
+`L.SDK.language() -> string`
+
+Return lua or luau for this VM.
+
+- Permission `baseline`
+- Allowed in start, tick, draw
+- Additional errors none declared
+
+### SDK.modId
+
+`L.SDK.modId() -> string`
+
+Return this installed package's public manifest ID.
+
+- Permission `baseline`
+- Allowed in start, tick, draw
+- Additional errors none declared
+
+### SDK.supports
+
+`L.SDK.supports(operation:string) -> boolean`
+
+Test a public operation such as Vehicle.speed for host support independently of grants. Unknown names return false.
+
+- Permission `baseline`
+- Allowed in start, tick, draw
+- Additional errors none declared
+
+### SDK.version
+
+`L.SDK.version() -> string`
+
+Get the negotiated SDK version, not the mod version.
+
+- Permission `baseline`
+- Allowed in start, tick, draw
+- Additional errors none declared
+
+### Timer.after
+
+`L.Timer.after(ms:integer, fn:TimerHandler) -> Subscription`
+
+Run once on the first eligible tick after 0 to 86400000 ms. Zero means the next tick.
+
+- Permission `baseline`
+- Allowed in start, tick
+- `ms` 0 to 86400000 inclusive
+- Additional errors none declared
+
+### Timer.every
+
+`L.Timer.every(ms:integer, fn:TimerHandler) -> Subscription`
+
+Repeat every 1 to 86400000 ms. Late intervals run once. Cancel with Events.off.
+
+- Permission `baseline`
+- Allowed in start, tick
+- `ms` 1 to 86400000 inclusive
+- Additional errors none declared
+
+### Timer.now
+
+`L.Timer.now() -> number`
+
+Monotonic session milliseconds at callback entry. Not wall clock time.
+
+- Permission `baseline`
+- Allowed in start, tick, draw
+- Additional errors none declared
+
+### Vehicle.speed
+
+`L.Vehicle.speed(vehicle:VehicleRef) -> number`
+
+Read nonnegative speed in metres per second from the current snapshot.
+
+- Permission `vehicle.read`
+- Allowed in tick, draw
+- Additional errors STALE_HANDLE
+
+## Types used by this profile
+
+### Color (record)
+
+Straight RGBA channels, 0 to 255 inclusive.
+
+- `r` → `integer`
+- `g` → `integer`
+- `b` → `integer`
+- `a` → `integer`
+
+### DrawHandler (callback)
+
+Build a fresh display list for the current frame.
+
+- `frame` → `Frame`
+
+### DrawUsage (record)
+
+Counts already used by this mod in the current draw pass. Depth is the current callback's saved state count.
+
+- `commands` → `integer`
+- `glyphs` → `integer`
+- `points` → `integer`
+- `measurements` → `integer`
+- `depth` → `integer`
+
+### Error (record)
+
+Public error. Branch on code, never parse the message. Operation is a dotted API name.
+
+- `code` → `ErrorCode`
+- `message` → `string`
+- `operation` → `string`
+- `retryable` → `boolean`
+
+### ErrorCode (enum)
+
+Stable machine value. See the profile for recovery.
+
+`INVALID_ARGUMENT`, `WRONG_PHASE`, `UNSUPPORTED`, `DENIED`, `NOT_READY`, `STALE_HANDLE`, `NOT_FOUND`, `NOT_OWNED`, `LIMIT`, `BUSY`, `CANCELLED`, `TIMEOUT`, `CONFLICT`, `IO`, `INTERNAL`
+
+### Frame (record)
+
+Elapsed seconds, monotonic milliseconds, width and height in 1080p reference points.
+
+- `delta` → `number`
+- `time` → `number`
+- `width` → `integer`
+- `height` → `integer`
+
+### PadButton (enum)
+
+Physical controller buttons. The touchpad reports a click only. Triggers use a digital threshold with hysteresis.
+
+`cross`, `circle`, `square`, `triangle`, `dpadUp`, `dpadRight`, `dpadDown`, `dpadLeft`, `l1`, `r1`, `l2`, `r2`, `l3`, `r3`, `touchpad`
+
+### Rect (record)
+
+Upper left corner and nonnegative dimensions in reference points.
+
+- `x` → `number`
+- `y` → `number`
+- `width` → `number`
+- `height` → `number`
+
+### StartHandler (callback)
+
+Called once after successful entry evaluation.
+
+### Subscription (handle)
+
+An event or timer registration local to this generation.
+
+### TextStyle (record)
+
+One line using the built-in typeface. Size is 4 to 256 points, default 24.
+
+- `size` → `number?`
+
+### Tick (record)
+
+Elapsed seconds since last simulation callback, monotonic milliseconds and increasing snapshot number.
+
+- `delta` → `number`
+- `time` → `number`
+- `sequence` → `integer`
+
+### TickHandler (callback)
+
+Called once per new simulation snapshot.
+
+- `tick` → `Tick`
+
+### TimerHandler (callback)
+
+Called in tick phase. Missed intervals coalesce.
+
+- `tick` → `Tick`
+
+### Vec2 (record)
+
+Finite pair. Drawing uses reference points.
+
+- `x` → `number`
+- `y` → `number`
+
+### Vec3 (record)
+
+Finite triple. World positions use metres.
+
+- `x` → `number`
+- `y` → `number`
+- `z` → `number`
+
+### VehicleRef (handle)
+
+Generation-checked vehicle in the streamed world.
+
+## examples/coordinates/main.lua
+
+```lua
+-- Toggle the position HUD with L1 + D-pad Up. The game still receives the buttons.
+local L = require("@leonida/sdk")
+local bg = L.Color.rgba(12,21,33,224)
+local ink = L.Color.rgba(88,229,189)
+local visible, line = true, nil
+
+L.Events.onTick(function()
+    line = nil
+    if L.SDK.has("input.read") and L.Input.held("l1") and L.Input.pressed("dpadUp") then
+        visible = not visible
+    end
+    if not visible or not L.SDK.has("player.read") then return end
+    local p = L.Player.position()
+    if p then line = string.format("X %.1f   Y %.1f   Z %.1f", p.x, p.y, p.z) end
+end)
+
+L.Events.onDraw(function()
+    if not line or not L.SDK.has("graphics.draw") then return end
+    local area = L.Graphics.safeArea()
+    if not area or area.width < 516 or area.height < 56 then return end
+    L.Draw.rect(L.Math.rect(area.x, area.y, 516, 56), bg, 10)
+    L.Draw.text(line, L.Math.vec2(area.x+16, area.y+11), ink, {size=24})
+end)
+```
+
+## examples/coordinates/manifest.json
+
+```json
+{
+  "id": "org.example.coordinates",
+  "name": "Position HUD",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.lua",
+  "permissions": ["player.read", "input.read", "graphics.draw"]
+}
+```
+
+## examples/speedometer/main.luau
+
+```luau
+-- Proposed API. Keep UI independent from the host menu and from game writes.
+local L = require("@leonida/sdk")
+local bg = L.Color.rgba(12, 21, 33, 224)
+local ink = L.Color.rgba(233, 245, 255)
+local accent = L.Color.rgba(88, 229, 189)
+assert(bg and ink and accent, "Invalid speedometer palette")
+local kmh: number? = nil
+
+L.Events.onTick(function()
+    kmh = nil
+    if not L.SDK.has("player.read") or not L.SDK.has("vehicle.read") then return end
+    local vehicle = L.Player.vehicle()
+    if not vehicle then return end
+    local speed = L.Vehicle.speed(vehicle)
+    if speed then kmh = math.floor(speed * 3.6 + 0.5) end
+end)
+
+L.Events.onDraw(function()
+    if not kmh or not L.SDK.has("graphics.draw") then return end
+    local safe = L.Graphics.safeArea()
+    if not safe or safe.width < 228 or safe.height < 88 then return end
+    local x = safe.x + safe.width - 228
+    local y = safe.y + safe.height - 88
+    local panel = L.Math.rect(x, y, 228, 88)
+    local position = L.Math.vec2(x + 16, y + 10)
+    if not panel or not position then return end
+    L.Draw.rect(panel, bg, 14)
+    L.Draw.text(string.format("%03d km/h", kmh), position, ink, {size = 32})
+    local ratio = L.Math.clamp(kmh / 240, 0, 1)
+    if ratio and ratio > 0 then
+        local bar = L.Math.rect(x + 16, y + 66, 196 * ratio, 6)
+        if bar then L.Draw.rect(bar, accent, 3) end
+    end
+end)
+```
+
+## examples/speedometer/manifest.json
+
+```json
+{
+  "id": "org.example.speedometer",
+  "name": "Road speed",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.luau",
+  "permissions": ["player.read", "vehicle.read", "graphics.draw"]
+}
+```

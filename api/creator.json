@@ -1,0 +1,1752 @@
+{
+  "profile": "notices-v1",
+  "evidence": "profile-declarations-only",
+  "liveVerified": false,
+  "operations": [
+    "Animation.current",
+    "Blip.move",
+    "Blip.place",
+    "Blip.restyle",
+    "Blip.track",
+    "Catalog.browse",
+    "Catalog.find",
+    "Color.hex",
+    "Color.lerp",
+    "Color.rgba",
+    "Color.withAlpha",
+    "Debug.log",
+    "Debug.warn",
+    "Draw.arc",
+    "Draw.circle",
+    "Draw.clip",
+    "Draw.gradient",
+    "Draw.layer",
+    "Draw.line",
+    "Draw.opacity",
+    "Draw.outline",
+    "Draw.polygon",
+    "Draw.polyline",
+    "Draw.pop",
+    "Draw.push",
+    "Draw.rect",
+    "Draw.rotate",
+    "Draw.scale",
+    "Draw.text",
+    "Draw.translate",
+    "Entity.asPed",
+    "Entity.asVehicle",
+    "Entity.exists",
+    "Entity.kind",
+    "Entity.same",
+    "Events.off",
+    "Events.onDraw",
+    "Events.onStart",
+    "Events.onStop",
+    "Events.onTick",
+    "Font.measure",
+    "Graphics.safeArea",
+    "Graphics.usage",
+    "Graphics.viewport",
+    "HUD.notify",
+    "HUD.prompt",
+    "HUD.updatePrompt",
+    "Input.available",
+    "Input.focus",
+    "Input.focused",
+    "Input.held",
+    "Input.heldMs",
+    "Input.label",
+    "Input.pressed",
+    "Input.released",
+    "Input.repeatPressed",
+    "Input.stick",
+    "Input.trigger",
+    "Layout.contains",
+    "Layout.fit",
+    "Layout.inset",
+    "Layout.intersect",
+    "Layout.point",
+    "Lease.active",
+    "Lease.release",
+    "Math.clamp",
+    "Math.distance",
+    "Math.dot",
+    "Math.lerp",
+    "Math.normalize",
+    "Math.rect",
+    "Math.vec2",
+    "Math.vec3",
+    "Native.aliases",
+    "Native.describe",
+    "Ped.entity",
+    "Ped.isRagdoll",
+    "Ped.seat",
+    "Ped.vehicle",
+    "Ped.vitals",
+    "Player.heal",
+    "Player.invincible",
+    "Player.ped",
+    "Player.position",
+    "Player.pursuit",
+    "Player.seat",
+    "Player.suppressRagdoll",
+    "Player.teleportToWaypoint",
+    "Player.vehicle",
+    "Player.vitals",
+    "SDK.has",
+    "SDK.language",
+    "SDK.modId",
+    "SDK.supports",
+    "SDK.version",
+    "Storage.get",
+    "Storage.keys",
+    "Storage.remove",
+    "Storage.set",
+    "Task.cancel",
+    "Task.result",
+    "Task.status",
+    "Timer.after",
+    "Timer.every",
+    "Timer.now",
+    "Vehicle.driver",
+    "Vehicle.entity",
+    "Vehicle.repair",
+    "Vehicle.speed",
+    "World.advance",
+    "World.clock",
+    "World.slowMotion",
+    "World.waypoint"
+  ],
+  "outsideProfile": [
+    "AI.driveTo",
+    "AI.enter",
+    "AI.follow",
+    "AI.leave",
+    "AI.patrol",
+    "AI.state",
+    "AI.waitAt",
+    "AI.walkTo",
+    "Animation.play",
+    "Animation.playLocal",
+    "Animation.seek",
+    "Audio.fade",
+    "Audio.follow",
+    "Audio.loopAt",
+    "Audio.play",
+    "Audio.playAt",
+    "Camera.activate",
+    "Camera.follow",
+    "Camera.path",
+    "Camera.project",
+    "Camera.ray",
+    "Camera.update",
+    "Camera.view",
+    "Draw.blip",
+    "Draw.button",
+    "Draw.image",
+    "Entity.asObject",
+    "Entity.attach",
+    "Entity.bounds",
+    "Entity.forward",
+    "Entity.model",
+    "Entity.move",
+    "Entity.offset",
+    "Entity.opacity",
+    "Entity.owned",
+    "Entity.pose",
+    "Entity.remove",
+    "Entity.visible",
+    "Font.load",
+    "Font.release",
+    "Graphics.project",
+    "HUD.hide",
+    "Inventory.consume",
+    "Inventory.count",
+    "Inventory.equip",
+    "Inventory.equipped",
+    "Inventory.items",
+    "Inventory.lend",
+    "Object.collision",
+    "Object.dynamic",
+    "Object.entity",
+    "Object.parent",
+    "Object.scale",
+    "Object.spawn",
+    "Particle.attach",
+    "Particle.burst",
+    "Particle.loop",
+    "Particle.update",
+    "Ped.dress",
+    "Ped.heal",
+    "Ped.outfit",
+    "Ped.protect",
+    "Ped.ragdoll",
+    "Ped.spawn",
+    "Physics.force",
+    "Physics.freeze",
+    "Physics.gravity",
+    "Physics.impulse",
+    "Physics.mass",
+    "Physics.motion",
+    "Physics.setVelocity",
+    "Player.clearPursuit",
+    "Player.enter",
+    "Player.hasControl",
+    "Player.leaveVehicle",
+    "Player.limitWanted",
+    "Player.restoreArmour",
+    "Player.restrict",
+    "Player.teleport",
+    "Route.plan",
+    "Route.progress",
+    "Route.reroute",
+    "Route.show",
+    "Texture.load",
+    "Texture.release",
+    "Texture.size",
+    "Vehicle.class",
+    "Vehicle.condition",
+    "Vehicle.customize",
+    "Vehicle.door",
+    "Vehicle.engine",
+    "Vehicle.engineRunning",
+    "Vehicle.gear",
+    "Vehicle.lights",
+    "Vehicle.paint",
+    "Vehicle.paintBody",
+    "Vehicle.refuel",
+    "Vehicle.seats",
+    "Vehicle.spawn",
+    "Vehicle.styles",
+    "Vehicle.upright",
+    "World.clockAt",
+    "World.ground",
+    "World.nearby",
+    "World.raycast",
+    "World.setWeather",
+    "World.timeScale",
+    "World.weather"
+  ],
+  "limits": {
+    "vmBytes": 16777216,
+    "bundleBytes": 1048576,
+    "activeScripts": 16,
+    "sourceFiles": 32,
+    "assets": 0,
+    "drawCommands": 72,
+    "textBytes": 79,
+    "textLines": 8,
+    "textStyle": [
+      "size",
+      "align",
+      "maxWidth",
+      "overflow",
+      "maxLines",
+      "lineHeight"
+    ],
+    "textInputBytes": 512,
+    "storage": {
+      "totalBytes": 1048576,
+      "valueBytes": 65536,
+      "keyBytes": 64,
+      "maxDepth": 16,
+      "keys": 1024,
+      "encodedValueBytes": 131072,
+      "encodedTotalBytes": 2097152
+    },
+    "blips": 24,
+    "sharedBlips": 48
+  },
+  "outsideCatalog": [
+    "audio",
+    "blip",
+    "item",
+    "object",
+    "outfit",
+    "particle",
+    "ped",
+    "vehicle"
+  ],
+  "content": {
+    "animation": [
+      {
+        "kind": "animation",
+        "id": "dance.hands.a",
+        "label": "Hands up A",
+        "tags": [
+          "dance",
+          "fullBody"
+        ]
+      },
+      {
+        "kind": "animation",
+        "id": "dance.hands.b",
+        "label": "Hands up B",
+        "tags": [
+          "dance",
+          "fullBody"
+        ]
+      },
+      {
+        "kind": "animation",
+        "id": "dance.hands.fast.a",
+        "label": "Fast hands up A",
+        "tags": [
+          "dance",
+          "fullBody"
+        ]
+      },
+      {
+        "kind": "animation",
+        "id": "dance.hands.fast.b",
+        "label": "Fast hands up B",
+        "tags": [
+          "dance",
+          "fullBody"
+        ]
+      },
+      {
+        "kind": "animation",
+        "id": "dance.hiphop.a",
+        "label": "Hip hop A",
+        "tags": [
+          "dance",
+          "fullBody"
+        ]
+      },
+      {
+        "kind": "animation",
+        "id": "dance.hiphop.b",
+        "label": "Hip hop B",
+        "tags": [
+          "dance",
+          "fullBody"
+        ]
+      },
+      {
+        "kind": "animation",
+        "id": "dance.hiphop.chill.a",
+        "label": "Relaxed hip hop A",
+        "tags": [
+          "dance",
+          "fullBody"
+        ]
+      },
+      {
+        "kind": "animation",
+        "id": "dance.hiphop.chill.b",
+        "label": "Relaxed hip hop B",
+        "tags": [
+          "dance",
+          "fullBody"
+        ]
+      },
+      {
+        "kind": "animation",
+        "id": "dance.hiphop.comic",
+        "label": "Comic hip hop",
+        "tags": [
+          "dance",
+          "fullBody"
+        ]
+      },
+      {
+        "kind": "animation",
+        "id": "dance.hiphop.slow.a",
+        "label": "Slow hip hop A",
+        "tags": [
+          "dance",
+          "fullBody"
+        ]
+      },
+      {
+        "kind": "animation",
+        "id": "dance.hiphop.slow.b",
+        "label": "Slow hip hop B",
+        "tags": [
+          "dance",
+          "fullBody"
+        ]
+      },
+      {
+        "kind": "animation",
+        "id": "dance.latin.a",
+        "label": "Latin A",
+        "tags": [
+          "dance",
+          "fullBody"
+        ]
+      },
+      {
+        "kind": "animation",
+        "id": "dance.latin.b",
+        "label": "Latin B",
+        "tags": [
+          "dance",
+          "fullBody"
+        ]
+      },
+      {
+        "kind": "animation",
+        "id": "dance.latin.chill.b",
+        "label": "Relaxed Latin B",
+        "tags": [
+          "dance",
+          "fullBody"
+        ]
+      },
+      {
+        "kind": "animation",
+        "id": "dance.latin.slow.a",
+        "label": "Slow Latin A",
+        "tags": [
+          "dance",
+          "fullBody"
+        ]
+      },
+      {
+        "kind": "animation",
+        "id": "dance.rock.a",
+        "label": "Rock A",
+        "tags": [
+          "dance",
+          "fullBody"
+        ]
+      },
+      {
+        "kind": "animation",
+        "id": "dance.rock.b",
+        "label": "Rock B",
+        "tags": [
+          "dance",
+          "fullBody"
+        ]
+      },
+      {
+        "kind": "animation",
+        "id": "dance.rock.chill.a",
+        "label": "Relaxed rock A",
+        "tags": [
+          "dance",
+          "fullBody"
+        ]
+      },
+      {
+        "kind": "animation",
+        "id": "dance.rock.chill.b",
+        "label": "Relaxed rock B",
+        "tags": [
+          "dance",
+          "fullBody"
+        ]
+      },
+      {
+        "kind": "animation",
+        "id": "dance.rock.fast.a",
+        "label": "Fast rock A",
+        "tags": [
+          "dance",
+          "fullBody"
+        ]
+      },
+      {
+        "kind": "animation",
+        "id": "dance.rock.fast.b",
+        "label": "Fast rock B",
+        "tags": [
+          "dance",
+          "fullBody"
+        ]
+      },
+      {
+        "kind": "animation",
+        "id": "dance.techno.a",
+        "label": "Techno A",
+        "tags": [
+          "dance",
+          "fullBody"
+        ]
+      },
+      {
+        "kind": "animation",
+        "id": "dance.techno.b",
+        "label": "Techno B",
+        "tags": [
+          "dance",
+          "fullBody"
+        ]
+      },
+      {
+        "kind": "animation",
+        "id": "dance.techno.fast.a",
+        "label": "Fast techno A",
+        "tags": [
+          "dance",
+          "fullBody"
+        ]
+      },
+      {
+        "kind": "animation",
+        "id": "dance.techno.fast.b",
+        "label": "Fast techno B",
+        "tags": [
+          "dance",
+          "fullBody"
+        ]
+      },
+      {
+        "kind": "animation",
+        "id": "dance.techno.rail",
+        "label": "Techno at the rail",
+        "tags": [
+          "dance",
+          "fullBody"
+        ]
+      },
+      {
+        "kind": "animation",
+        "id": "dance.techno.slow.b",
+        "label": "Slow techno B",
+        "tags": [
+          "dance",
+          "fullBody"
+        ]
+      },
+      {
+        "kind": "animation",
+        "id": "fitness.meditate",
+        "label": "Meditation",
+        "tags": [
+          "fitness",
+          "fullBody"
+        ]
+      },
+      {
+        "kind": "animation",
+        "id": "fitness.pushups",
+        "label": "Push-ups",
+        "tags": [
+          "fitness",
+          "fullBody"
+        ]
+      },
+      {
+        "kind": "animation",
+        "id": "fitness.situps",
+        "label": "Sit-ups",
+        "tags": [
+          "fitness",
+          "fullBody"
+        ]
+      },
+      {
+        "kind": "animation",
+        "id": "fitness.yoga",
+        "label": "Yoga",
+        "tags": [
+          "fitness",
+          "fullBody"
+        ]
+      },
+      {
+        "kind": "animation",
+        "id": "gesture.angry.a",
+        "label": "Angry A",
+        "tags": [
+          "gesture",
+          "fullBody"
+        ]
+      },
+      {
+        "kind": "animation",
+        "id": "gesture.angry.b",
+        "label": "Angry B",
+        "tags": [
+          "gesture",
+          "fullBody"
+        ]
+      },
+      {
+        "kind": "animation",
+        "id": "gesture.annoyed",
+        "label": "Annoyed",
+        "tags": [
+          "gesture",
+          "fullBody"
+        ]
+      },
+      {
+        "kind": "animation",
+        "id": "gesture.cheer",
+        "label": "Cheer",
+        "tags": [
+          "gesture",
+          "fullBody"
+        ]
+      },
+      {
+        "kind": "animation",
+        "id": "gesture.cheer.b",
+        "label": "Cheer B",
+        "tags": [
+          "gesture",
+          "fullBody"
+        ]
+      },
+      {
+        "kind": "animation",
+        "id": "gesture.selfie",
+        "label": "Selfie",
+        "tags": [
+          "gesture",
+          "fullBody"
+        ]
+      },
+      {
+        "kind": "animation",
+        "id": "gesture.shocked",
+        "label": "Shocked",
+        "tags": [
+          "gesture",
+          "fullBody"
+        ]
+      },
+      {
+        "kind": "animation",
+        "id": "gesture.talk.a",
+        "label": "Talking A",
+        "tags": [
+          "gesture",
+          "fullBody"
+        ]
+      },
+      {
+        "kind": "animation",
+        "id": "gesture.talk.b",
+        "label": "Talking B",
+        "tags": [
+          "gesture",
+          "fullBody"
+        ]
+      }
+    ]
+  },
+  "directories": {
+    "sprites": "spec/blips.json",
+    "natives": "spec/native-directory.json",
+    "symbols": "components/symbols.lua",
+    "png": "tools/png_module.py"
+  },
+  "sourceAdapters": {
+    "ADD_TO_CLOCK_TIME": {
+      "operation": "World.advance",
+      "signature": "ADD_TO_CLOCK_TIME(seconds:integer) -> Task<boolean>, Error?",
+      "params": {
+        "seconds": "integer"
+      },
+      "returns": "Task<boolean>",
+      "permissions": [
+        "world.time"
+      ],
+      "phases": [
+        "tick"
+      ],
+      "guidance": "Convert a forward interval to seconds. Only positive advances of at most one day are supported.",
+      "needs": [],
+      "workflowPermissions": [
+        "world.time"
+      ]
+    },
+    "BLIP_ADD_FOR_COORDS": {
+      "operation": "Blip.place",
+      "signature": "BLIP_ADD_FOR_COORDS(position:Vec3, style:BlipStyle) -> Task<Lease>, Error?",
+      "params": {
+        "position": "Vec3",
+        "style": "BlipStyle"
+      },
+      "returns": "Task<Lease>",
+      "permissions": [
+        "blip.write"
+      ],
+      "phases": [
+        "tick"
+      ],
+      "guidance": "Supply a position and a complete public style. Await the task and retain the resulting lease.",
+      "needs": [],
+      "workflowPermissions": [
+        "blip.write"
+      ]
+    },
+    "BLIP_ADD_FOR_ENTITY": {
+      "operation": "Blip.track",
+      "signature": "BLIP_ADD_FOR_ENTITY(target:EntityRef, style:BlipStyle) -> Task<Lease>, Error?",
+      "params": {
+        "target": "EntityRef",
+        "style": "BlipStyle"
+      },
+      "returns": "Task<Lease>",
+      "permissions": [
+        "blip.write"
+      ],
+      "phases": [
+        "tick"
+      ],
+      "guidance": "Select the occupied vehicle before tracking. Release the returned marker lease when finished.",
+      "needs": [
+        "Player.vehicle",
+        "Vehicle.entity"
+      ],
+      "workflowPermissions": [
+        "blip.write",
+        "player.read",
+        "vehicle.read"
+      ]
+    },
+    "DOES_BLIP_EXIST": {
+      "operation": "Lease.active",
+      "signature": "DOES_BLIP_EXIST(lease:Lease) -> boolean, Error?",
+      "params": {
+        "lease": "Lease"
+      },
+      "returns": "boolean",
+      "permissions": [],
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "guidance": "Check whether your own marker lease remains active. This cannot inspect other markers.",
+      "needs": [
+        "Blip.place"
+      ],
+      "workflowPermissions": [
+        "blip.write"
+      ]
+    },
+    "DOES_ENTITY_EXIST": {
+      "operation": "Entity.exists",
+      "signature": "DOES_ENTITY_EXIST(entity:EntityRef) -> boolean, Error?",
+      "params": {
+        "entity": "EntityRef"
+      },
+      "returns": "boolean",
+      "permissions": [
+        "entity.read"
+      ],
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "guidance": "Check a previously obtained SDK entity reference. Expired references return false.",
+      "needs": [
+        "Player.ped",
+        "Ped.entity"
+      ],
+      "workflowPermissions": [
+        "entity.read",
+        "ped.read",
+        "player.read"
+      ]
+    },
+    "GET_CLOCK_HOURS": {
+      "operation": "World.clock",
+      "signature": "GET_CLOCK_HOURS() -> integer, Error?",
+      "params": {},
+      "returns": "integer",
+      "permissions": [
+        "world.read"
+      ],
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "guidance": "Read hour from the story clock, in the range 0 to 23.",
+      "needs": [],
+      "workflowPermissions": [
+        "world.read"
+      ]
+    },
+    "GET_CLOCK_MINUTES": {
+      "operation": "World.clock",
+      "signature": "GET_CLOCK_MINUTES() -> integer, Error?",
+      "params": {},
+      "returns": "integer",
+      "permissions": [
+        "world.read"
+      ],
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "guidance": "Read minute from the same clock snapshot as hour.",
+      "needs": [],
+      "workflowPermissions": [
+        "world.read"
+      ]
+    },
+    "GET_CLOCK_SECONDS": {
+      "operation": "World.clock",
+      "signature": "GET_CLOCK_SECONDS() -> integer, Error?",
+      "params": {},
+      "returns": "integer",
+      "permissions": [
+        "world.read"
+      ],
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "guidance": "Read second from the story clock. Use all three fields from a single read.",
+      "needs": [],
+      "workflowPermissions": [
+        "world.read"
+      ]
+    },
+    "GET_CONTROL_NORMAL": {
+      "operation": "Input.stick",
+      "signature": "GET_CONTROL_NORMAL(stick:PadStick, deadZone:number?) -> Vec2, Error?",
+      "params": {
+        "stick": "PadStick",
+        "deadZone": "number?"
+      },
+      "returns": "Vec2",
+      "permissions": [
+        "input.read"
+      ],
+      "phases": [
+        "tick"
+      ],
+      "guidance": "Only named stick axes are covered here. Select a component of the returned vector.",
+      "needs": [],
+      "workflowPermissions": [
+        "input.read"
+      ]
+    },
+    "GET_DRIVER_OF_VEHICLE": {
+      "operation": "Vehicle.driver",
+      "signature": "GET_DRIVER_OF_VEHICLE(vehicle:VehicleRef) -> PedRef?, Error?",
+      "params": {
+        "vehicle": "VehicleRef"
+      },
+      "returns": "PedRef?",
+      "permissions": [
+        "vehicle.read"
+      ],
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "guidance": "Only the local driver of the currently occupied vehicle is returned. A missing result gives no information about other occupants.",
+      "needs": [
+        "Player.vehicle"
+      ],
+      "workflowPermissions": [
+        "player.read",
+        "vehicle.read"
+      ]
+    },
+    "GET_ENTITY_ANIM_CURRENT_TIME": {
+      "operation": "Animation.current",
+      "signature": "GET_ENTITY_ANIM_CURRENT_TIME(ped:PedRef, layer:AnimationLayer) -> number?, Error?",
+      "params": {
+        "ped": "PedRef",
+        "layer": "AnimationLayer"
+      },
+      "returns": "number?",
+      "permissions": [
+        "animation.read"
+      ],
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "guidance": "Read progress for a recognized fullBody preset on the local character. It covers one cycle.",
+      "needs": [
+        "Player.ped"
+      ],
+      "workflowPermissions": [
+        "animation.read",
+        "player.read"
+      ]
+    },
+    "GET_ENTITY_COORDS": {
+      "operation": "Player.position",
+      "signature": "GET_ENTITY_COORDS() -> Vec3?, Error?",
+      "params": {},
+      "returns": "Vec3?",
+      "permissions": [
+        "player.read"
+      ],
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "guidance": "Read only the local character position in metres. Handle an absent character during transitions.",
+      "needs": [],
+      "workflowPermissions": [
+        "player.read"
+      ]
+    },
+    "GET_ENTITY_HEALTH": {
+      "operation": "Player.vitals",
+      "signature": "GET_ENTITY_HEALTH() -> integer?, Error?",
+      "params": {},
+      "returns": "integer?",
+      "permissions": [
+        "player.read"
+      ],
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "guidance": "Read health from the local character snapshot if present.",
+      "needs": [],
+      "workflowPermissions": [
+        "player.read"
+      ]
+    },
+    "GET_ENTITY_MAX_HEALTH": {
+      "operation": "Player.vitals",
+      "signature": "GET_ENTITY_MAX_HEALTH() -> integer?, Error?",
+      "params": {},
+      "returns": "integer?",
+      "permissions": [
+        "player.read"
+      ],
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "guidance": "Read maxHealth from the local character snapshot if present.",
+      "needs": [],
+      "workflowPermissions": [
+        "player.read"
+      ]
+    },
+    "GET_ENTITY_SPEED": {
+      "operation": "Vehicle.speed",
+      "signature": "GET_ENTITY_SPEED(vehicle:VehicleRef) -> number, Error?",
+      "params": {
+        "vehicle": "VehicleRef"
+      },
+      "returns": "number",
+      "permissions": [
+        "vehicle.read"
+      ],
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "guidance": "Use the currently occupied vehicle. The result is a nonnegative speed in metres per second.",
+      "needs": [
+        "Player.vehicle"
+      ],
+      "workflowPermissions": [
+        "player.read",
+        "vehicle.read"
+      ]
+    },
+    "GET_ENTITY_TYPE": {
+      "operation": "Entity.kind",
+      "signature": "GET_ENTITY_TYPE(entity:EntityRef) -> EntityKind, Error?",
+      "params": {
+        "entity": "EntityRef"
+      },
+      "returns": "EntityKind",
+      "permissions": [
+        "entity.read"
+      ],
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "guidance": "Use a live entity reference. The result is a family name such as ped or vehicle. A numeric type code is unavailable.",
+      "needs": [
+        "Player.ped",
+        "Ped.entity"
+      ],
+      "workflowPermissions": [
+        "entity.read",
+        "ped.read",
+        "player.read"
+      ]
+    },
+    "GET_GAME_TIMER": {
+      "operation": "Timer.now",
+      "signature": "GET_GAME_TIMER() -> number, Error?",
+      "params": {},
+      "returns": "number",
+      "permissions": [],
+      "phases": [
+        "start",
+        "tick",
+        "draw",
+        "stop"
+      ],
+      "guidance": "Use differences between monotonic callback times in milliseconds. This clock can differ from simulated game time.",
+      "needs": [],
+      "workflowPermissions": []
+    },
+    "GET_MAX_WANTED_LEVEL": {
+      "operation": "Player.pursuit",
+      "signature": "GET_MAX_WANTED_LEVEL() -> integer?, Error?",
+      "params": {},
+      "returns": "integer?",
+      "permissions": [
+        "player.read"
+      ],
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "guidance": "Read maximum from the local pursuit state when available.",
+      "needs": [],
+      "workflowPermissions": [
+        "player.read"
+      ]
+    },
+    "GET_PED_INDEX_FROM_ENTITY_INDEX": {
+      "operation": "Entity.asPed",
+      "signature": "GET_PED_INDEX_FROM_ENTITY_INDEX(entity:EntityRef) -> PedRef?, Error?",
+      "params": {
+        "entity": "EntityRef"
+      },
+      "returns": "PedRef?",
+      "permissions": [
+        "entity.read"
+      ],
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "guidance": "Narrow a live entity to a character reference. Another entity family yields nil. A stale reference returns an error.",
+      "needs": [
+        "Player.ped",
+        "Ped.entity"
+      ],
+      "workflowPermissions": [
+        "entity.read",
+        "ped.read",
+        "player.read"
+      ]
+    },
+    "GET_PED_MAX_HEALTH": {
+      "operation": "Ped.vitals",
+      "signature": "GET_PED_MAX_HEALTH(ped:PedRef) -> integer, Error?",
+      "params": {
+        "ped": "PedRef"
+      },
+      "returns": "integer",
+      "permissions": [
+        "ped.read"
+      ],
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "guidance": "Read maxHealth from the current local character. Keep a missing observation separate from zero health.",
+      "needs": [
+        "Player.ped"
+      ],
+      "workflowPermissions": [
+        "ped.read",
+        "player.read"
+      ]
+    },
+    "GET_PLAYER_PED": {
+      "operation": "Player.ped",
+      "signature": "GET_PLAYER_PED() -> PedRef?, Error?",
+      "params": {},
+      "returns": "PedRef?",
+      "permissions": [
+        "player.read"
+      ],
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "guidance": "Only the local player is available. There is no player index argument.",
+      "needs": [],
+      "workflowPermissions": [
+        "player.read"
+      ]
+    },
+    "GET_PLAYER_WANTED_LEVEL": {
+      "operation": "Player.pursuit",
+      "signature": "GET_PLAYER_WANTED_LEVEL() -> integer?, Error?",
+      "params": {},
+      "returns": "integer?",
+      "permissions": [
+        "player.read"
+      ],
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "guidance": "Read level from the local pursuit state. Search activity may outlast visible stars.",
+      "needs": [],
+      "workflowPermissions": [
+        "player.read"
+      ]
+    },
+    "GET_SEAT_PED_IS_USING": {
+      "operation": "Ped.seat",
+      "signature": "GET_SEAT_PED_IS_USING(ped:PedRef) -> integer?, Error?",
+      "params": {
+        "ped": "PedRef"
+      },
+      "returns": "integer?",
+      "permissions": [
+        "ped.read"
+      ],
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "guidance": "Read the confirmed local seat. Driver is zero. Do not copy seat numbers from another interface.",
+      "needs": [
+        "Player.ped"
+      ],
+      "workflowPermissions": [
+        "ped.read",
+        "player.read"
+      ]
+    },
+    "GET_VEHICLE_PED_IS_USING": {
+      "operation": "Player.vehicle",
+      "signature": "GET_VEHICLE_PED_IS_USING() -> VehicleRef?, Error?",
+      "params": {},
+      "returns": "VehicleRef?",
+      "permissions": [
+        "player.read"
+      ],
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "guidance": "Only the local seated player is supported. There is no last vehicle fallback.",
+      "needs": [],
+      "workflowPermissions": [
+        "player.read"
+      ]
+    },
+    "IS_CONTROL_JUST_PRESSED": {
+      "operation": "Input.pressed",
+      "signature": "IS_CONTROL_JUST_PRESSED(button:PadButton) -> boolean, Error?",
+      "params": {
+        "button": "PadButton"
+      },
+      "returns": "boolean",
+      "permissions": [
+        "input.read"
+      ],
+      "phases": [
+        "tick"
+      ],
+      "guidance": "Check a named controller button on its up to down transition in tick.",
+      "needs": [
+        "Input.available"
+      ],
+      "workflowPermissions": [
+        "input.read"
+      ]
+    },
+    "IS_CONTROL_JUST_RELEASED": {
+      "operation": "Input.released",
+      "signature": "IS_CONTROL_JUST_RELEASED(button:PadButton) -> boolean, Error?",
+      "params": {
+        "button": "PadButton"
+      },
+      "returns": "boolean",
+      "permissions": [
+        "input.read"
+      ],
+      "phases": [
+        "tick"
+      ],
+      "guidance": "Observe the down to up transition. Loss of input does not generate a release.",
+      "needs": [
+        "Input.available"
+      ],
+      "workflowPermissions": [
+        "input.read"
+      ]
+    },
+    "IS_CONTROL_PRESSED": {
+      "operation": "Input.held",
+      "signature": "IS_CONTROL_PRESSED(button:PadButton) -> boolean, Error?",
+      "params": {
+        "button": "PadButton"
+      },
+      "returns": "boolean",
+      "permissions": [
+        "input.read"
+      ],
+      "phases": [
+        "tick"
+      ],
+      "guidance": "Use a named button while input is available. The game also receives it.",
+      "needs": [
+        "Input.available"
+      ],
+      "workflowPermissions": [
+        "input.read"
+      ]
+    },
+    "IS_CONTROL_RELEASED": {
+      "operation": "Input.released",
+      "signature": "IS_CONTROL_RELEASED(button:PadButton) -> boolean, Error?",
+      "params": {
+        "button": "PadButton"
+      },
+      "returns": "boolean",
+      "permissions": [
+        "input.read"
+      ],
+      "phases": [
+        "tick"
+      ],
+      "guidance": "Read the up state of a routed button each tick using the second argument true. A disconnected or unrouted controller returns false. Use the just released adapter for an edge.",
+      "needs": [
+        "Input.available"
+      ],
+      "workflowPermissions": [
+        "input.read"
+      ]
+    },
+    "IS_ENTITY_A_PED": {
+      "operation": "Entity.asPed",
+      "signature": "IS_ENTITY_A_PED(entity:EntityRef) -> boolean, Error?",
+      "params": {
+        "entity": "EntityRef"
+      },
+      "returns": "boolean",
+      "permissions": [
+        "entity.read"
+      ],
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "guidance": "Narrow a live reference. A successful result with no character denotes a different family.",
+      "needs": [
+        "Player.ped",
+        "Ped.entity"
+      ],
+      "workflowPermissions": [
+        "entity.read",
+        "ped.read",
+        "player.read"
+      ]
+    },
+    "IS_ENTITY_A_VEHICLE": {
+      "operation": "Entity.asVehicle",
+      "signature": "IS_ENTITY_A_VEHICLE(entity:EntityRef) -> boolean, Error?",
+      "params": {
+        "entity": "EntityRef"
+      },
+      "returns": "boolean",
+      "permissions": [
+        "entity.read"
+      ],
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "guidance": "Narrow a live reference and check for a vehicle before using vehicle operations.",
+      "needs": [
+        "Player.vehicle",
+        "Vehicle.entity"
+      ],
+      "workflowPermissions": [
+        "entity.read",
+        "player.read",
+        "vehicle.read"
+      ]
+    },
+    "IS_ENTITY_PLAYING_ANIM": {
+      "operation": "Animation.current",
+      "signature": "IS_ENTITY_PLAYING_ANIM(ped:PedRef, layer:AnimationLayer) -> boolean, Error?",
+      "params": {
+        "ped": "PedRef",
+        "layer": "AnimationLayer"
+      },
+      "returns": "boolean",
+      "permissions": [
+        "animation.read"
+      ],
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "guidance": "Compare clip with a public preset ID. An absent sample gives no information about other animations.",
+      "needs": [
+        "Player.ped"
+      ],
+      "workflowPermissions": [
+        "animation.read",
+        "player.read"
+      ]
+    },
+    "IS_PED_IN_ANY_VEHICLE": {
+      "operation": "Player.vehicle",
+      "signature": "IS_PED_IN_ANY_VEHICLE() -> boolean, Error?",
+      "params": {},
+      "returns": "boolean",
+      "permissions": [
+        "player.read"
+      ],
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "guidance": "A current vehicle means the local player has a confirmed seat. Entering a vehicle is insufficient.",
+      "needs": [],
+      "workflowPermissions": [
+        "player.read"
+      ]
+    },
+    "IS_PED_IN_VEHICLE": {
+      "operation": "Entity.same",
+      "signature": "IS_PED_IN_VEHICLE(ped:PedRef, vehicle:VehicleRef) -> boolean, Error?",
+      "params": {
+        "ped": "PedRef",
+        "vehicle": "VehicleRef"
+      },
+      "returns": "boolean",
+      "permissions": [
+        "entity.read",
+        "ped.read",
+        "vehicle.read"
+      ],
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "guidance": "Compare the confirmed local occupant vehicle with a current VehicleRef. Use only handles from this player. A stale reference is an error. This does not test an attempted entry.",
+      "needs": [
+        "Player.ped",
+        "Player.vehicle",
+        "Ped.vehicle",
+        "Vehicle.entity"
+      ],
+      "workflowPermissions": [
+        "entity.read",
+        "ped.read",
+        "player.read",
+        "vehicle.read"
+      ]
+    },
+    "IS_PED_RAGDOLL": {
+      "operation": "Ped.isRagdoll",
+      "signature": "IS_PED_RAGDOLL(ped:PedRef) -> boolean, Error?",
+      "params": {
+        "ped": "PedRef"
+      },
+      "returns": "boolean",
+      "permissions": [
+        "ped.read"
+      ],
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "guidance": "Read the local character only. A missing sample has no confirmed ragdoll state.",
+      "needs": [
+        "Player.ped"
+      ],
+      "workflowPermissions": [
+        "ped.read",
+        "player.read"
+      ]
+    },
+    "IS_PED_SITTING_IN_ANY_VEHICLE": {
+      "operation": "Ped.vehicle",
+      "signature": "IS_PED_SITTING_IN_ANY_VEHICLE(ped:PedRef) -> boolean, Error?",
+      "params": {
+        "ped": "PedRef"
+      },
+      "returns": "boolean",
+      "permissions": [
+        "ped.read"
+      ],
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "guidance": "Check whether the local character has a confirmed vehicle. This does not distinguish the driver from passengers or report entry progress.",
+      "needs": [
+        "Player.ped"
+      ],
+      "workflowPermissions": [
+        "ped.read",
+        "player.read"
+      ]
+    },
+    "IS_PLAYER_WANTED_LEVEL_GREATER": {
+      "operation": "Player.pursuit",
+      "signature": "IS_PLAYER_WANTED_LEVEL_GREATER(level:integer) -> boolean?, Error?",
+      "params": {
+        "level": "integer"
+      },
+      "returns": "boolean?",
+      "permissions": [
+        "player.read"
+      ],
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "guidance": "Compare the current local wanted level to an integer from zero to six. An unavailable reading returns nil. The comparison is strictly greater.",
+      "needs": [],
+      "workflowPermissions": [
+        "player.read"
+      ]
+    },
+    "IS_WAYPOINT_ACTIVE": {
+      "operation": "World.waypoint",
+      "signature": "IS_WAYPOINT_ACTIVE() -> boolean, Error?",
+      "params": {},
+      "returns": "boolean",
+      "permissions": [
+        "world.read"
+      ],
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "guidance": "A successful read with a position means a waypoint exists. Handle errors separately from absence.",
+      "needs": [],
+      "workflowPermissions": [
+        "world.read"
+      ]
+    },
+    "PLAYER_PED_ID": {
+      "operation": "Player.ped",
+      "signature": "PLAYER_PED_ID() -> PedRef?, Error?",
+      "params": {},
+      "returns": "PedRef?",
+      "permissions": [
+        "player.read"
+      ],
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "guidance": "Obtain a temporary local character reference. Read it again after a character switch.",
+      "needs": [],
+      "workflowPermissions": [
+        "player.read"
+      ]
+    },
+    "REMOVE_BLIP": {
+      "operation": "Lease.release",
+      "signature": "REMOVE_BLIP(lease:Lease) -> boolean, Error?",
+      "params": {
+        "lease": "Lease"
+      },
+      "returns": "boolean",
+      "permissions": [],
+      "phases": [
+        "tick",
+        "stop"
+      ],
+      "guidance": "Release your own marker lease. The player waypoint and other mods remain untouched.",
+      "needs": [
+        "Blip.place"
+      ],
+      "workflowPermissions": [
+        "blip.write"
+      ]
+    },
+    "SET_BLIP_COORDS": {
+      "operation": "Blip.move",
+      "signature": "SET_BLIP_COORDS(marker:Lease, position:Vec3) -> Task<boolean>, Error?",
+      "params": {
+        "marker": "Lease",
+        "position": "Vec3"
+      },
+      "returns": "Task<boolean>",
+      "permissions": [
+        "blip.write"
+      ],
+      "phases": [
+        "tick"
+      ],
+      "guidance": "Move a fixed marker owned by this mod. Await the edit before sending another one.",
+      "needs": [
+        "Blip.place"
+      ],
+      "workflowPermissions": [
+        "blip.write"
+      ]
+    },
+    "SET_BLIP_SPRITE": {
+      "operation": "Blip.restyle",
+      "signature": "SET_BLIP_SPRITE(marker:Lease, style:BlipStyle) -> Task<boolean>, Error?",
+      "params": {
+        "marker": "Lease",
+        "style": "BlipStyle"
+      },
+      "returns": "Task<boolean>",
+      "permissions": [
+        "blip.write"
+      ],
+      "phases": [
+        "tick"
+      ],
+      "guidance": "Replace the full style of an owned marker using a public icon. Keep the other style fields.",
+      "needs": [
+        "Blip.place"
+      ],
+      "workflowPermissions": [
+        "blip.write"
+      ]
+    },
+    "SET_ENTITY_INVINCIBLE": {
+      "operation": "Player.invincible",
+      "signature": "SET_ENTITY_INVINCIBLE() -> Task<Lease>, Error?",
+      "params": {},
+      "returns": "Task<Lease>",
+      "permissions": [
+        "player.protect"
+      ],
+      "phases": [
+        "tick"
+      ],
+      "guidance": "Only local player protection is available in this workflow. Use a scoped lease.",
+      "needs": [],
+      "workflowPermissions": [
+        "player.protect"
+      ]
+    },
+    "SET_PLAYER_INVINCIBLE": {
+      "operation": "Player.invincible",
+      "signature": "SET_PLAYER_INVINCIBLE() -> Task<Lease>, Error?",
+      "params": {},
+      "returns": "Task<Lease>",
+      "permissions": [
+        "player.protect"
+      ],
+      "phases": [
+        "tick"
+      ],
+      "guidance": "Request a protection lease for the local player. Release only the lease held by this mod.",
+      "needs": [],
+      "workflowPermissions": [
+        "player.protect"
+      ]
+    },
+    "SET_SCRIPT_GFX_DRAW_ORDER": {
+      "operation": "Draw.layer",
+      "signature": "SET_SCRIPT_GFX_DRAW_ORDER(index:integer) -> void, Error?",
+      "params": {
+        "index": "integer"
+      },
+      "returns": "void",
+      "permissions": [
+        "graphics.draw"
+      ],
+      "phases": [
+        "draw"
+      ],
+      "guidance": "Select the layer for subsequent SDK drawing in this callback. The integer range is minus 128 to 127. Lower layers draw first. Check the second return for errors. Game HUD priority stays unchanged.",
+      "needs": [],
+      "workflowPermissions": [
+        "graphics.draw"
+      ]
+    },
+    "SET_TIME_SCALE": {
+      "operation": "World.slowMotion",
+      "signature": "SET_TIME_SCALE(scale:number) -> Task<Lease>, Error?",
+      "params": {
+        "scale": "number"
+      },
+      "returns": "Task<Lease>",
+      "permissions": [
+        "world.time"
+      ],
+      "phases": [
+        "tick"
+      ],
+      "guidance": "Request a temporary multiplier from 0.05 to 1. Release the resulting lease to restore the prior state.",
+      "needs": [],
+      "workflowPermissions": [
+        "world.time"
+      ]
+    },
+    "SET_VEHICLE_FIXED": {
+      "operation": "Vehicle.repair",
+      "signature": "SET_VEHICLE_FIXED(vehicle:VehicleRef) -> Task<boolean>, Error?",
+      "params": {
+        "vehicle": "VehicleRef"
+      },
+      "returns": "Task<boolean>",
+      "permissions": [
+        "vehicle.repair"
+      ],
+      "phases": [
+        "tick"
+      ],
+      "guidance": "Request a repair while driving the vehicle. Check the task result for confirmation.",
+      "needs": [
+        "Player.vehicle"
+      ],
+      "workflowPermissions": [
+        "player.read",
+        "vehicle.repair"
+      ]
+    },
+    "_BLIP_SET_STYLE": {
+      "operation": "Blip.restyle",
+      "signature": "_BLIP_SET_STYLE(marker:Lease, style:BlipStyle) -> Task<boolean>, Error?",
+      "params": {
+        "marker": "Lease",
+        "style": "BlipStyle"
+      },
+      "returns": "Task<boolean>",
+      "permissions": [
+        "blip.write"
+      ],
+      "phases": [
+        "tick"
+      ],
+      "guidance": "Replace the complete style of an owned marker. Supply a BlipStyle record and wait for confirmation. This does not append a modifier.",
+      "needs": [
+        "Blip.place"
+      ],
+      "workflowPermissions": [
+        "blip.write"
+      ]
+    },
+    "_GET_ACTIVE_WAYPOINT_COORDS": {
+      "operation": "World.waypoint",
+      "signature": "_GET_ACTIVE_WAYPOINT_COORDS() -> Vec3?, Error?",
+      "params": {},
+      "returns": "Vec3?",
+      "permissions": [
+        "world.read"
+      ],
+      "phases": [
+        "tick",
+        "draw"
+      ],
+      "guidance": "Read the active waypoint or nil when absent. On the story host z is zero because altitude is unknown. Use only x and y for navigation.",
+      "needs": [],
+      "workflowPermissions": [
+        "world.read"
+      ]
+    },
+    "_VECTOR_DISTANCE": {
+      "operation": "Math.distance",
+      "signature": "_VECTOR_DISTANCE(a:Vec3, b:Vec3) -> number, Error?",
+      "params": {
+        "a": "Vec3",
+        "b": "Vec3"
+      },
+      "returns": "number",
+      "permissions": [],
+      "phases": [
+        "start",
+        "tick",
+        "draw"
+      ],
+      "guidance": "Return the straight line distance between two Vec3 values in their original units. The vertical component counts.",
+      "needs": [],
+      "workflowPermissions": []
+    },
+    "_VECTOR_DOT": {
+      "operation": "Math.dot",
+      "signature": "_VECTOR_DOT(a:Vec3, b:Vec3) -> number, Error?",
+      "params": {
+        "a": "Vec3",
+        "b": "Vec3"
+      },
+      "returns": "number",
+      "permissions": [],
+      "phases": [
+        "start",
+        "tick",
+        "draw"
+      ],
+      "guidance": "Return the scalar dot product of two Vec3 values. The vectors retain their original lengths.",
+      "needs": [],
+      "workflowPermissions": []
+    },
+    "_VECTOR_NORMALIZE": {
+      "operation": "Math.normalize",
+      "signature": "_VECTOR_NORMALIZE(v:Vec3) -> Vec3, Error?",
+      "params": {
+        "v": "Vec3"
+      },
+      "returns": "Vec3",
+      "permissions": [],
+      "phases": [
+        "start",
+        "tick",
+        "draw"
+      ],
+      "guidance": "Return a unit Vec3. Check the error before using the result. A zero vector has no direction.",
+      "needs": [],
+      "workflowPermissions": []
+    }
+  },
+  "mapSymbols": [
+    "pin",
+    "car",
+    "character",
+    "shop",
+    "flag",
+    "star",
+    "circle"
+  ],
+  "buttonNames": [
+    "cross",
+    "circle",
+    "square",
+    "triangle",
+    "dpadUp",
+    "dpadRight",
+    "dpadDown",
+    "dpadLeft",
+    "l1",
+    "r1",
+    "l2",
+    "r2",
+    "l3",
+    "r3",
+    "touchpad"
+  ],
+  "discovery": {
+    "BLIP_ADD_FOR_COORDS": "Blip.place",
+    "BLIP_ADD_FOR_ENTITY": "Blip.track",
+    "DOES_ENTITY_EXIST": "Entity.exists",
+    "GET_CLOCK_HOURS": "World.clock",
+    "GET_CLOCK_MINUTES": "World.clock",
+    "GET_CLOCK_SECONDS": "World.clock",
+    "GET_ENTITY_ANIM_CURRENT_TIME": "Animation.current",
+    "GET_ENTITY_COORDS": "Player.position",
+    "GET_ENTITY_HEALTH": "Player.vitals",
+    "GET_ENTITY_MAX_HEALTH": "Player.vitals",
+    "GET_ENTITY_SPEED": "Vehicle.speed",
+    "GET_MAX_WANTED_LEVEL": "Player.pursuit",
+    "GET_PLAYER_WANTED_LEVEL": "Player.pursuit",
+    "GET_SEAT_PED_IS_USING": "Ped.seat",
+    "GET_VEHICLE_PED_IS_USING": "Player.vehicle",
+    "IS_CONTROL_JUST_PRESSED": "Input.pressed",
+    "IS_CONTROL_JUST_RELEASED": "Input.released",
+    "IS_CONTROL_PRESSED": "Input.held",
+    "IS_ENTITY_A_PED": "Entity.asPed",
+    "IS_ENTITY_A_VEHICLE": "Entity.asVehicle",
+    "IS_ENTITY_PLAYING_ANIM": "Animation.current",
+    "IS_PED_IN_ANY_VEHICLE": "Player.vehicle",
+    "IS_PED_RAGDOLL": "Ped.isRagdoll",
+    "IS_WAYPOINT_ACTIVE": "World.waypoint",
+    "PLAYER_PED_ID": "Player.ped",
+    "SET_BLIP_COORDS": "Blip.move",
+    "SET_BLIP_SPRITE": "Blip.restyle",
+    "SET_PED_CAN_RAGDOLL": "Player.suppressRagdoll",
+    "SET_PLAYER_INVINCIBLE": "Player.invincible",
+    "SET_TIME_SCALE": "World.slowMotion",
+    "SET_VEHICLE_FIXED": "Vehicle.repair"
+  }
+}

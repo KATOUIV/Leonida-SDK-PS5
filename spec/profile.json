@@ -1,0 +1,41 @@
+{
+  "name": "Leonida SDK",
+  "version": "0.1.0",
+  "status": "proposed",
+  "runtime": "not-shipped",
+  "mode": "story",
+  "languages": ["Lua 5.4", "Luau"],
+  "import": "@leonida/sdk",
+  "phases": {
+    "start": "Load the entry module, seal subscriptions, call start handlers once.",
+    "tick": "Read one snapshot, apply input edges, enqueue requests and consume completions.",
+    "draw": "Build an ordered display list from an immutable snapshot. No gameplay writes or waits.",
+    "stop": "Bounded final cleanup. No new tasks, resources or writes."
+  },
+  "errors": {
+    "INVALID_ARGUMENT":"Invalid type, value, range or combination. Fix the caller.",
+    "WRONG_PHASE":"Operation not allowed in this phase. Move it to an allowed callback.",
+    "UNSUPPORTED":"Feature absent in this host or version. Choose a fallback.",
+    "DENIED":"Capability not requested, not granted or revoked. Do not retry automatically.",
+    "NOT_READY":"No valid snapshot or result yet. Check on a later tick.",
+    "STALE_HANDLE":"Object identity or generation changed. Acquire a new reference.",
+    "NOT_FOUND":"Named resource or object does not exist.",
+    "NOT_OWNED":"Caller has no authority over this resource.",
+    "LIMIT":"Quota exceeded. Reduce use before retrying.",
+    "BUSY":"A conflicting operation is pending. Wait for its completion.",
+    "CANCELLED":"Work interrupted before commit. Discard its pending state.",
+    "TIMEOUT":"Deadline passed. Check current state before retrying.",
+    "CONFLICT":"A different owner or changed precondition prevents this operation.",
+    "IO":"Local asset or private storage operation failed.",
+    "INTERNAL":"Unexpected host failure. Stop this operation and report the public error."
+  },
+  "alsoRequires":{"Input.focus":["input.read"]},
+  "implicitErrors":["INVALID_ARGUMENT","WRONG_PHASE","UNSUPPORTED","DENIED","LIMIT","INTERNAL"],
+  "limits":{
+    "package":{"manifestBytes":16384,"sourceFileBytes":131072,"sourceBytes":1048576,"assetFileBytes":8388608,"assetBytes":33554432,"files":256,"pathBytes":160,"segments":8},
+    "script":{"vmBytes":8388608,"activeTasks":32,"terminalTasks":64,"leases":64,"subscriptions":64,"timers":32,"commandsPerTick":32,"logsPerSecond":10,"logBytes":512,"tickMs":4,"drawMs":3,"startMs":50,"stopMs":10},
+    "storage":{"totalBytes":1048576,"valueBytes":65536,"keyBytes":64,"maxDepth":16},
+    "gameplay":{"peds":12,"vehicles":8,"objects":48,"blips":24,"audioLoops":4,"audioOneShots":8,"particleLoops":8,"burstsPerSecond":8,"activeProbes":4,"activeSpawns":2,"nearbyResults":64,"inventoryEntries":128},
+    "draw":{"measurements":64,"commands":512,"glyphs":4096,"geometryPoints":4096,"stackDepth":16,"textures":16,"textureEdge":2048,"textureBytes":16777216,"fonts":4,"fontFileBytes":2097152,"assetTasks":4}
+  }
+}

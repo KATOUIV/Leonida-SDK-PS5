@@ -1,0 +1,9 @@
+{
+  "id": "org.example.speedometer",
+  "name": "Road speed",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.luau",
+  "permissions": ["player.read", "vehicle.read", "graphics.draw"]
+}

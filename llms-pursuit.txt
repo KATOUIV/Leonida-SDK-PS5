@@ -1,0 +1,3858 @@
+# Leonida SDK public beta 0.1.0 · experimental Pursuit v1
+
+Pursuit v1 is available only in the desktop simulator. This profile cannot be exported.
+
+Target a single reviewed story-mode mod in Lua 5.4 or Luau. Use only the operations below. Return a manifest, one entry file and up to 31 optional local modules under scripts/. Import with local L = require("@leonida/sdk"). Register tick and draw handlers at entry. Read input and snapshots in tick. Draw only in draw. Check L.SDK.has and handle missing values. Capture the second return value for a possible Error. Use the built-in typeface and up to eight lines per call. Avoid hidden imports, raw calls and generated assets.
+
+Create a new source folder using sdk.py init with --profile pursuit-v1 and your chosen language. The blank starter needs no permissions. The optional hud starter requests graphics.draw. Keep previews outside the package. A pack --out ZIP is a source archive for review. Use pack --verify with the same profile to compare against local sources.
+
+# Pursuit v1
+
+**Simulation only.** [Pursuit v1](../../spec/pursuit-v1.json) extends [Canvas v6](canvas-v6.md) with two actions in the simulator. The profile declares 111 operations, 18 permissions and 31 discovery aliases. Give a coding assistant the [profile reference](../../llms-pursuit.txt). This profile cannot be exported to PS5. The [reference adapter](../../runtime/pursuit_host.lua) illustrates the independent eligibility checks a host would need.
+
+## Separate observation, prevention and clearing
+
+| Operation | Grant | When to use it |
+|---|---|---|
+| `Player.pursuit()` | `player.read` | Read `level` and `maximum` from a tick or draw callback. Missing observations yield `nil`. |
+| `Player.limitWanted(maximum)` | `player.wanted` | From a tick, request a temporary ceiling for new stars. Choose an integer from 0 to 6 at or below the current maximum. Success returns a lease through the task. |
+| `Player.clearPursuit()` | `player.wanted` | From a tick, request a one-time end to an ordinary pursuit. Consume the boolean task result. The current cap stays in place. |
+
+A zero ceiling can coexist with three existing stars. Lowering a cap cannot erase an existing pursuit. Releasing it restores the prior ceiling if the mod still owns that change. Never request a second cap to approximate restoration. A clear has no undo and can be followed by a new pursuit.
+
+Check `SDK.supports` and `SDK.has` for the relevant calls before acting. Handle the error on **submission and completion**. Consume the task result once. If a grant is withdrawn, a mission begins or the character changes, a retained handle may become inactive. Check `Lease.active` before displaying it. Release on disable and stop.
+
+| Result | Response |
+|---|---|
+| `NOT_READY` | Wait for a living, controlled player, complete observations and a known ordinary-play state. Never treat missing data as zero. |
+| `DENIED` | Respect the protected state or missing permission. Do not retry every tick. |
+| `CONFLICT` | Another owner, a changed baseline or a replacement incident can invalidate the request. Recheck state before a new user action. |
+| `INVALID_ARGUMENT` | Check integrality and the current maximum. |
+| `STALE_HANDLE`, `CANCELLED` or `TIMEOUT` | Drop the old request and wait for fresh player input. |
+
+## Run Truce
+
+[Truce](../../examples/truce/main.lua) shows the current stars in amber and the ceiling in mint. It also declares `graphics.draw` and `input.read`. Hold L1 and R1, then tap Triangle to toggle a zero ceiling or Circle to request a clear. Simultaneous taps are ignored. These bindings belong to the example. They cannot reserve game controls.
+
+```sh
+python3 tools/sdk.py inspect examples/truce --profile pursuit-v1
+python3 tools/sdk.py context --profile pursuit-v1 --package examples/truce --operation Player.limitWanted --operation Player.clearPursuit --operation Player.pursuit
+```
+
+Review the package, its dependencies and the simulator before running it with a trusted interpreter. The simulator runs with your account privileges and has no sandbox.
+
+```sh
+python3 tools/simulate.py examples/truce --profile pursuit-v1 --trusted --interpreter lua5.4 --fixture fixtures/truce.json --out truce.json
+python3 tools/render.py truce.json --frame 2 --out truce.svg
+```
+
+The [20-frame scenario](../../fixtures/truce.json) supplies `snapshot.player.wanted` and `maxWanted` in every sample. The maximum is the underlying story value, even while a lease is active. For these simulated writes, supply both `snapshot.player.mission=false` and `snapshot.player.ordinaryPursuit=true`. A mission or protected pursuit produces `DENIED`. Missing evidence produces `NOT_READY`. A read alone needs neither flag.
+
+To model a replacement, set `player.pursuitId` and `player.limitRevision` to positive integers up to 2,147,483,647. Change the incident ID between submission and completion to reject a stale clear. Change the baseline revision to invalidate the old cap even if the visible maximum is unchanged. Omit both throughout a simple scenario with no replacements.
+
+- Frame 2 shows three stars and a zero cap. Frame 3 attempts to raise the level to five. Three remain.
+- Frame 5 confirms a clear. Frame 6 stays at zero. Frame 7 releases the lease. Frame 8 observes the baseline of five again.
+- Frames 10 and 12 demonstrate a mission and missing evidence respectively.
+- Frame 16 changes the underlying maximum to four. The old lease expires. Frame 19 loses permission and restores the new baseline of four.
+
+## Trusted host integration
+
+The optional adapter is host code. Mod authors only call the public SDK. A host that lacks the required observations must omit the adapter. Then `SDK.supports` returns false for both actions. A simulated mission flag alone cannot authorize a game action.
+
+Create one authority per shared world. Supply its install function as `config.story.pursuit` to every participating instance. Serialize calls on the trusted host and keep the returned retry function alive across mod shutdown. The driver has four synchronous operations.
+
+| Driver function | Contract |
+|---|---|
+| `read()` | Return a current, independent observation with a positive local `ped` generation, `level` and `maximum` from 0 to 6, and positive integer `revision` and `incident` generations. The cap revision changes on every ownership or baseline change, even for equal visible values. The incident generation changes when a pursuit ends or is replaced. |
+| `limit(ped, revision, target, receipt)` | Recheck authority, actor and revision atomically. Save the exact previous state under this opaque receipt, apply the cap, and return a fresh revision or an error. Leave existing stars alone. |
+| `restore(receipt)` | Compare ownership and restore the exact saved state only if still owned. Return true after verified restoration, a superseding change or a confirmed no-op. On transient failure retain the receipt and return false. |
+| `clear(ped, revision, incident)` | Check current authority, actor, cap revision and incident atomically. Clear only the same ordinary pursuit. Confirm completion and return true, or return an error. |
+
+Every observation must confirm `mission=false`, `ordinary=true`, `control=true` and `blocked=false` separately. Unknown evidence prevents a write. The operation must recheck those conditions at commit. A controller conflict sets `blocked=true`. The adapter verifies results by reading again. While restoration remains unconfirmed, it blocks new changes. The host must call the retry function during teardown until cleanup completes, including when there are no remaining packages. A real host also needs independent recovery for interruption outside script execution.
+
+See the [shared authority test](../../tests/runtime/pursuit_host.lua) for cancellation, two owners, protected incidents, a failed write, a replacement with an identical visible cap and a failed first restoration.
+
+## Allowed operations
+
+### Animation.current
+
+`L.Animation.current(ped:PedRef, layer:AnimationLayer) -> AnimationState?`
+
+Read the local player's active fullBody animation using Player.ped. Unknown state returns nil.
+
+- Permission `animation.read`
+- Allowed in tick, draw
+- Additional errors STALE_HANDLE
+
+### Blip.move
+
+`L.Blip.move(marker:Lease, position:Vec3) -> Task<boolean>`
+
+Move a fixed marker owned by this mod. Tracked markers follow their target.
+
+- Permission `blip.write`
+- Allowed in tick
+- Additional errors INVALID_ARGUMENT, STALE_HANDLE, NOT_OWNED, UNSUPPORTED
+
+### Blip.place
+
+`L.Blip.place(position:Vec3, style:BlipStyle) -> Task<Lease>`
+
+Place a fixed marker. Fixed and tracked markers share a limit of 24 per mod and 48 across mods.
+
+- Permission `blip.write`
+- Allowed in tick
+- Additional errors INVALID_ARGUMENT, LIMIT, CONFLICT
+
+### Blip.restyle
+
+`L.Blip.restyle(marker:Lease, style:BlipStyle) -> Task<boolean>`
+
+Replace an owned marker style atomically.
+
+- Permission `blip.write`
+- Allowed in tick
+- Additional errors INVALID_ARGUMENT, STALE_HANDLE, NOT_OWNED
+
+### Blip.track
+
+`L.Blip.track(target:EntityRef, style:BlipStyle) -> Task<Lease>`
+
+Submit while seated in the target vehicle. Tracking continues after exiting until the target is lost or the lease ends.
+
+- Permission `blip.write`
+- Allowed in tick
+- Additional errors INVALID_ARGUMENT, STALE_HANDLE, LIMIT, CONFLICT
+
+### Catalog.browse
+
+`L.Catalog.browse(kind:AssetKind, prefix:string?, cursor:string?) -> CatalogPage`
+
+Browse 40 logical animation presets. Filter by a case-sensitive prefix of up to 64 bytes. Reuse a cursor only for the same query and generation.
+
+- Permission `baseline`
+- Allowed in start, tick
+- Additional errors STALE_HANDLE
+
+### Catalog.find
+
+`L.Catalog.find(kind:AssetKind, id:string) -> AssetInfo?`
+
+Look up one exact animation preset ID. A missing preset returns nil.
+
+- Permission `baseline`
+- Allowed in start, tick
+- Additional errors none declared
+
+### Color.hex
+
+`L.Color.hex(value:string) -> Color`
+
+Parse exactly #RRGGBB or #RRGGBBAA, case insensitive. Omitted alpha is 255.
+
+- Permission `baseline`
+- Allowed in start, tick, draw, stop
+- Additional errors INVALID_ARGUMENT
+
+### Color.lerp
+
+`L.Color.lerp(a:Color, b:Color, t:number) -> Color`
+
+Interpolate all four byte channels at t in 0..1. Round halves up.
+
+- Permission `baseline`
+- Allowed in start, tick, draw, stop
+- `t` 0 to 1 inclusive
+- Additional errors INVALID_ARGUMENT
+
+### Color.rgba
+
+`L.Color.rgba(r:integer, g:integer, b:integer, a:integer?) -> Color`
+
+Build a color from byte channels. Alpha defaults to 255. Values outside 0..255 fail.
+
+- Permission `baseline`
+- Allowed in start, tick, draw, stop
+- `r` 0 to 255 inclusive
+- `g` 0 to 255 inclusive
+- `b` 0 to 255 inclusive
+- `a` 0 to 255 inclusive
+- Additional errors INVALID_ARGUMENT
+
+### Color.withAlpha
+
+`L.Color.withAlpha(color:Color, alpha:integer) -> Color`
+
+Return a copy with alpha replaced by a byte in 0..255.
+
+- Permission `baseline`
+- Allowed in start, tick, draw, stop
+- `alpha` 0 to 255 inclusive
+- Additional errors INVALID_ARGUMENT
+
+### Debug.log
+
+`L.Debug.log(message:string) -> void`
+
+Append a UTF-8 message up to 512 bytes. At most ten accepted messages per second across levels.
+
+- Permission `baseline`
+- Allowed in start, tick, draw, stop
+- Additional errors none declared
+
+### Debug.warn
+
+`L.Debug.warn(message:string) -> void`
+
+Record a recoverable warning in the same budget.
+
+- Permission `baseline`
+- Allowed in start, tick, draw, stop
+- Additional errors none declared
+
+### Draw.arc
+
+`L.Draw.arc(center:Vec2, radius:number, startDegrees:number, sweepDegrees:number, color:Color, width:number?) -> void`
+
+Stroke an arc of positive radius. Measure angles from +X, clockwise for a positive sweep. Sweep from -360 to 360 degrees. A zero sweep draws nothing. Divide the sweep into equal segments of at most 10 degrees, up to 9 segments per command. A full circle uses 36 segments in 4 commands. Width cannot exceed twice the radius. Transformed vector coordinates must stay within ±16384. Width defaults to 1 and must be in (0, 256] after scaling for vector strokes.
+
+- Permission `graphics.draw`
+- Allowed in draw
+- Additional errors INVALID_ARGUMENT, LIMIT
+
+### Draw.circle
+
+`L.Draw.circle(center:Vec2, radius:number, color:Color) -> void`
+
+Draw a filled circle in one command. Rotation moves the center about the pivot.
+
+- Permission `graphics.draw`
+- Allowed in draw
+- Additional errors INVALID_ARGUMENT, LIMIT
+
+### Draw.clip
+
+`L.Draw.clip(bounds:Rect) -> void`
+
+Intersect the current clip with the transformed local rectangle in screen coordinates. Later transforms leave it fixed. Use nested Draw.push and Draw.pop to restore earlier clips. Crop square-cornered rectangles to the intersection. Keep rounded rectangles, circles and individual text lines only if their estimated bounds fit entirely. Discarded draws still count against the mod's command budget and do not appear in the output. With an explicit clip, omit the entire vector shape if any transformed vertex falls outside the clip or has less than half the stroke width of clearance. This applies to diagonal lines, paths with diagonal segments, arcs and polygons. Set the clip before rotation or at a multiple of 90 degrees.
+
+- Permission `graphics.draw`
+- Allowed in draw
+- Additional errors INVALID_ARGUMENT, UNSUPPORTED
+
+### Draw.gradient
+
+`L.Draw.gradient(rect:Rect, first:Color, last:Color, axis:GradientAxis?) -> void`
+
+Fill a rectangle using eight bands and eight commands. Defaults to vertical. Choose horizontal for left to right. Rotated pieces use polygons. The whole batch must fit an explicit clip.
+
+- Permission `graphics.draw`
+- Allowed in draw
+- Additional errors INVALID_ARGUMENT, LIMIT, UNSUPPORTED
+
+### Draw.layer
+
+`L.Draw.layer(index:integer) -> void`
+
+Set the local layer for subsequent commands in -128..127. Lower layers draw first. Default 0.
+
+- Permission `graphics.draw`
+- Allowed in draw
+- `index` -128 to 127 inclusive
+- Additional errors INVALID_ARGUMENT
+
+### Draw.line
+
+`L.Draw.line(a:Vec2, b:Vec2, color:Color, width:number?) -> void`
+
+Use a rectangle for a horizontal or vertical line and a vector segment for a diagonal. Transformed vector coordinates must stay within ±16384. Width defaults to 1 and must be in (0, 256] after scaling for vector strokes. During rotation all lines use vector strokes.
+
+- Permission `graphics.draw`
+- Allowed in draw
+- Additional errors INVALID_ARGUMENT, LIMIT
+
+### Draw.opacity
+
+`L.Draw.opacity(value:number) -> void`
+
+Replace the current alpha multiplier with a value in 0..1. Default 1.
+
+- Permission `graphics.draw`
+- Allowed in draw
+- `value` 0 to 1 inclusive
+- Additional errors INVALID_ARGUMENT
+
+### Draw.outline
+
+`L.Draw.outline(rect:Rect, color:Color, width:number?, radius:number?) -> void`
+
+Draw an inside border using four commands, or two if the top and bottom meet. Width defaults to 1 point, up to half the shorter side. Omit radius or pass zero. Rotated pieces use polygons. The whole batch must fit an explicit clip.
+
+- Permission `graphics.draw`
+- Allowed in draw
+- Additional errors INVALID_ARGUMENT, LIMIT
+
+### Draw.polygon
+
+`L.Draw.polygon(points:Vec2[], color:Color) -> void`
+
+Fill a strictly convex polygon of 3..256 distinct vertices in boundary order. The closing edge is implicit. For n vertices, submit n-2 triangles in batches of up to 8 triangles per command. Transformed vector coordinates must stay within ±16384.
+
+- Permission `graphics.draw`
+- Allowed in draw
+- Additional errors INVALID_ARGUMENT, LIMIT
+
+### Draw.polyline
+
+`L.Draw.polyline(points:Vec2[], color:Color, width:number?, closed:boolean?) -> void`
+
+Join 2..256 points with nonzero segments. Closed paths need at least three vertices. A fully axis-aligned path uses one rectangle per segment. If any segment is diagonal, the whole path uses vector commands of up to 9 segments each. Adjacent batches share an endpoint. Transformed vector coordinates must stay within ±16384. Width defaults to 1 and must be in (0, 256] after scaling for vector strokes. During rotation every path uses vector strokes.
+
+- Permission `graphics.draw`
+- Allowed in draw
+- Additional errors INVALID_ARGUMENT, LIMIT
+
+### Draw.pop
+
+`L.Draw.pop() -> void`
+
+Restore the last saved state. An empty stack fails without changing state.
+
+- Permission `graphics.draw`
+- Allowed in draw
+- Additional errors INVALID_ARGUMENT
+
+### Draw.push
+
+`L.Draw.push() -> void`
+
+Save translation, uniform scale, rotation, screen clip, layer and opacity. Up to 16 saved states per callback.
+
+- Permission `graphics.draw`
+- Allowed in draw
+- Additional errors LIMIT
+
+### Draw.rect
+
+`L.Draw.rect(rect:Rect, color:Color, radius:number?) -> void`
+
+During rotation a sharp rectangle costs one polygon. Rounded corners use four segments per corner and up to three polygon commands. Unrotated rectangles use one command.
+
+- Permission `graphics.draw`
+- Allowed in draw
+- Additional errors INVALID_ARGUMENT, LIMIT
+
+### Draw.rotate
+
+`L.Draw.rotate(degrees:number, pivot:Vec2?) -> void`
+
+Append a clockwise rotation in degrees about a local pivot, default the local origin. Use Draw.push and Draw.pop to restore the previous transform. Draw.text returns UNSUPPORTED during rotation.
+
+- Permission `graphics.draw`
+- Allowed in draw
+- Additional errors INVALID_ARGUMENT
+
+### Draw.scale
+
+`L.Draw.scale(factor:number, pivot:Vec2?) -> void`
+
+Append a uniform scale about a local point, default origin. The cumulative scale must stay in 1/64..64.
+
+- Permission `graphics.draw`
+- Allowed in draw
+- Additional errors INVALID_ARGUMENT
+
+### Draw.text
+
+`L.Draw.text(text:string, position:Vec2, color:Color, style:TextStyle?) -> void`
+
+Align up to eight lines at the top anchor. Up to 512 UTF-8 bytes in total and 79 bytes per resulting line. Each nonempty line costs one command. Restore an unrotated transform before drawing text.
+
+- Permission `graphics.draw`
+- Allowed in draw
+- Additional errors INVALID_ARGUMENT, STALE_HANDLE, NOT_OWNED, LIMIT, UNSUPPORTED
+
+### Draw.translate
+
+`L.Draw.translate(offset:Vec2) -> void`
+
+Append a translation in local points to the current transform.
+
+- Permission `graphics.draw`
+- Allowed in draw
+- Additional errors INVALID_ARGUMENT
+
+### Entity.asPed
+
+`L.Entity.asPed(entity:EntityRef) -> PedRef?`
+
+Return the local character for a live ped reference or nil for a vehicle.
+
+- Permission `entity.read`
+- Allowed in tick, draw
+- Additional errors STALE_HANDLE
+
+### Entity.asVehicle
+
+`L.Entity.asVehicle(entity:EntityRef) -> VehicleRef?`
+
+Return the currently occupied vehicle for a live vehicle reference or nil for the local character.
+
+- Permission `entity.read`
+- Allowed in tick, draw
+- Additional errors STALE_HANDLE
+
+### Entity.exists
+
+`L.Entity.exists(entity:EntityRef) -> boolean`
+
+Return true for a live reference and false once it is lost, including after leaving the vehicle.
+
+- Permission `entity.read`
+- Allowed in tick, draw
+- Additional errors none declared
+
+### Entity.kind
+
+`L.Entity.kind(entity:EntityRef) -> EntityKind`
+
+Return ped for the local character or vehicle for the currently occupied vehicle.
+
+- Permission `entity.read`
+- Allowed in tick, draw
+- Additional errors STALE_HANDLE
+
+### Entity.same
+
+`L.Entity.same(a:EntityRef, b:EntityRef) -> boolean`
+
+Compare the identity and generation of two live references to the local character or currently occupied vehicle.
+
+- Permission `entity.read`
+- Allowed in tick, draw
+- Additional errors STALE_HANDLE
+
+### Events.off
+
+`L.Events.off(subscription:Subscription) -> boolean`
+
+Cancel an owned registration. Returns false if already removed. An executing callback finishes once.
+
+- Permission `baseline`
+- Allowed in start, tick, stop
+- Additional errors NOT_OWNED, STALE_HANDLE
+
+### Events.onDraw
+
+`L.Events.onDraw(fn:DrawHandler) -> Subscription`
+
+Register a frame callback. Drawing commands still require graphics.draw.
+
+- Permission `baseline`
+- Allowed in start
+- Additional errors none declared
+
+### Events.onStart
+
+`L.Events.onStart(fn:StartHandler) -> Subscription`
+
+Register during entry evaluation only. Starts in registration order after the entry returns.
+
+- Permission `baseline`
+- Allowed in start
+- Additional errors CONFLICT
+
+### Events.onStop
+
+`L.Events.onStop(fn:StopHandler) -> Subscription`
+
+Register bounded cleanup in reverse registration order. Never rely on delivery after a fault.
+
+- Permission `baseline`
+- Allowed in start
+- Additional errors none declared
+
+### Events.onTick
+
+`L.Events.onTick(fn:TickHandler) -> Subscription`
+
+Register a simulation callback. Read input edges here.
+
+- Permission `baseline`
+- Allowed in start
+- Additional errors none declared
+
+### Font.measure
+
+`L.Font.measure(text:string, style:TextStyle?) -> TextMetrics`
+
+Measure the same approximate line layout as Draw.text, before transforms. Up to 512 UTF-8 bytes and 64 measurements per tick or draw pass.
+
+- Permission `graphics.draw`
+- Allowed in tick, draw
+- Additional errors INVALID_ARGUMENT, STALE_HANDLE, NOT_OWNED, LIMIT, UNSUPPORTED
+
+### Graphics.safeArea
+
+`L.Graphics.safeArea() -> Rect`
+
+Return the recommended visible content rectangle in display points, or the full viewport if insets are unavailable.
+
+- Permission `graphics.draw`
+- Allowed in tick, draw
+- Additional errors NOT_READY
+
+### Graphics.usage
+
+`L.Graphics.usage() -> DrawUsage`
+
+Inspect this mod's draw counts. Pursuit v1 allows 72 commands per frame, shared across mods in the game and counted separately per simulated mod. Up to 16 saved states per callback.
+
+- Permission `graphics.draw`
+- Allowed in draw
+- Additional errors none declared
+
+### Graphics.viewport
+
+`L.Graphics.viewport() -> Rect`
+
+Return the full logical display with origin at the top left. In draw, dimensions match Frame.width and Frame.height.
+
+- Permission `graphics.draw`
+- Allowed in tick, draw
+- Additional errors NOT_READY
+
+### Input.available
+
+`L.Input.available() -> boolean`
+
+Return whether this mod can read the local controller during this tick.
+
+- Permission `input.read`
+- Allowed in tick
+- Additional errors none declared
+
+### Input.focus
+
+`L.Input.focus(options:FocusOptions?) -> Task<Lease>`
+
+Request exclusive controller routing among SDK mods. Requires input.read and input.focus. Focus can start on the next tick at the earliest. Consume the task result and release the lease when interaction ends. Game and system controls stay active by default. On hosts with menu controls, pass {capture=true,sounds=true} to reserve D-pad, Cross and Circle while drawing the panel and enable clicks. Older hosts ignore both flags.
+
+- Permission `input.focus, input.read`
+- Allowed in tick
+- Additional errors DENIED, NOT_READY, CONFLICT, LIMIT, CANCELLED
+
+### Input.focused
+
+`L.Input.focused() -> boolean`
+
+Check whether this mod owns controller focus for the current tick. A pending request does not grant focus.
+
+- Permission `input.focus`
+- Allowed in tick
+- Additional errors none declared
+
+### Input.held
+
+`L.Input.held(button:PadButton) -> boolean`
+
+Read the routed down state, including the first pressed tick.
+
+- Permission `input.read`
+- Allowed in tick
+- Additional errors INVALID_ARGUMENT
+
+### Input.heldMs
+
+`L.Input.heldMs(button:PadButton) -> integer`
+
+Read elapsed whole milliseconds since the observed press. Zero on the first tick or when up.
+
+- Permission `input.read`
+- Allowed in tick
+- Additional errors INVALID_ARGUMENT
+
+### Input.label
+
+`L.Input.label(button:PadButton) -> string`
+
+Get a short display label for a physical button, suitable for Draw.text. This reads no controller state.
+
+- Permission `input.read`
+- Allowed in start, tick, draw
+- Additional errors INVALID_ARGUMENT
+
+### Input.pressed
+
+`L.Input.pressed(button:PadButton) -> boolean`
+
+Return true on the transition from up to down. Repeated reads in this tick agree.
+
+- Permission `input.read`
+- Allowed in tick
+- Additional errors INVALID_ARGUMENT
+
+### Input.released
+
+`L.Input.released(button:PadButton, whileUp:boolean?) -> boolean`
+
+By default detect the down to up edge. With whileUp true read the current up state on each routed tick. Both return false while input is unavailable.
+
+- Permission `input.read`
+- Allowed in tick
+- Additional errors INVALID_ARGUMENT
+
+### Input.repeatPressed
+
+`L.Input.repeatPressed(button:PadButton, delayMs:integer?, intervalMs:integer?) -> boolean`
+
+Fire on press, then after a delay of 100..2000 ms and every 33..1000 ms. Defaults are 350 and 90. At most one pulse per tick.
+
+- Permission `input.read`
+- Allowed in tick
+- `delayMs` 100 to 2000 inclusive
+- `intervalMs` 33 to 1000 inclusive
+- Additional errors INVALID_ARGUMENT
+
+### Input.stick
+
+`L.Input.stick(stick:PadStick, deadZone:number?) -> Vec2`
+
+Read left or right stick during tick. Positive X points right and positive Y points down. The radial dead zone is 0..0.95, default 0.15. Rescale the remaining range to a vector of length at most 1. Without routed input the vector is zero. Check Input.available first.
+
+- Permission `input.read`
+- Allowed in tick
+- `deadZone` 0 to 0.95 inclusive
+- Additional errors INVALID_ARGUMENT
+
+### Input.trigger
+
+`L.Input.trigger(trigger:PadTrigger) -> number`
+
+Read l2 or r2 travel during tick, from 0 released to 1 fully pressed. Without routed input the result is zero. Check Input.available first.
+
+- Permission `input.read`
+- Allowed in tick
+- Additional errors INVALID_ARGUMENT
+
+### Layout.contains
+
+`L.Layout.contains(bounds:Rect, point:Vec2) -> boolean`
+
+Test a point against the half-open rectangle. Empty rectangles never contain a point.
+
+- Permission `baseline`
+- Allowed in start, tick, draw, stop
+- Additional errors INVALID_ARGUMENT
+
+### Layout.fit
+
+`L.Layout.fit(bounds:Rect, aspect:number) -> Rect`
+
+Centre the largest rectangle with the given positive width-to-height ratio inside bounds.
+
+- Permission `baseline`
+- Allowed in start, tick, draw, stop
+- Additional errors INVALID_ARGUMENT
+
+### Layout.inset
+
+`L.Layout.inset(bounds:Rect, horizontal:number, vertical:number?) -> Rect`
+
+Inset each pair of sides by nonnegative points. Vertical defaults to horizontal. An overfull axis collapses at its centre.
+
+- Permission `baseline`
+- Allowed in start, tick, draw, stop
+- Additional errors INVALID_ARGUMENT
+
+### Layout.intersect
+
+`L.Layout.intersect(a:Rect, b:Rect) -> Rect?`
+
+Return the positive-area overlap or nil when the rectangles only touch or are disjoint.
+
+- Permission `baseline`
+- Allowed in start, tick, draw, stop
+- Additional errors INVALID_ARGUMENT
+
+### Layout.point
+
+`L.Layout.point(bounds:Rect, u:number, v:number) -> Vec2`
+
+Map two fractions in 0..1 to a rectangle. Half on each axis gives its centre.
+
+- Permission `baseline`
+- Allowed in start, tick, draw, stop
+- Additional errors INVALID_ARGUMENT
+
+### Lease.active
+
+`L.Lease.active(lease:Lease, issuer:string?) -> boolean`
+
+Inspect ownership. A released or superseded lease is inactive. An optional case-sensitive issuing module such as Blip must match or the call returns INVALID_ARGUMENT.
+
+- Permission `baseline`
+- Allowed in tick, draw
+- Additional errors NOT_OWNED, STALE_HANDLE
+
+### Lease.release
+
+`L.Lease.release(lease:Lease, issuer:string?) -> boolean`
+
+Release once. Repeating returns false. If the optional case-sensitive issuing module such as Blip differs, return INVALID_ARGUMENT without touching the lease.
+
+- Permission `baseline`
+- Allowed in tick, stop
+- Additional errors NOT_OWNED, STALE_HANDLE
+
+### Math.clamp
+
+`L.Math.clamp(value:number, low:number, high:number) -> number`
+
+Clamp inclusively. Reject low greater than high.
+
+- Permission `baseline`
+- Allowed in start, tick, draw
+- Additional errors none declared
+
+### Math.distance
+
+`L.Math.distance(a:Vec3, b:Vec3) -> number`
+
+Euclidean distance in the input units.
+
+- Permission `baseline`
+- Allowed in start, tick, draw
+- Additional errors none declared
+
+### Math.dot
+
+`L.Math.dot(a:Vec3, b:Vec3) -> number`
+
+Return the three-component scalar product.
+
+- Permission `baseline`
+- Allowed in start, tick, draw
+- Additional errors none declared
+
+### Math.lerp
+
+`L.Math.lerp(a:number, b:number, t:number) -> number`
+
+Return a + (b - a) * t. Does not clamp t.
+
+- Permission `baseline`
+- Allowed in start, tick, draw
+- Additional errors none declared
+
+### Math.normalize
+
+`L.Math.normalize(v:Vec3) -> Vec3`
+
+Return a unit vector. Zero length is invalid.
+
+- Permission `baseline`
+- Allowed in start, tick, draw
+- Additional errors none declared
+
+### Math.rect
+
+`L.Math.rect(x:number, y:number, width:number, height:number) -> Rect`
+
+Create a rectangle. Dimensions must be nonnegative.
+
+- Permission `baseline`
+- Allowed in start, tick, draw
+- `width` at least 0
+- `height` at least 0
+- Additional errors none declared
+
+### Math.vec2
+
+`L.Math.vec2(x:number, y:number) -> Vec2`
+
+Create a finite pair.
+
+- Permission `baseline`
+- Allowed in start, tick, draw
+- Additional errors none declared
+
+### Math.vec3
+
+`L.Math.vec3(x:number, y:number, z:number) -> Vec3`
+
+Create a finite triple.
+
+- Permission `baseline`
+- Allowed in start, tick, draw
+- Additional errors none declared
+
+### Native.aliases
+
+`L.Native.aliases(operation:string) -> string[]`
+
+List reviewed Pursuit v1 discovery names for a typed operation in ascending order. Other operations return an empty list.
+
+- Permission `baseline`
+- Allowed in start, tick
+- Additional errors none declared
+
+### Native.describe
+
+`L.Native.describe(name:string) -> NativeInfo?`
+
+Resolve an exact reviewed symbolic name from the Pursuit v1 migration index. Returns metadata only. Unlisted names return nil.
+
+- Permission `baseline`
+- Allowed in start, tick
+- Additional errors none declared
+
+### Ped.entity
+
+`L.Ped.entity(ped:PedRef) -> EntityRef`
+
+Convert the local character to an entity reference with the same identity.
+
+- Permission `ped.read`
+- Allowed in tick, draw
+- Additional errors STALE_HANDLE
+
+### Ped.isRagdoll
+
+`L.Ped.isRagdoll(ped:PedRef) -> boolean`
+
+Read ragdoll state for the local character. Missing samples return NOT_READY. False is an observed state.
+
+- Permission `ped.read`
+- Allowed in tick, draw
+- Additional errors STALE_HANDLE, NOT_READY
+
+### Ped.seat
+
+`L.Ped.seat(ped:PedRef) -> integer?`
+
+Return the current local character's confirmed seat. Zero is driver. Return nil for no confirmed seat.
+
+- Permission `ped.read`
+- Allowed in tick, draw
+- Additional errors STALE_HANDLE
+
+### Ped.vehicle
+
+`L.Ped.vehicle(ped:PedRef) -> VehicleRef?`
+
+Return the vehicle occupied by the local character or nil if no vehicle is confirmed.
+
+- Permission `ped.read`
+- Allowed in tick, draw
+- Additional errors STALE_HANDLE
+
+### Ped.vitals
+
+`L.Ped.vitals(ped:PedRef) -> VitalStats`
+
+Read the local character's health, maximum health and alive flag. No armour data.
+
+- Permission `ped.read`
+- Allowed in tick, draw
+- Additional errors STALE_HANDLE, NOT_READY
+
+### Player.clearPursuit
+
+`L.Player.clearPursuit() -> Task<boolean>`
+
+Request a one-time end to the current pursuit. Check the task result. Clearing leaves the current limit unchanged. A competing clear or host control can return CONFLICT. The simulator requires snapshot.player.mission=false and ordinaryPursuit=true. A mission or protected pursuit returns DENIED. Missing evidence returns NOT_READY.
+
+- Permission `player.wanted`
+- Allowed in tick
+- Additional errors NOT_READY, STALE_HANDLE, DENIED, TIMEOUT, CONFLICT
+
+### Player.heal
+
+`L.Player.heal() -> Task<boolean>`
+
+Fill current health without reviving the player. Passing a points value returns UNSUPPORTED.
+
+- Permission `player.health`
+- Allowed in tick
+- Additional errors INVALID_ARGUMENT, NOT_READY, STALE_HANDLE
+
+### Player.invincible
+
+`L.Player.invincible() -> Task<Lease>`
+
+Suppress ordinary damage until release. Scripted story failures and transitions remain authoritative.
+
+- Permission `player.protect`
+- Allowed in tick
+- Additional errors NOT_READY, STALE_HANDLE, LIMIT, CONFLICT
+
+### Player.limitWanted
+
+`L.Player.limitWanted(maximum:integer) -> Task<Lease>`
+
+Limit new wanted stars until the lease is released. Existing stars remain. Pass an integer from 0 to 6 at or below the current maximum. A limit owned by another script or a host control returns CONFLICT. The simulator requires snapshot.player.mission=false and ordinaryPursuit=true. A mission or protected pursuit returns DENIED. Missing evidence returns NOT_READY.
+
+- Permission `player.wanted`
+- Allowed in tick
+- `maximum` 0 to 6 inclusive
+- Additional errors INVALID_ARGUMENT, NOT_READY, CONFLICT, LIMIT, DENIED
+
+### Player.ped
+
+`L.Player.ped() -> PedRef?`
+
+Read the local character reference or nil when no character is active.
+
+- Permission `player.read`
+- Allowed in tick, draw
+- Additional errors none declared
+
+### Player.position
+
+`L.Player.position() -> Vec3?`
+
+Read the current character position in metres, including while seated.
+
+- Permission `player.read`
+- Allowed in tick, draw
+- Additional errors none declared
+
+### Player.pursuit
+
+`L.Player.pursuit() -> PursuitState?`
+
+Read pursuit level and maximum stars or nil when no character is active. No active or searching flags.
+
+- Permission `player.read`
+- Allowed in tick, draw
+- Additional errors none declared
+
+### Player.seat
+
+`L.Player.seat() -> integer?`
+
+Return the local player's confirmed seat from 0 to 15. Zero is driver. Return nil on foot or while the seat is unknown.
+
+- Permission `player.read`
+- Allowed in tick, draw
+- Additional errors none declared
+
+### Player.suppressRagdoll
+
+`L.Player.suppressRagdoll() -> Task<Lease>`
+
+Prevent new ordinary ragdolls until release. Existing falls are unaffected.
+
+- Permission `player.protect`
+- Allowed in tick
+- Additional errors NOT_READY, STALE_HANDLE, LIMIT, CONFLICT
+
+### Player.teleportToWaypoint
+
+`L.Player.teleportToWaypoint() -> Task<boolean>`
+
+Travel to dry ground at the current waypoint within 2500 ms. Include a vehicle only when driving. Recheck the marker and occupant before moving.
+
+- Permission `player.teleport`
+- Allowed in tick
+- Additional errors NOT_FOUND, NOT_READY, STALE_HANDLE, DENIED, CONFLICT, TIMEOUT
+
+### Player.vehicle
+
+`L.Player.vehicle() -> VehicleRef?`
+
+Return the vehicle occupied in the latest snapshot. Nil means no confirmed seat.
+
+- Permission `player.read`
+- Allowed in tick, draw
+- Additional errors none declared
+
+### Player.vitals
+
+`L.Player.vitals() -> VitalStats?`
+
+Read the local character's health, maximum health and alive flag or nil during transitions. No armour data.
+
+- Permission `player.read`
+- Allowed in tick, draw
+- Additional errors none declared
+
+### SDK.has
+
+`L.SDK.has(capability:string) -> boolean`
+
+True only for a currently granted capability in the manifest. Unknown names return false.
+
+- Permission `baseline`
+- Allowed in start, tick, draw
+- Additional errors none declared
+
+### SDK.language
+
+`L.SDK.language() -> string`
+
+Return lua or luau for this VM.
+
+- Permission `baseline`
+- Allowed in start, tick, draw
+- Additional errors none declared
+
+### SDK.modId
+
+`L.SDK.modId() -> string`
+
+Return this installed package's public manifest ID.
+
+- Permission `baseline`
+- Allowed in start, tick, draw, stop
+- Additional errors none declared
+
+### SDK.supports
+
+`L.SDK.supports(operation:string) -> boolean`
+
+Test a public operation such as Vehicle.speed for host support independently of grants. Unknown names return false.
+
+- Permission `baseline`
+- Allowed in start, tick, draw
+- Additional errors none declared
+
+### SDK.version
+
+`L.SDK.version() -> string`
+
+Get the negotiated SDK version, not the mod version.
+
+- Permission `baseline`
+- Allowed in start, tick, draw, stop
+- Additional errors none declared
+
+### Storage.get
+
+`L.Storage.get(key:string) -> Json?`
+
+Read a detached copy of the last committed value. Missing returns nil without error.
+
+- Permission `storage.read`
+- Allowed in start, tick
+- Additional errors IO
+
+### Storage.keys
+
+`L.Storage.keys() -> string[]`
+
+List committed keys sorted by ascending ASCII bytes.
+
+- Permission `storage.read`
+- Allowed in start, tick
+- Additional errors IO
+
+### Storage.remove
+
+`L.Storage.remove(key:string) -> Task<boolean>`
+
+Atomically remove one key. Result false means it was already absent.
+
+- Permission `storage.write`
+- Allowed in tick
+- Additional errors BUSY, IO
+
+### Storage.set
+
+`L.Storage.set(key:string, value:Json) -> Task<boolean>`
+
+Atomically replace a value up to 64 KiB. Success returns true. Concurrent writes to the same key are refused.
+
+- Permission `storage.write`
+- Allowed in tick
+- Additional errors BUSY, IO
+
+### Task.cancel
+
+`L.Task.cancel(task:Task<T>) -> boolean`
+
+Request cancellation before commit. False means completion or commit already won. Observe the terminal state.
+
+- Permission `baseline`
+- Allowed in tick, stop
+- Additional errors STALE_HANDLE, NOT_OWNED
+
+### Task.result
+
+`L.Task.result(task:Task<T>) -> T`
+
+Consume one terminal result exactly once. Pending returns NOT_READY. Terminal errors propagate the originating operation's error.
+
+- Permission `baseline`
+- Allowed in tick
+- Additional errors NOT_READY, STALE_HANDLE, NOT_OWNED, CANCELLED, TIMEOUT
+
+### Task.status
+
+`L.Task.status(task:Task<T>) -> TaskState`
+
+Inspect without consuming. The latest 64 completed but unread results are retained per VM.
+
+- Permission `baseline`
+- Allowed in tick
+- Additional errors STALE_HANDLE, NOT_OWNED
+
+### Timer.after
+
+`L.Timer.after(ms:integer, fn:TimerHandler) -> Subscription`
+
+Run once on the first eligible tick after 0 to 86400000 ms. Zero means the next tick.
+
+- Permission `baseline`
+- Allowed in start, tick
+- `ms` 0 to 86400000 inclusive
+- Additional errors none declared
+
+### Timer.every
+
+`L.Timer.every(ms:integer, fn:TimerHandler) -> Subscription`
+
+Repeat every 1 to 86400000 ms. Late intervals run once. Cancel with Events.off.
+
+- Permission `baseline`
+- Allowed in start, tick
+- `ms` 1 to 86400000 inclusive
+- Additional errors none declared
+
+### Timer.now
+
+`L.Timer.now() -> number`
+
+Monotonic session milliseconds at callback entry. Not wall clock time.
+
+- Permission `baseline`
+- Allowed in start, tick, draw, stop
+- Additional errors none declared
+
+### Vehicle.driver
+
+`L.Vehicle.driver(vehicle:VehicleRef) -> PedRef?`
+
+Return the local character only when confirmed as the driver of the currently occupied vehicle. Otherwise return nil.
+
+- Permission `vehicle.read`
+- Allowed in tick, draw
+- Additional errors STALE_HANDLE
+
+### Vehicle.entity
+
+`L.Vehicle.entity(vehicle:VehicleRef) -> EntityRef`
+
+Convert the currently occupied vehicle to an entity reference with the same identity.
+
+- Permission `vehicle.read`
+- Allowed in tick, draw
+- Additional errors STALE_HANDLE
+
+### Vehicle.repair
+
+`L.Vehicle.repair(vehicle:VehicleRef) -> Task<boolean>`
+
+Repair only the vehicle currently driven by the local player. Pass a fresh vehicle reference.
+
+- Permission `vehicle.repair`
+- Allowed in tick
+- Additional errors STALE_HANDLE, NOT_OWNED, DENIED, BUSY, TIMEOUT
+
+### Vehicle.speed
+
+`L.Vehicle.speed(vehicle:VehicleRef) -> number`
+
+Read nonnegative speed in metres per second from the current snapshot.
+
+- Permission `vehicle.read`
+- Allowed in tick, draw
+- Additional errors STALE_HANDLE
+
+### World.clock
+
+`L.World.clock() -> ClockTime`
+
+Read the current story clock.
+
+- Permission `world.read`
+- Allowed in tick, draw
+- Additional errors NOT_READY
+
+### World.slowMotion
+
+`L.World.slowMotion(scale:number) -> Task<Lease>`
+
+Temporarily scale simulation speed from 0.05 to 1. Host deadlines and callbacks use real time.
+
+- Permission `world.time`
+- Allowed in tick
+- `scale` 0.05 to 1 inclusive
+- Additional errors INVALID_ARGUMENT, NOT_READY, CONFLICT, LIMIT
+
+### World.waypoint
+
+`L.World.waypoint() -> Vec3?`
+
+Return the current map marker or nil. Its z value is a zero placeholder and cannot establish ground height.
+
+- Permission `world.read`
+- Allowed in tick, draw
+- Additional errors none declared
+
+## Types used by this profile
+
+### AnimationLayer (enum)
+
+Only the local player's fullBody layer is readable.
+
+`fullBody`
+
+### AnimationState (record)
+
+Current normalized cycle progress 0–1, clip identifier, rate and looping state.
+
+- `clip` → `string`
+- `progress` → `number`
+- `rate` → `number`
+- `looping` → `boolean`
+
+### AssetInfo (record)
+
+Public content metadata for this host profile. Use id in matching fields and label only for presentation.
+
+- `kind` → `AssetKind`
+- `id` → `string`
+- `label` → `string`
+- `tags` → `string[]`
+
+### AssetKind (enum)
+
+Motion v1 provides a catalogue of logical animation presets.
+
+`animation`
+
+### BlipIcon (enum)
+
+The host maps car and circle to their matching symbols and all other icons to the friendly symbol.
+
+`pin`, `car`, `character`, `shop`, `flag`, `star`, `circle`
+
+### BlipStyle (record)
+
+Use 1–48 printable ASCII characters excluding ~, < and >. Use RGB with alpha 255. Scale 0.5–2, default 1. Omit nearbyOnly or set it to false. Optional sprite selects blip.0001 through blip.1609 on a compatible host. Keep icon for previews.
+
+- `icon` → `BlipIcon`
+- `sprite` → `string?`
+- `label` → `string`
+- `color` → `Color`
+- `scale` → `number?`
+- `nearbyOnly` → `boolean?`
+
+### CatalogPage (record)
+
+Page of up to 32 entries in stable id order. Missing nextCursor means the last page.
+
+- `items` → `AssetInfo[]`
+- `nextCursor` → `string?`
+
+### ClockTime (record)
+
+24-hour local story time. Hour 0–23, minute and second 0–59.
+
+- `hour` → `integer`
+- `minute` → `integer`
+- `second` → `integer`
+
+### Color (record)
+
+Straight RGBA channels, 0 to 255 inclusive.
+
+- `r` → `integer`
+- `g` → `integer`
+- `b` → `integer`
+- `a` → `integer`
+
+### DrawHandler (callback)
+
+Build a fresh display list for the current frame.
+
+- `frame` → `Frame`
+
+### DrawUsage (record)
+
+Counts already used by this mod in the current draw pass. Depth is the current callback's saved state count.
+
+- `commands` → `integer`
+- `glyphs` → `integer`
+- `points` → `integer`
+- `measurements` → `integer`
+- `depth` → `integer`
+
+### EntityKind (enum)
+
+Only the local character and currently occupied vehicle are available.
+
+`ped`, `vehicle`
+
+### EntityRef (handle)
+
+Obtain from Ped.entity or Vehicle.entity. Check Entity.exists after losing the character or leaving the vehicle.
+
+### Error (record)
+
+Public error. Branch on code, never parse the message. Operation is a dotted API name.
+
+- `code` → `ErrorCode`
+- `message` → `string`
+- `operation` → `string`
+- `retryable` → `boolean`
+
+### ErrorCode (enum)
+
+Stable machine value. See the profile for recovery.
+
+`INVALID_ARGUMENT`, `WRONG_PHASE`, `UNSUPPORTED`, `DENIED`, `NOT_READY`, `STALE_HANDLE`, `NOT_FOUND`, `NOT_OWNED`, `LIMIT`, `BUSY`, `CANCELLED`, `TIMEOUT`, `CONFLICT`, `IO`, `INTERNAL`
+
+### FocusOptions (record)
+
+Both default to false. With the menu controls extension, capture reserves D-pad, Cross and Circle for a visible focused panel. Sounds enable navigation, adjust, select and back clicks. Older hosts ignore both options.
+
+- `capture` → `boolean?`
+- `sounds` → `boolean?`
+
+### Frame (record)
+
+Elapsed seconds, monotonic milliseconds, width and height in 1080p reference points.
+
+- `delta` → `number`
+- `time` → `number`
+- `width` → `integer`
+- `height` → `integer`
+
+### GradientAxis (enum)
+
+Interpolation direction in local coordinates, left to right or top to bottom.
+
+`horizontal`, `vertical`
+
+### Json (json)
+
+A boolean, finite number, UTF-8 string, dense list or string-keyed object composed of the same values. No null or cycles.
+
+### Lease (handle)
+
+Owned reversible change. Releasing it restores the prior state only if this mod still owns that change.
+
+### NativeInfo (record)
+
+Reviewed public alias to an existing SDK operation. Its presence does not confer permission to call that operation.
+
+- `name` → `string`
+- `operation` → `string`
+- `capability` → `string?`
+- `since` → `string`
+
+### PadButton (enum)
+
+Physical controller buttons. The touchpad reports a click only. Triggers use a digital threshold with hysteresis.
+
+`cross`, `circle`, `square`, `triangle`, `dpadUp`, `dpadRight`, `dpadDown`, `dpadLeft`, `l1`, `r1`, `l2`, `r2`, `l3`, `r3`, `touchpad`
+
+### PadStick (enum)
+
+Analog stick. Positive axes point right and down.
+
+`left`, `right`
+
+### PadTrigger (enum)
+
+Analog trigger with normalized travel.
+
+`l2`, `r2`
+
+### PedRef (handle)
+
+Generation-checked reference to the local character.
+
+### PursuitState (record)
+
+Pursuit level and maximum stars. No active or searching flags.
+
+- `level` → `integer`
+- `maximum` → `integer`
+
+### Rect (record)
+
+Upper left corner and nonnegative dimensions in reference points.
+
+- `x` → `number`
+- `y` → `number`
+- `width` → `number`
+- `height` → `number`
+
+### StartHandler (callback)
+
+Called once after successful entry evaluation.
+
+### StopHandler (callback)
+
+Best effort. Reason is stopped, reload, fault, session or shutdown.
+
+- `reason` → `string`
+
+### Subscription (handle)
+
+An event or timer registration local to this generation.
+
+### Task (handle)
+
+Task<T> represents a pending or retained typed result. Only the creating VM may consume it.
+
+### TaskState (enum)
+
+A terminal state cannot transition again.
+
+`pending`, `succeeded`, `failed`, `cancelled`
+
+### TextAlign (enum)
+
+Horizontal anchor on each line. Vertical anchor is always the top of the first line box.
+
+`left`, `center`, `right`
+
+### TextMetrics (record)
+
+Maximum retained line width, total line box height and first baseline offset in local points, line count, glyph charge and whether content was omitted.
+
+- `width` → `number`
+- `height` → `number`
+- `baseline` → `number`
+- `lines` → `integer`
+- `glyphs` → `integer`
+- `truncated` → `boolean`
+
+### TextOverflow (enum)
+
+Clip at the width limit, fit a trailing ellipsis, or continue on the next line.
+
+`clip`, `ellipsis`, `wrap`
+
+### TextStyle (record)
+
+Built-in face. Size 4..256, default 24. Up to eight lines, left aligned by default. Default line height is 1.25 times size. Clip to whole cells, wrap or use ellipsis.
+
+- `size` → `number?`
+- `align` → `TextAlign?`
+- `maxWidth` → `number?`
+- `overflow` → `TextOverflow?`
+- `maxLines` → `integer?`
+- `lineHeight` → `number?`
+
+### Tick (record)
+
+Elapsed seconds since last simulation callback, monotonic milliseconds and increasing snapshot number.
+
+- `delta` → `number`
+- `time` → `number`
+- `sequence` → `integer`
+
+### TickHandler (callback)
+
+Called once per new simulation snapshot.
+
+- `tick` → `Tick`
+
+### TimerHandler (callback)
+
+Called in tick phase. Missed intervals coalesce.
+
+- `tick` → `Tick`
+
+### Vec2 (record)
+
+Finite pair. Drawing uses reference points.
+
+- `x` → `number`
+- `y` → `number`
+
+### Vec3 (record)
+
+Finite triple. World positions use metres.
+
+- `x` → `number`
+- `y` → `number`
+- `z` → `number`
+
+### VehicleRef (handle)
+
+Generation-checked reference to the currently occupied vehicle.
+
+### VitalStats (record)
+
+Local health in points and alive flag. No armour data.
+
+- `health` → `integer`
+- `maxHealth` → `integer`
+- `alive` → `boolean`
+
+## Animation presets
+
+- dance.hands.a · Hands up A
+- dance.hands.b · Hands up B
+- dance.hands.fast.a · Fast hands up A
+- dance.hands.fast.b · Fast hands up B
+- dance.hiphop.a · Hip hop A
+- dance.hiphop.b · Hip hop B
+- dance.hiphop.chill.a · Relaxed hip hop A
+- dance.hiphop.chill.b · Relaxed hip hop B
+- dance.hiphop.comic · Comic hip hop
+- dance.hiphop.slow.a · Slow hip hop A
+- dance.hiphop.slow.b · Slow hip hop B
+- dance.latin.a · Latin A
+- dance.latin.b · Latin B
+- dance.latin.chill.b · Relaxed Latin B
+- dance.latin.slow.a · Slow Latin A
+- dance.rock.a · Rock A
+- dance.rock.b · Rock B
+- dance.rock.chill.a · Relaxed rock A
+- dance.rock.chill.b · Relaxed rock B
+- dance.rock.fast.a · Fast rock A
+- dance.rock.fast.b · Fast rock B
+- dance.techno.a · Techno A
+- dance.techno.b · Techno B
+- dance.techno.fast.a · Fast techno A
+- dance.techno.fast.b · Fast techno B
+- dance.techno.rail · Techno at the rail
+- dance.techno.slow.b · Slow techno B
+- fitness.meditate · Meditation
+- fitness.pushups · Push-ups
+- fitness.situps · Sit-ups
+- fitness.yoga · Yoga
+- gesture.angry.a · Angry A
+- gesture.angry.b · Angry B
+- gesture.annoyed · Annoyed
+- gesture.cheer · Cheer
+- gesture.cheer.b · Cheer B
+- gesture.selfie · Selfie
+- gesture.shocked · Shocked
+- gesture.talk.a · Talking A
+- gesture.talk.b · Talking B
+
+## Symbolic discovery names
+
+Use only with Native.describe and Native.aliases. Match the typed signature, permissions and lifecycle when porting.
+
+- BLIP_ADD_FOR_COORDS → Blip.place · Supply a position and a complete public style. Await the task and retain the resulting lease.
+- BLIP_ADD_FOR_ENTITY → Blip.track · Select the occupied vehicle before tracking. Release the returned marker lease when finished.
+- DOES_ENTITY_EXIST → Entity.exists · Check a previously obtained SDK entity reference. Expired references return false.
+- GET_CLOCK_HOURS → World.clock · Read hour from the story clock, in the range 0 to 23.
+- GET_CLOCK_MINUTES → World.clock · Read minute from the same clock snapshot as hour.
+- GET_CLOCK_SECONDS → World.clock · Read second from the story clock. Use all three fields from a single read.
+- GET_ENTITY_ANIM_CURRENT_TIME → Animation.current · Read progress for a recognized fullBody preset on the local character. It covers one cycle.
+- GET_ENTITY_COORDS → Player.position · Read only the local character position in metres. Handle an absent character during transitions.
+- GET_ENTITY_HEALTH → Player.vitals · Read health from the local character snapshot if present.
+- GET_ENTITY_MAX_HEALTH → Player.vitals · Read maxHealth from the local character snapshot if present.
+- GET_ENTITY_SPEED → Vehicle.speed · Use the currently occupied vehicle. The result is a nonnegative speed in metres per second.
+- GET_MAX_WANTED_LEVEL → Player.pursuit · Read maximum from the local pursuit state when available.
+- GET_PLAYER_WANTED_LEVEL → Player.pursuit · Read level from the local pursuit state. Search activity may outlast visible stars.
+- GET_SEAT_PED_IS_USING → Ped.seat · Read the confirmed local seat. Driver is zero. Do not copy seat numbers from another interface.
+- GET_VEHICLE_PED_IS_USING → Player.vehicle · Only the local seated player is supported. There is no last vehicle fallback.
+- IS_CONTROL_JUST_PRESSED → Input.pressed · Check a named controller button on its up to down transition in tick.
+- IS_CONTROL_JUST_RELEASED → Input.released · Observe the down to up transition. Loss of input does not generate a release.
+- IS_CONTROL_PRESSED → Input.held · Use a named button while input is available. The game also receives it.
+- IS_ENTITY_A_PED → Entity.asPed · Narrow a live reference. A successful result with no character denotes a different family.
+- IS_ENTITY_A_VEHICLE → Entity.asVehicle · Narrow a live reference and check for a vehicle before using vehicle operations.
+- IS_ENTITY_PLAYING_ANIM → Animation.current · Compare clip with a public preset ID. An absent sample gives no information about other animations.
+- IS_PED_IN_ANY_VEHICLE → Player.vehicle · A current vehicle means the local player has a confirmed seat. Entering a vehicle is insufficient.
+- IS_PED_RAGDOLL → Ped.isRagdoll · Read the local character only. A missing sample has no confirmed ragdoll state.
+- IS_WAYPOINT_ACTIVE → World.waypoint · A successful read with a position means a waypoint exists. Handle errors separately from absence.
+- PLAYER_PED_ID → Player.ped · Obtain a temporary local character reference. Read it again after a character switch.
+- SET_BLIP_COORDS → Blip.move · Move a fixed marker owned by this mod. Await the edit before sending another one.
+- SET_BLIP_SPRITE → Blip.restyle · Replace the full style of an owned marker using a public icon. Keep the other style fields.
+- SET_PED_CAN_RAGDOLL → Player.suppressRagdoll · For the false case request a suppression lease on the local player. Release it to end suppression.
+- SET_PLAYER_INVINCIBLE → Player.invincible · Request a protection lease for the local player. Release only the lease held by this mod.
+- SET_TIME_SCALE → World.slowMotion · Request a temporary multiplier from 0.05 to 1. Release the resulting lease to restore the prior state.
+- SET_VEHICLE_FIXED → Vehicle.repair · Request a repair while driving the vehicle. Check the task result for confirmation.
+
+## Optional controller and interface symbols
+
+Use sdk.py init --template symbols or copy this source into scripts/symbols with the entry extension.
+
+## components/symbols.lua
+
+-- Optional Canvas v5 source module. Draw at the center in reference points.
+-- Cost is the maximum number of commands at the default transform.
+local L = require("@leonida/sdk")
+local S = {}
+S.buttons = {"cross","circle","square","triangle","touchpad",
+    "dpadLeft","dpadUp","dpadRight","dpadDown","l3","l1","r1","l2","r2","r3"}
+S.icons = {"check","close","plus","minus","menu","play","pause","next","back","record",
+    "pin","clock","person","warning","info"}
+local cost = {
+    cross=3, circle=3, square=3, triangle=2, touchpad=3,
+    dpadLeft=2, dpadUp=2, dpadRight=2, dpadDown=2,
+    l1=2, l2=2, l3=2, r1=2, r2=2, r3=2,
+    check=1, close=2, plus=2, minus=1, menu=3, play=1, pause=2,
+    next=2, back=2, record=2, pin=3, clock=3, person=2, warning=3, info=3
+}
+local caps = {l1="L1", l2="L2", l3="L3", r1="R1", r2="R2", r3="R3"}
+local arrows = {
+    dpadUp={0,-10, 9,5, -9,5}, dpadDown={0,10, -9,-5, 9,-5},
+    dpadRight={10,0, -5,9, -5,-9}, dpadLeft={-10,0, 5,-9, 5,9}
+}
+
+function S.cost(name)
+    return cost[name]
+end
+
+-- Returns true on submission, or false and a short error code.
+function S.draw(name, x, y, size, ink, inset)
+    local charge = cost[name]
+    if type(charge) ~= "number" or type(name) ~= "string" or type(x) ~= "number" or type(y) ~= "number" or type(size) ~= "number"
+        or not (math.abs(x) <= 16000 and math.abs(y) <= 16000 and size >= 20 and size <= 192) then
+        return false, "INVALID_ARGUMENT"
+    end
+    if not L.SDK.supports("Draw.polygon") then return false, "UNSUPPORTED" end
+    local usage, problem = L.Graphics.usage()
+    if not usage then return false, problem and problem.code or "DENIED" end
+    if usage.commands + charge > 72 or usage.points + 4 * charge > 4096
+        or (caps[name] and usage.glyphs + 2 > 4096) then return false, "LIMIT" end
+
+    local k = size / 40
+    local failure = nil
+    local function point(dx,dy)
+        assert(type(dx) == "number" and type(dy) == "number")
+        local value = L.Math.vec2(x + k * dx, y + k * dy)
+        return assert(value)
+    end
+    local function box(dx,dy,w,h,r,c)
+        assert(type(dx) == "number" and type(dy) == "number" and type(w) == "number" and type(h) == "number" and type(r) == "number")
+        if failure then return end
+        local _, err = L.Draw.rect({x=x+k*dx,y=y+k*dy,width=k*w,height=k*h}, c, k*r)
+        if err then failure = err.code end
+    end
+    local function dot(dx,dy,r,c)
+        assert(type(r) == "number")
+        if failure then return end
+        local _, err = L.Draw.circle(point(dx,dy), k*r, c)
+        if err then failure = err.code end
+    end
+    local function shape(coords,c,stroke,closed)
+        if failure then return end
+        local pts = {}
+        for i = 1, #coords, 2 do pts[#pts+1] = point(coords[i],coords[i+1]) end
+        if type(stroke) == "number" then
+            local _, err = L.Draw.polyline(pts,c,k*stroke,closed)
+            if err then failure = err.code end
+        else
+            local _, err = L.Draw.polygon(pts,c)
+            if err then failure = err.code end
+        end
+    end
+    local function cross(c,r)
+        assert(type(r) == "number")
+        shape({-r,-r,r,r},c,4,false)
+        shape({-r,r,r,-r},c,4,false)
+    end
+    local label = caps[name]
+    if type(label) == "string" then
+        if name == "l3" or name == "r3" then dot(0,0,19,ink)
+        else box(-20,-14,40,28,(name == "l1" or name == "r1") and 7 or 13,ink) end
+        if not failure then
+            local _, err = L.Draw.text(label,point(0,-11),inset,{size=k*18,align="center"})
+            if err then failure = err.code end
+        end
+    elseif arrows[name] then
+        box(-18,-18,36,36,10,ink)
+        shape(arrows[name],inset)
+    elseif name == "touchpad" then
+        box(-20,-14,40,28,5,ink)
+        box(-17,-11,34,22,3,inset)
+        box(-7,5,14,3,1,ink)
+    elseif name == "cross" then
+        dot(0,0,19,ink)
+        cross(inset,9)
+    elseif name == "circle" then
+        dot(0,0,19,ink)
+        dot(0,0,12,inset)
+        dot(0,0,8,ink)
+    elseif name == "square" then
+        dot(0,0,19,ink)
+        box(-10,-10,20,20,1,inset)
+        box(-6,-6,12,12,0,ink)
+    elseif name == "triangle" then
+        dot(0,0,19,ink)
+        shape({0,-11,11,8,-11,8},inset,3.5,true)
+    elseif name == "check" then
+        shape({-15,0,-5,10,15,-11},ink,5,false)
+    elseif name == "close" then
+        cross(ink,12)
+    elseif name == "plus" or name == "minus" then
+        box(-15,-2,30,4,2,ink)
+        if name == "plus" then box(-2,-15,4,30,2,ink) end
+    elseif name == "menu" then
+        for i = -1, 1 do box(-16,9*i-2,32,4,2,ink) end
+    elseif name == "play" then
+        shape({-11,-16,16,0,-11,16},ink)
+    elseif name == "pause" then
+        box(-12,-15,8,30,2,ink)
+        box(4,-15,8,30,2,ink)
+    elseif name == "next" or name == "back" then
+        local d = name == "next" and 1 or -1
+        for i = -1, 1, 2 do
+            local a = 7*i
+            shape({a-6*d,-12,a+6*d,0,a-6*d,12},ink,4,false)
+        end
+    elseif name == "record" then
+        dot(0,0,17,ink)
+        dot(0,0,9,inset)
+    elseif name == "pin" then
+        shape({-12,0,12,0,0,19},ink)
+        dot(0,-5,13,ink)
+        dot(0,-5,6,inset)
+    elseif name == "clock" then
+        dot(0,0,18,ink)
+        dot(0,0,14,inset)
+        shape({0,-10,0,0,8,5},ink,3,false)
+    elseif name == "person" then
+        dot(0,-9,8,ink)
+        box(-15,2,30,14,7,ink)
+    elseif name == "warning" then
+        shape({0,-18,19,15,-19,15},ink)
+        box(-2,-6,4,11,2,inset)
+        dot(0,10,2,inset)
+    elseif name == "info" then
+        dot(0,0,18,ink)
+        dot(0,-8,2.5,inset)
+        box(-2,-2,4,13,2,inset)
+    end
+    if failure then return false, failure end
+    return true, "OK"
+end
+
+return S
+
+## templates/symbols.lua
+
+-- A two-page reference card. Keep scripts/symbols and replace the layout freely.
+local L = require("@leonida/sdk")
+local S = require("./scripts/symbols")
+local panel = assert((L.Color.hex("#0E182BF7")))
+local white = assert((L.Color.hex("#F3F8FF")))
+local muted = assert((L.Color.hex("#B6C7E0")))
+local aqua = assert((L.Color.hex("#75EDD8")))
+local gold = assert((L.Color.hex("#FFC577")))
+local buttons = true
+assert((L.Timer.every(5000, function() buttons = not buttons end)))
+
+L.Events.onDraw(function()
+    if not L.SDK.has("graphics.draw") then return end
+    local area = L.Graphics.safeArea()
+    if not area or area.width < 700 or area.height < 472 then return end
+    local x = area.x + (area.width - 660) / 2
+    local y = area.y + (area.height - 432) / 2
+    local list = buttons and S.buttons or S.icons
+    local accent = buttons and aqua or gold
+    L.Draw.rect({x=x,y=y,width=660,height=432},panel,22)
+    L.Draw.rect({x=x+30,y=y+29,width=5,height=24},accent,2)
+    L.Draw.text(buttons and "CONTROLLER" or "INTERFACE",{x=x+50,y=y+25},white,{size=25})
+    L.Draw.text(buttons and "01 / 02" or "02 / 02",{x=x+541,y=y+28},accent,{size=19})
+    L.Draw.rect({x=x+28,y=y+78,width=604,height=2},muted,1)
+    for i, name in ipairs(list) do
+        assert(type(name) == "string")
+        local cx = x + 84 + ((i-1) % 5) * 123
+        local cy = y + 134 + math.floor((i-1) / 5) * 106
+        local ok = S.draw(name, cx, cy, 44, accent, panel)
+        if not ok then break end
+        L.Draw.text(name,{x=cx,y=cy+31},white,{size=17,align="center"})
+    end
+end)
+
+## examples/coordinates/main.lua
+
+```lua
+-- Toggle the position HUD with L1 + D-pad Up. The game still receives the buttons.
+local L = require("@leonida/sdk")
+local bg = L.Color.rgba(12,21,33,224)
+local ink = L.Color.rgba(88,229,189)
+local visible, line = true, nil
+
+L.Events.onTick(function()
+    line = nil
+    if L.SDK.has("input.read") and L.Input.held("l1") and L.Input.pressed("dpadUp") then
+        visible = not visible
+    end
+    if not visible or not L.SDK.has("player.read") then return end
+    local p = L.Player.position()
+    if p then line = string.format("X %.1f   Y %.1f   Z %.1f", p.x, p.y, p.z) end
+end)
+
+L.Events.onDraw(function()
+    if not line or not L.SDK.has("graphics.draw") then return end
+    local area = L.Graphics.safeArea()
+    if not area or area.width < 516 or area.height < 56 then return end
+    L.Draw.rect(L.Math.rect(area.x, area.y, 516, 56), bg, 10)
+    L.Draw.text(line, L.Math.vec2(area.x+16, area.y+11), ink, {size=24})
+end)
+```
+
+## examples/coordinates/manifest.json
+
+```json
+{
+  "id": "org.example.coordinates",
+  "name": "Position HUD",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.lua",
+  "permissions": ["player.read", "input.read", "graphics.draw"]
+}
+```
+
+## examples/speedometer/main.luau
+
+```luau
+-- Proposed API. Keep UI independent from the host menu and from game writes.
+local L = require("@leonida/sdk")
+local bg = L.Color.rgba(12, 21, 33, 224)
+local ink = L.Color.rgba(233, 245, 255)
+local accent = L.Color.rgba(88, 229, 189)
+assert(bg and ink and accent, "Invalid speedometer palette")
+local kmh: number? = nil
+
+L.Events.onTick(function()
+    kmh = nil
+    if not L.SDK.has("player.read") or not L.SDK.has("vehicle.read") then return end
+    local vehicle = L.Player.vehicle()
+    if not vehicle then return end
+    local speed = L.Vehicle.speed(vehicle)
+    if speed then kmh = math.floor(speed * 3.6 + 0.5) end
+end)
+
+L.Events.onDraw(function()
+    if not kmh or not L.SDK.has("graphics.draw") then return end
+    local safe = L.Graphics.safeArea()
+    if not safe or safe.width < 228 or safe.height < 88 then return end
+    local x = safe.x + safe.width - 228
+    local y = safe.y + safe.height - 88
+    local panel = L.Math.rect(x, y, 228, 88)
+    local position = L.Math.vec2(x + 16, y + 10)
+    if not panel or not position then return end
+    L.Draw.rect(panel, bg, 14)
+    L.Draw.text(string.format("%03d km/h", kmh), position, ink, {size = 32})
+    local ratio = L.Math.clamp(kmh / 240, 0, 1)
+    if ratio and ratio > 0 then
+        local bar = L.Math.rect(x + 16, y + 66, 196 * ratio, 6)
+        if bar then L.Draw.rect(bar, accent, 3) end
+    end
+end)
+```
+
+## examples/speedometer/manifest.json
+
+```json
+{
+  "id": "org.example.speedometer",
+  "name": "Road speed",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.luau",
+  "permissions": ["player.read", "vehicle.read", "graphics.draw"]
+}
+```
+
+## examples/waypoint/main.lua
+
+```lua
+-- Proposed API. Check the destination before requesting a one-shot move.
+local L = require("@leonida/sdk")
+local trip
+
+L.Events.onTick(function()
+    if trip then
+        local state, err = L.Task.status(trip)
+        if err then
+            L.Debug.warn(err.code)
+            trip = nil
+        elseif state ~= "pending" then
+            local moved, failure = L.Task.result(trip)
+            trip = nil
+            if failure then L.Debug.warn(failure.code)
+            elseif moved then L.Debug.log("Arrived") end
+        end
+        return
+    end
+    if not L.SDK.has("input.read") or not L.SDK.has("world.read")
+        or not L.SDK.has("player.teleport") then return end
+    if not (L.Input.held("l1") and L.Input.held("r1") and L.Input.pressed("l3")) then return end
+    local target, readError = L.World.waypoint()
+    if not target then
+        L.Debug.warn(readError and readError.code or "Set a map waypoint first")
+        return
+    end
+    local request, errorInfo = L.Player.teleportToWaypoint()
+    if request then trip = request
+    elseif errorInfo then L.Debug.warn(errorInfo.code) end
+end)
+
+L.Events.onStop(function()
+    if trip then L.Task.cancel(trip) end
+end)
+```
+
+## examples/waypoint/manifest.json
+
+```json
+{
+  "id": "org.example.waypoint",
+  "name": "Waypoint trip",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.lua",
+  "permissions": ["input.read", "world.read", "player.teleport"]
+}
+```
+
+## examples/focus/main.luau
+
+```luau
+-- L1 + R1 + D-pad Left. A second press releases the effect early.
+local L = require("@leonida/sdk")
+local background = assert((L.Color.rgba(12,21,33,224)))
+local accent = assert((L.Color.rgba(255,198,85)))
+local request: L.Task<L.Lease>?
+local lease: L.Lease?
+local deadline: number = 0
+
+local function release()
+    if request then L.Task.cancel(request) end
+    if lease then L.Lease.release(lease) end
+    request, lease = nil, nil
+end
+
+L.Events.onTick(function(tick)
+    if request and L.Task.status(request) ~= "pending" then
+        local value, err = L.Task.result(request)
+        request = nil
+        if err then L.Debug.warn(err.code)
+        elseif value then
+            lease = value
+            deadline = tick.time + 4000
+        end
+    end
+    if not L.SDK.has("world.time") or not L.SDK.has("input.read") then
+        release()
+        return
+    end
+    if lease and (tick.time >= deadline or not L.Lease.active(lease)) then release() end
+    if L.Input.held("l1") and L.Input.held("r1") and L.Input.pressed("dpadLeft") then
+        if request or lease then
+            release()
+        else
+            local job, err = L.World.slowMotion(0.5)
+            if job then request = job elseif err then L.Debug.warn(err.code) end
+        end
+    end
+end)
+
+L.Events.onDraw(function(frame)
+    if not lease or not L.SDK.has("graphics.draw") then return end
+    local area = L.Graphics.safeArea()
+    if not area or area.width < 260 or area.height < 66 then return end
+    local remaining = L.Math.clamp((deadline - frame.time)/4000, 0, 1)
+    local x = area.x + (area.width - 260)/2
+    local y = area.y
+    local panel = L.Math.rect(x,y,260,66)
+    local label = L.Math.vec2(x+16,y+9)
+    if not (remaining and panel and label) then return end
+    L.Draw.rect(panel,background,12)
+    L.Draw.text(string.format("FOCUS   %.1f s", remaining*4), label, accent, {size=24})
+    if remaining > 0 then
+        local bar = L.Math.rect(x+16,y+49,228*remaining,5)
+        if bar then L.Draw.rect(bar,accent,2) end
+    end
+end)
+
+L.Events.onStop(release)
+```
+
+## examples/focus/manifest.json
+
+```json
+{
+  "id": "org.example.focus",
+  "name": "Four second focus",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.luau",
+  "permissions": ["input.read", "world.time", "graphics.draw"]
+}
+```
+
+## examples/stopwatch/main.luau
+
+```luau
+-- Hold L1 + R1 and tap D-pad Right to toggle, Down to clear.
+-- Shared input means the game still receives the buttons.
+local L = require("@leonida/sdk")
+local drawPanel = require("./scripts/panel")
+
+local elapsed = 0
+local running = false
+local connected = false
+
+L.Events.onTick(function(tick)
+    -- Count the interval before applying the button edge at its end.
+    -- The first tick after suspension has zero delta.
+    if running then elapsed = elapsed + tick.delta end
+    connected = L.SDK.has("input.read") == true and L.Input.available() == true
+    if not connected or not L.SDK.has("graphics.draw") then
+        running = false
+        return
+    end
+
+    if not (L.Input.held("l1") and L.Input.held("r1")) then return end
+    if L.Input.pressed("dpadDown") then
+        running, elapsed = false, 0
+        L.Debug.log("Reset 0.00 s")
+    elseif L.Input.pressed("dpadRight") then
+        running = not running
+        L.Debug.log(string.format("%s %.2f s", running and "Running" or "Paused", elapsed))
+    end
+end)
+
+L.Events.onDraw(function()
+    if not L.SDK.has("graphics.draw") then return end
+    drawPanel(elapsed, running, connected)
+end)
+```
+
+## examples/stopwatch/manifest.json
+
+```json
+{
+  "id": "org.example.stopwatch",
+  "name": "Time Trial Stopwatch",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.luau",
+  "description": "Time a run in active play. Hold L1 and R1, then press D-pad Right to start or pause and Down to reset.",
+  "permissions": ["graphics.draw", "input.read"]
+}
+```
+
+## examples/stopwatch/scripts/panel.luau
+
+```luau
+-- canvas-v1. Positions below are local to the panel, in reference points.
+local L = require("@leonida/sdk")
+local width, height = 472, 218
+
+local function hex(code)
+    local color, err = L.Color.hex(code)
+    assert(color, err and err.message)
+    return color
+end
+
+local function point(x, y)
+    local value, err = L.Math.vec2(x, y)
+    assert(value, err and err.message)
+    return value
+end
+
+local function rect(x, y, w, h)
+    local value, err = L.Math.rect(x, y, w, h)
+    assert(value, err and err.message)
+    return value
+end
+
+local shadow = hex("#030A1880")
+local ink = hex("#101B2DF8")
+local border = hex("#38506A")
+local badge = hex("#20324A")
+local white = hex("#F4FAFF")
+local muted = hex("#B4C7DD")
+local mint = hex("#68F5CC")
+local blue = hex("#85ACFF")
+local amber = hex("#FFCB77")
+
+local function label(value, x, y, size, color)
+    L.Draw.text(value, point(x, y), color, {size = size})
+end
+
+local function drawPanel(elapsed, running, connected)
+    local area = L.Graphics.safeArea()
+    if not area then return end
+    local scale = math.min(1, area.width / (width + 32), area.height / (height + 32))
+    if scale < 0.6 then return end
+
+    local state, accent, action = "READY", blue, "Start"
+    if not connected then
+        state, accent = "NO INPUT", amber
+    elseif running then
+        state, accent, action = "RUNNING", mint, "Pause"
+    elseif elapsed > 0 then
+        state, accent, action = "PAUSED", amber, "Resume"
+    end
+
+    -- Split once so the seconds and hundredths roll over together.
+    local total = math.floor(elapsed * 100 + 0.000001)
+    local clock = string.format("%02d:%02d:%02d",
+        math.floor(total / 360000), math.floor(total / 6000) % 60, math.floor(total / 100) % 60)
+    local size = 72 * 8 / #clock
+
+    local origin = L.Math.vec2(area.x + area.width - (width + 16) * scale, area.y + 16 * scale)
+    if not origin then return end
+    L.Draw.push()
+    L.Draw.translate(origin)
+    L.Draw.scale(scale)
+
+    -- 12 rectangles including the four edges and the eight gradient strips,
+    -- plus 4 fills, one moving line and up to 7 labels.
+    local face = rect(0, 0, width, height)
+    L.Draw.rect(rect(0, 7, width, height), shadow)
+    L.Draw.rect(face, ink)
+    L.Draw.outline(face, border, 2, 0)
+    label("TIME TRIAL", 24, 21, 21, muted)
+    L.Draw.rect(rect(320, 16, 128, 32), badge, 16)
+    L.Draw.rect(rect(335, 27, 10, 10), accent, 5)
+    label(state, 355, 23, 18, accent)
+
+    label(clock, 22, 126 - size * 0.8, size, white)
+    label(string.format(".%02d", total % 100), 375, 94, 40, accent)
+
+    -- A sweep traverses the full rail once per minute.
+    L.Draw.gradient(rect(24, 152, 424, 6), mint, blue, "horizontal")
+    local cursor = 26 + 420 * (total % 6000) / 6000
+    L.Draw.line(point(cursor, 146), point(cursor, 164), white, 4)
+
+    if connected then
+        label("L1 + R1", 24, 180, 17, accent)
+        label("RIGHT  " .. action, 142, 180, 17, white)
+        label("DOWN  Reset", 332, 180, 17, muted)
+    else
+        label("Waiting for controller input", 24, 180, 17, muted)
+    end
+    L.Draw.pop()
+end
+
+return drawPanel
+```
+
+## examples/routecard/main.lua
+
+```lua
+-- Canvas v3. A read-only trip card. The stepped track is a progress gauge.
+local L = require("@leonida/sdk")
+if not (L.SDK.supports("Font.measure") and L.SDK.supports("Draw.circle")
+    and L.SDK.supports("Draw.polyline")) then return end
+
+local shadow = L.Color.hex("#120C204D")
+local card = L.Color.hex("#241F36F7")
+local paper = L.Color.hex("#FFF9F0")
+local muted = L.Color.hex("#C9C1DD")
+local track = L.Color.hex("#554B70")
+local mint = L.Color.hex("#82F1D0")
+local gold = L.Color.hex("#FFD180")
+
+local pinX, pinY, initial
+local trips = 0
+local title, reading, badge, note, accent, progress
+
+local function canRead()
+    return L.SDK.has("world.read") and L.SDK.has("player.read")
+end
+
+L.Events.onTick(function()
+    title = nil
+    if not canRead() then
+        pinX, pinY, initial = nil, nil, nil
+        return
+    end
+    local pin, pinError = L.World.waypoint()
+    if pinError then return end
+    if not pin then
+        pinX, pinY, initial = nil, nil, nil
+        title, reading, badge = "WAYPOINT", "-- m", "NO PIN"
+        note, accent, progress = "Place a pin to start a trip.", muted, nil
+        return
+    end
+
+    local player, playerError = L.Player.position()
+    if playerError or not player then return end
+    -- Marker altitude is only a hint. Compare horizontal positions in metres.
+    local dx, dy = pin.x - player.x, pin.y - player.y
+    local distance = math.sqrt(dx * dx + dy * dy)
+    if pin.x ~= pinX or pin.y ~= pinY then
+        pinX, pinY, initial = pin.x, pin.y, distance
+        trips = trips + 1
+    end
+
+    title = string.format("TRIP  /  %02d", trips)
+    reading = distance >= 1000 and string.format("%.2f km", distance / 1000)
+        or string.format("%.0f m", distance)
+    note = "Direct distance to waypoint"
+    local change = initial > 0 and (initial - distance) / initial or 0
+    progress = math.max(0, change)
+    if distance < 1 then
+        badge, accent, progress = "AT PIN", mint, 1
+    elseif initial == 0 then
+        badge, accent = "LEFT PIN", gold
+    elseif math.abs(change) < 0.005 then
+        badge, accent = "START", gold
+    elseif change > 0 then
+        badge, accent = string.format("%.0f%% CLOSER", math.min(99, change * 100)), mint
+    else
+        badge = change < -9.99 and "999%+ FARTHER" or string.format("%.0f%% FARTHER", -change * 100)
+        accent = gold
+    end
+end)
+
+local badgeStyle = {size = 21, align = "center", lineHeight = 26}
+local noteStyle = {size = 24, maxWidth = 218, overflow = "wrap", maxLines = 2, lineHeight = 29}
+
+L.Events.onDraw(function()
+    if not title or not canRead() or not L.SDK.has("graphics.draw") then return end
+    local area = L.Graphics.safeArea()
+    if not area or area.width < 520 or area.height < 216 then return end
+    local measured, err = L.Font.measure(badge, badgeStyle)
+    if err or not measured then return end
+
+    local left = area.x + (area.width - 520) / 2
+    local top = area.y + area.height - 216
+    local function point(x, y) return L.Math.vec2(left + x, top + y) end
+    local function box(x, y, w, h) return L.Math.rect(left + x, top + y, w, h) end
+
+    L.Draw.rect(box(0, 6, 520, 200), shadow, 20)
+    L.Draw.rect(box(0, 0, 520, 200), card, 20)
+    L.Draw.text(title, point(28, 22), muted, {size = 24})
+    local width = measured.width + 32
+    L.Draw.rect(box(492 - width, 16, width, 38), accent, 19)
+    L.Draw.text(badge, point(492 - width / 2, 22), card, badgeStyle)
+    L.Draw.text(reading, point(26, 64), paper, {size = math.min(52, 380 / #reading)})
+    L.Draw.text(note, point(274, 66), muted, noteStyle)
+
+    -- The five legs are 144, 20, 176, 20 and 144 points long.
+    local path = {point(28, 170), point(172, 170), point(172, 150),
+        point(348, 150), point(348, 170), point(492, 170)}
+    L.Draw.polyline(path, track, 4)
+    L.Draw.circle(path[6], 9, accent)
+    L.Draw.circle(path[6], 5, card)
+    if not progress then return end
+
+    -- Snap to whole points so a nearly completed leg cannot create a zero-length segment.
+    local remaining = math.floor(progress * 504 + 0.5)
+    local covered = {path[1]}
+    for i = 2, #path do
+        if remaining <= 0 then break end
+        local a, b = path[i - 1], path[i]
+        local dx, dy = b.x - a.x, b.y - a.y
+        local length = math.abs(dx) + math.abs(dy)
+        local f = math.min(1, remaining / length)
+        covered[i] = L.Math.vec2(a.x + dx * f, a.y + dy * f)
+        remaining = remaining - length
+    end
+    if #covered > 1 then L.Draw.polyline(covered, accent, 4) end
+    L.Draw.circle(covered[#covered], 7, paper)
+end)
+```
+
+## examples/routecard/manifest.json
+
+```json
+{
+  "id": "org.example.routecard",
+  "name": "Route Card",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.lua",
+  "description": "Track straight-line map distance and progress since choosing a waypoint.",
+  "permissions": ["graphics.draw", "player.read", "world.read"]
+}
+```
+
+## examples/settings/main.lua
+
+```lua
+-- A missing grant never causes a write. Save during tick, never during shutdown.
+local L = require("@leonida/sdk")
+local nextCount, save
+L.Events.onStart(function()
+    if not L.SDK.has("storage.read") or not L.SDK.has("storage.write") then return end
+    local n, err = L.Storage.get("starts")
+    if err then L.Debug.warn(err.code) return end
+    if n == nil then n = 0 end
+    if type(n) ~= "number" or n < 0 or n % 1 ~= 0 then
+        L.Debug.warn("Unexpected settings format")
+        return
+    end
+    nextCount = n + 1
+end)
+L.Events.onTick(function()
+    if nextCount then
+        local task, err = L.Storage.set("starts", nextCount)
+        nextCount = nil
+        if err then L.Debug.warn(err.code) return end
+        save = task
+    elseif save then
+        local ok, err = L.Task.result(save)
+        if err and err.code == "NOT_READY" then return end
+        save = nil
+        if err then L.Debug.warn(err.code)
+        elseif ok then
+            local count, readError = L.Storage.get("starts")
+            if readError then L.Debug.warn(readError.code)
+            elseif type(count) == "number" then L.Debug.log("Counter committed " .. tostring(count))
+            else L.Debug.warn("Unexpected settings format") end
+        end
+    end
+end)
+```
+
+## examples/settings/manifest.json
+
+```json
+{
+  "id": "org.example.settings",
+  "name": "Trip counter",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.lua",
+  "permissions": ["storage.read", "storage.write"]
+}
+```
+
+## examples/fieldnotes/main.lua
+
+```lua
+-- Field Notes for Map v1 and the full simulator. The game still receives these buttons.
+-- Hold L1 + L2 with R1 released and tap Square at a promising site. Tap Square again to move it.
+-- Cross switches between a candidate and base camp. Triangle tags the car you
+-- are sitting in or removes its tag. Circle clears both notes, leaving your waypoint.
+local L = require("@leonida/sdk")
+local scout = {icon = "flag", label = "Scout site", color = L.Color.hex("#FFB54A")}
+local camp = {icon = "star", label = "Base camp", color = L.Color.hex("#42D6A4"), scale = 1.25}
+local car = {icon = "car", label = "Field car", color = L.Color.hex("#80AFFF"), scale = 1.1}
+
+local site, vehicle
+local confirmed = false
+local pending, action
+
+-- Only one edit at a time. Store a lease or change status after success.
+local function submit(kind, task, err)
+    if err then L.Debug.warn(err.code) return end
+    pending, action = task, kind
+end
+
+local function collect()
+    if not pending then return end
+    local status, err = L.Task.status(pending)
+    if err then
+        L.Debug.warn(err.code)
+    elseif status == "pending" then
+        return
+    else
+        local result, failure = L.Task.result(pending)
+        if failure then
+            L.Debug.warn(failure.code)
+        elseif action == "place" then
+            site, confirmed = result, false
+        elseif action == "track" then
+            vehicle = result
+        elseif action == "restyle" and result then
+            confirmed = not confirmed
+        end
+        -- A move keeps the original marker lease and its current style.
+    end
+    pending, action = nil, nil
+end
+
+local function clear()
+    if site then L.Lease.release(site) end
+    if vehicle then L.Lease.release(vehicle) end
+    site, vehicle, confirmed = nil, nil, false
+end
+
+local function toggleCar()
+    if vehicle then
+        L.Lease.release(vehicle)
+        vehicle = nil
+        return
+    end
+    if not L.SDK.has("vehicle.read") or not L.SDK.supports("Blip.track") then return end
+    local occupied, err = L.Player.vehicle()
+    if err then L.Debug.warn(err.code) return end
+    if not occupied then L.Debug.warn("Get in a car to tag it first.") return end
+    local target, lookupError = L.Vehicle.entity(occupied)
+    if lookupError then L.Debug.warn(lookupError.code) return end
+    submit("track", L.Blip.track(target, car))
+end
+
+L.Events.onTick(function()
+    collect()
+    if site and not L.Lease.active(site) then site, confirmed = nil, false end
+    if vehicle and not L.Lease.active(vehicle) then vehicle = nil end
+    if not L.SDK.has("blip.write") or not L.SDK.has("input.read") then
+        clear()
+        return
+    end
+    -- Dial opens on L1 + R1 + Square before its input reservation takes effect.
+    if pending or L.Input.held("r1") or not (L.Input.held("l1") and L.Input.held("l2")) then return end
+
+    if L.Input.pressed("circle") then
+        clear()
+    elseif L.Input.pressed("cross") and site then
+        submit("restyle", L.Blip.restyle(site, confirmed and scout or camp))
+    elseif L.Input.pressed("square") and L.SDK.has("player.read") then
+        local here, err = L.Player.position()
+        if err then L.Debug.warn(err.code) return end
+        if not here then return end
+        if site then
+            submit("move", L.Blip.move(site, here))
+        else
+            submit("place", L.Blip.place(here, scout))
+        end
+    elseif L.Input.pressed("triangle") and L.SDK.has("player.read") then
+        toggleCar()
+    end
+end)
+
+L.Events.onStop(function()
+    if pending then L.Task.cancel(pending) end
+    clear()
+end)
+```
+
+## examples/fieldnotes/manifest.json
+
+```json
+{
+  "id": "org.example.fieldnotes",
+  "name": "Field Notes",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.lua",
+  "description": "Scout a campsite and keep track of your car. Hold L1 + L2 with R1 released and tap Square to mark or move the site, Cross to confirm or reopen it, Triangle to track a car or stop tracking, and Circle to clear both markers.",
+  "permissions": ["blip.write", "input.read", "player.read", "vehicle.read"]
+}
+```
+
+## examples/clipmeter/main.luau
+
+```luau
+-- Motion v1. Observe the current clip without starting or changing playback.
+local L = require("@leonida/sdk")
+if not L.SDK.supports("Animation.current") or not L.SDK.supports("Catalog.find") then return end
+
+local function hex(value: string): L.Color
+    local color = L.Color.hex(value)
+    return assert(color, "Invalid palette color")
+end
+
+local shadow = hex("#030A1980")
+local panel = hex("#101828FA")
+local track = hex("#33445E")
+local ticks = hex("#607591")
+local secondary = hex("#B6C7DD")
+local white = hex("#F7FAFF")
+local mint = hex("#64F1C4")
+local apricot = hex("#FFB578")
+local titleStyle: L.TextStyle = {size = 36, maxWidth = 264, maxLines = 1, overflow = "ellipsis"}
+local percentStyle: L.TextStyle = {size = 40, align = "right"}
+local rateStyle: L.TextStyle = {size = 16, align = "right"}
+local modeStyle: L.TextStyle = {size = 16, align = "center"}
+
+local clip: L.AssetInfo?
+local sample: L.AnimationState?
+local percent: string?, rate: string?
+
+local function visible()
+    return L.SDK.has("graphics.draw") and L.SDK.has("player.read") and L.SDK.has("animation.read")
+end
+
+L.Events.onTick(function()
+    -- Drop the previous reading even when the new snapshot is unavailable.
+    sample = nil
+    if not visible() then return end
+    local ped, playerError = L.Player.ped()
+    if playerError or not ped then return end
+    local state, readError = L.Animation.current(ped, "fullBody")
+    if readError or not state then return end
+
+    if not clip or clip.id ~= state.clip then
+        local info, lookupError = L.Catalog.find("animation", state.clip)
+        if lookupError or not info then return end
+        clip = info
+    end
+    -- Progress belongs to one cycle. A loop can wrap back to zero on any tick.
+    sample = state
+    percent = string.format("%d%%", math.floor(state.progress * 100 + 0.5))
+    rate = string.format("%gx", state.rate)
+end)
+
+L.Events.onDraw(function()
+    local current, info = sample, clip
+    local percentText, rateText = percent, rate
+    if not current or not info or not percentText or not rateText or not visible() then return end
+    local area, err = L.Graphics.safeArea()
+    if err or not area or area.width < 432 or area.height < 202 then return end
+    local left, top = area.x + (area.width - 432) / 2, area.y + 32
+    local function point(x: number, y: number): L.Vec2
+        return assert((L.Math.vec2(left + x, top + y)))
+    end
+    local function box(x: number, y: number, w: number, h: number): L.Rect
+        return assert((L.Math.rect(left + x, top + y, w, h)))
+    end
+    local accent = current.looping and mint or apricot
+
+    L.Draw.rect(box(0, 6, 432, 164), shadow, 22)
+    L.Draw.rect(box(0, 0, 432, 164), panel, 22)
+    L.Draw.rect(box(24, 24, 4, 12), accent, 2)
+    L.Draw.rect(box(31, 20, 4, 20), accent, 2)
+    L.Draw.rect(box(38, 26, 4, 8), accent, 2)
+    L.Draw.text("FULL BODY", point(55, 22), secondary, {size = 17})
+    L.Draw.text(rateText, point(317, 22), secondary, rateStyle)
+    L.Draw.rect(box(334, 15, 74, 30), accent, 15)
+    L.Draw.text(current.looping and "LOOP" or "ONCE", point(371, 22), panel, modeStyle)
+
+    L.Draw.text(info.label, point(24, 60), white, titleStyle)
+    L.Draw.text(percentText, point(408, 57), accent, percentStyle)
+
+    local fill = 384 * current.progress
+    L.Draw.rect(box(24, 119, 384, 10), track, 5)
+    if fill > 0 then L.Draw.rect(box(24, 119, fill, 10), accent, math.min(5, fill / 2)) end
+    for i = 0, 4 do
+        L.Draw.rect(box(23 + 96 * i, 138, 2, 6), ticks, 1)
+    end
+    L.Draw.circle(point(24 + fill, 124), 9, panel)
+    L.Draw.circle(point(24 + fill, 124), 6, white)
+end)
+```
+
+## examples/clipmeter/manifest.json
+
+```json
+{
+  "id": "org.example.clipmeter",
+  "name": "Clip Meter",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.luau",
+  "description": "Show the current full-body clip, playback rate and progress through this cycle.",
+  "permissions": ["animation.read", "player.read", "graphics.draw"]
+}
+```
+
+## examples/splitboard/main.lua
+
+```lua
+-- Canvas v4. Hold L1 + R1 for all controls. The game still receives the buttons.
+-- R3 starts the clock, then finishes a lap and starts the next. Click the touchpad
+-- to reset. Tap L2 for older laps or R2 for newer ones. A new lap returns to the top.
+local L = require("@leonida/sdk")
+if not L.SDK.supports("Draw.clip") or not L.SDK.supports("Layout.fit") then return end
+
+local width, height = 480, 432
+local rows, pitch = 4, 40
+local list = L.Math.rect(24, 164, 420, rows * pitch)
+local edge = L.Color.hex("#75828F")
+local panel = L.Color.hex("#10151DFB")
+local stripe = L.Color.hex("#232B36")
+local alternate = L.Color.hex("#2A3340")
+local fastest = L.Color.hex("#253B31")
+local white = L.Color.hex("#F6F8FD")
+local muted = L.Color.hex("#BAC6D5")
+local lime = L.Color.hex("#BEFA74")
+local orange = L.Color.hex("#FF7046")
+
+local laps, best, current = {}, nil, 0
+local elapsed, offset, target = 0, 0, 0
+local previous
+
+local function clock(ms)
+    return string.format("%02d:%02d.%03d", math.floor(ms / 60000), math.floor(ms / 1000) % 60, ms % 1000)
+end
+
+local function finishLap()
+    if current > 0 then
+        local lap = {number = current, ms = elapsed, time = clock(elapsed)}
+        if not best or elapsed < best.ms then best = lap end
+        table.insert(laps, 1, lap)
+        if #laps > 32 then table.remove(laps) end
+    end
+    current, elapsed, offset, target = current + 1, 0, 0, 0
+end
+
+local function enabled()
+    return L.SDK.has("graphics.draw") and L.SDK.has("input.read")
+end
+
+L.Events.onTick(function(tick)
+    if not enabled() or not L.Input.available() then
+        previous = nil
+        return
+    end
+    -- Start a fresh interval after reconnect or resume. Never replay a held chord.
+    local now = math.floor(L.Timer.now())
+    local dt = previous and tick.delta > 0 and now - previous or 0
+    previous = now
+    if dt <= 0 then return end
+    if current > 0 then elapsed = elapsed + dt end
+
+    -- Travel one row every 200 ms, independent of the tick rate.
+    local step = dt / 200
+    offset = offset + math.max(-step, math.min(step, target - offset))
+    if not (L.Input.held("l1") and L.Input.held("r1")) then return end
+    if L.Input.pressed("touchpad") then
+        laps, best, current = {}, nil, 0
+        elapsed, offset, target = 0, 0, 0
+    elseif L.Input.pressed("r3") then
+        finishLap()
+    elseif L.Input.pressed("l2") and target + rows < #laps then
+        target = target + 1
+    elseif L.Input.pressed("r2") and target > 0 then
+        target = target - 1
+    end
+end)
+
+local function label(text, x, y, size, color, align)
+    L.Draw.text(text, L.Math.vec2(x, y), color, {size = size, align = align or "left"})
+end
+
+local function history()
+    if #laps == 0 then
+        L.Draw.rect(list, stripe, 6)
+        local middle = L.Layout.point(list, 0.5, 0.5)
+        label(current == 0 and "Hold L1 + R1 and tap R3 to start" or "Tap R3 with L1 + R1 at the line",
+            middle.x, middle.y - 10, 18, muted, "center")
+        return
+    end
+
+    -- Fix the clip before translating the rows. At most five rows overlap the window.
+    local whole = math.floor(offset)
+    local shift = math.floor((offset - whole) * pitch + 0.5)
+    L.Draw.push()
+    L.Draw.clip(list)
+    L.Draw.translate(L.Math.vec2(0, -shift))
+    for i = whole + 1, math.min(#laps, whole + rows + 1) do
+        local lap = laps[i]
+        local y = list.y + (i - whole - 1) * pitch
+        local screenRow = L.Math.rect(list.x, y - shift, list.width, pitch - 2)
+        if L.Layout.intersect(list, screenRow) then
+            local background = lap == best and fastest or (i % 2 == 0 and alternate or stripe)
+            L.Draw.rect(L.Math.rect(list.x, y, list.width, pitch - 2), background)
+            -- Skip distant labels. Draw.clip rejects a line if either edge still straddles the window.
+            if L.Layout.contains(list, L.Layout.point(screenRow, 0.5, 0.5)) then
+                local delta = string.format("+%.3f", (lap.ms - best.ms) / 1000)
+                label(string.format("%02d", lap.number), 38, y + 9, 18, muted)
+                label(lap.time, 265, y + 9, 20, lap == best and lime or white, "right")
+                label(lap == best and "BEST" or delta, 430, y + 9, 18, lap == best and lime or muted, "right")
+            end
+        end
+    end
+    L.Draw.pop()
+
+    if #laps > rows then
+        local unit = list.height / #laps
+        -- Use the panel itself as the track. Five background strips can overlap
+        -- while scrolling, so the thumb leaves the shared cost at 36 or fewer.
+        L.Draw.rect(L.Math.rect(452, list.y + offset * unit, 4, rows * unit), orange, 2)
+    end
+end
+
+L.Events.onDraw(function()
+    if not previous or not enabled() then return end
+    local area, err = L.Graphics.safeArea()
+    if err or not area then return end
+    local safe = L.Layout.inset(area, 24)
+    local bounds = L.Math.rect(0, 0, math.min(width, safe.width), math.min(height, safe.height))
+    local fit = L.Layout.fit(bounds, width / height)
+    local scale = fit.width / width
+    if scale < 0.7 then return end
+    local anchor = L.Layout.point(safe, 1, 0.5)
+    L.Draw.push()
+    L.Draw.translate(L.Math.vec2(anchor.x - fit.width, anchor.y - fit.height / 2))
+    L.Draw.scale(scale)
+
+    L.Draw.rect(L.Math.rect(0, 0, width, height), edge, 16)
+    L.Draw.rect(L.Math.rect(2, 2, width - 4, height - 4), panel, 14)
+    for i = 0, 3 do
+        L.Draw.rect(L.Math.rect(24 + i * 8, 24 + i % 2 * 8, 8, 8), white)
+    end
+    label("LAP TIMES", 70, 21, 21, white)
+    label(current == 0 and "READY" or "LIVE", 456, 23, 18, orange, "right")
+    L.Draw.rect(L.Math.rect(24, 69, 5, 34), orange)
+    label(string.format("LAP %02d", current), 42, 72, 26, white)
+    label(clock(elapsed), 456, 62, 46, white, "right")
+
+    label("LAP", 38, 133, 16, muted)
+    label("TIME", 265, 133, 16, muted, "right")
+    label("TO BEST", 430, 133, 16, muted, "right")
+    history()
+    label(best and string.format("BEST  /  LAP %02d", best.number) or "BEST  /  LAP --", 24, 342, 18, lime)
+    label(best and best.time or "--:--.---", 456, 339, 23, lime, "right")
+    L.Draw.rect(L.Math.rect(24, 380, 432, 2), stripe)
+    label("L1 + R1    R3 LAP    L2/R2 SCROLL    PAD RESET", 240, 397, 15, muted, "center")
+    L.Draw.pop()
+end)
+```
+
+## examples/splitboard/manifest.json
+
+```json
+{
+  "id": "org.example.splitboard",
+  "name": "Split Board",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.lua",
+  "description": "Hold L1 + R1 and tap R3 to start or complete a lap. Tap L2 for older laps, R2 for newer laps or click the touchpad to reset. Keeps 32 laps and your session best.",
+  "permissions": ["input.read", "graphics.draw"]
+}
+```
+
+## examples/pulse/main.luau
+
+```luau
+-- Status v1. A dash pair marks a missing reading. Zero is a measured value.
+local L = require("@leonida/sdk")
+if not L.SDK.supports("Player.vitals") or not L.SDK.supports("Player.pursuit") then return end
+
+local function hex(value: string): L.Color
+    local color = L.Color.hex(value)
+    return assert(color, "Invalid palette color")
+end
+
+local shadow = hex("#021A2880")
+local shell = hex("#E0EFEC")
+local ink = hex("#123A3D")
+local glass = hex("#09262F")
+local white = hex("#F1FCF9")
+local muted = hex("#ABC8C9")
+local rail = hex("#34515B")
+local disabled = hex("#1C3740")
+local mint = hex("#5AF0BC")
+local amber = hex("#FFCA69")
+local coral = hex("#FF826E")
+local warning = hex("#9B2E32")
+local lost = hex("#B15252")
+
+local player: L.PedRef?, vitals: L.VitalStats?, pursuit: L.PursuitState?
+local loss: number?
+local untilTime = 0
+
+local function enabled()
+    return L.SDK.has("graphics.draw") and L.SDK.has("player.read")
+end
+
+L.Events.onTick(function(tick)
+    local prior, previous = player, vitals
+    player, vitals, pursuit = nil, nil, nil
+    if not enabled() then return end
+    local ped, pedError = L.Player.ped()
+    if pedError or not ped then return end
+    player = ped
+
+    local hp, healthError = L.Player.vitals()
+    local wanted, wantedError = L.Player.pursuit()
+    if not healthError then vitals = hp end
+    if not wantedError then pursuit = wanted end
+
+    -- Compare adjacent measurements from the same character and health scale.
+    -- A new identity, interruption, recovery or missing sample ends the highlight.
+    if ped ~= prior or tick.delta == 0 or not previous or not vitals
+        or vitals.maxHealth ~= previous.maxHealth or vitals.health > previous.health then
+        loss = nil
+    elseif vitals.health < previous.health then
+        loss = previous.health - vitals.health
+        untilTime = tick.time + 1200
+    end
+end)
+
+local function reading(value: number, maximum: number)
+    return string.format("%d / %d", value, maximum)
+end
+
+L.Events.onDraw(function(frame)
+    if not player or not enabled() then return end
+    local area, err = L.Graphics.safeArea()
+    if err or not area or area.width < 416 or area.height < 230 then return end
+    local left = area.x + 20
+    local top = area.y + (area.height - 230) / 2
+    local function box(x: number, y: number, w: number, h: number, color: L.Color, radius: number)
+        L.Draw.rect(assert((L.Math.rect(left + x, top + y, w, h))), color, radius)
+    end
+    local function text(value: string, x: number, y: number, size: number, color: L.Color, align: L.TextAlign?)
+        local position = assert((L.Math.vec2(left + x, top + y)))
+        L.Draw.text(value, position, color, {size = size, align = align or "left"})
+    end
+
+    local recent = if frame.time < untilTime then loss else nil
+    box(0, 6, 396, 224, shadow, 20)
+    box(0, 0, 396, 224, shell, 20)
+    box(8, 52, 380, 164, glass, 14)
+    box(25, 23, 22, 7, ink, 2)
+    box(32.5, 15.5, 7, 22, ink, 2)
+    text("PULSE", 59, 15, 23, ink)
+    if recent then
+        box(248, 10, 124, 32, warning, 8)
+        text(string.format("-%d HP", recent), 310, 17, 18, white, "center")
+    else
+        text("PLAYER STATUS", 368, 18, 16, ink, "right")
+    end
+
+    text("HEALTH", 28, 76, 17, muted)
+    text(vitals and reading(vitals.health, vitals.maxHealth) or "--", 368, 66, 29, white, "right")
+    box(28, 108, 340, 16, vitals and rail or disabled, 4)
+    local fraction: number?
+    if vitals and vitals.maxHealth > 0 and vitals.health > 0 then
+        fraction = L.Math.clamp(vitals.health / vitals.maxHealth, 0, 1)
+    end
+    if vitals and fraction then
+        local width = 340 * fraction
+        local color = fraction <= 0.25 and coral or (fraction <= 0.5 and amber or mint)
+        if recent then
+            local damage = math.min(340 - width, 340 * recent / vitals.maxHealth)
+            if damage > 0 then box(28 + width, 108, damage, 16, lost, math.min(4, damage / 2)) end
+        end
+        box(28, 108, width, 16, color, math.min(4, width / 2))
+    end
+
+    text("WANTED", 28, 148, 17, muted)
+    text(pursuit and reading(pursuit.level, pursuit.maximum) or "--", 368, 143, 23, white, "right")
+    -- Each segment is one level. A zero maximum leaves all six slots disabled.
+    for i = 1, 6 do
+        local color = disabled
+        if pursuit and i <= pursuit.maximum then
+            color = i <= pursuit.level and amber or rail
+        end
+        box(28 + (i - 1) * 58, 180, 50, 16, color, 4)
+    end
+end)
+```
+
+## examples/pulse/manifest.json
+
+```json
+{
+  "id": "org.example.pulse",
+  "name": "Pulse",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.luau",
+  "description": "A compact player status display with health loss, six wanted segments and explicit gaps for missing readings.",
+  "permissions": ["player.read", "graphics.draw"]
+}
+```
+
+## examples/dial/main.luau
+
+```luau
+-- Controls v1. L1 + R1 + Square requests SDK focus. The game still sees input.
+-- D-pad Left/Right previews a swatch. Cross applies it to this HUD only.
+-- Circle, a lost connection or ten idle seconds discard the preview.
+local L = require("@leonida/sdk")
+if not L.SDK.supports("Input.focus") or not L.SDK.supports("Input.focused") then return end
+
+local function paletteColor(hex)
+    local color = L.Color.hex(hex)
+    assert(color, "Invalid palette color")
+    return color
+end
+
+local function makeSwatch(name, hex)
+    return {name = name, hex = hex, color = paletteColor(hex)}
+end
+
+local swatches = {
+    makeSwatch("Mint",    "#63F1C4"),
+    makeSwatch("Glacier", "#70BBFF"),
+    makeSwatch("Orchid",  "#CF96FF"),
+    makeSwatch("Ember",   "#FF8067"),
+    makeSwatch("Honey",   "#FFD264")
+}
+local ink = paletteColor("#14182AFB")
+local shadow = paletteColor("#07071761")
+local white = paletteColor("#F7F9FF")
+local muted = paletteColor("#BAC4DC")
+local track = paletteColor("#3C455E")
+local timeout = 10000
+local applied, preview = 1, 1
+local pending
+local focus
+local deadline = 0
+local connected = false
+
+local function granted()
+    return L.SDK.has("graphics.draw") and L.SDK.has("input.read") and L.SDK.has("input.focus")
+end
+
+local function fits(area)
+    return area.width >= 468 and area.height >= 280
+end
+
+local function requestFocus()
+    local task, err = L.Input.focus()
+    if err then L.Debug.warn(err.code) else pending = task end
+end
+
+local function close()
+    if focus then L.Lease.release(focus) end
+    focus, deadline, preview = nil, 0, applied
+end
+
+local function collect(task, now)
+    assert(type(now) == "number")
+    local state, err = L.Task.status(task)
+    if err then
+        pending = nil
+        L.Debug.warn(err.code)
+        return
+    end
+    if state == "pending" then return end
+    local lease, failure = L.Task.result(task)
+    pending = nil
+    if failure then
+        if failure.code ~= "CANCELLED" and failure.code ~= "DENIED" then L.Debug.warn(failure.code) end
+        return
+    end
+    if not lease then return end
+    focus, deadline, preview = lease, now + timeout, applied
+end
+
+L.Events.onTick(function(tick)
+    connected = granted() and L.Input.available()
+    -- Do not keep exclusive input if the palette no longer fits the screen.
+    if connected then
+        local area = L.Graphics.safeArea()
+        if area and not fits(area) then connected = false end
+    end
+    -- Consume a terminal result even if permission changed during the request.
+    if pending then
+        if not connected then L.Task.cancel(pending) end
+        collect(pending, tick.time)
+    end
+    if not connected or tick.delta == 0 then
+        close()
+        return
+    end
+
+    if focus then
+        if not L.Lease.active(focus) or not L.Input.focused() or tick.time >= deadline then
+            close()
+        elseif L.Input.pressed("circle") then
+            close()
+        elseif L.Input.pressed("cross") then
+            applied = preview
+            close()
+        else
+            local left, right = L.Input.pressed("dpadLeft"), L.Input.pressed("dpadRight")
+            if left ~= right then
+                preview = (preview - 1 + (right and 1 or -1)) % #swatches + 1
+                deadline = tick.time + timeout
+            end
+        end
+    elseif not pending and L.Input.held("l1") and L.Input.held("r1") and L.Input.pressed("square") then
+        requestFocus()
+    end
+end)
+
+L.Events.onStop(function()
+    if pending then L.Task.cancel(pending) end
+    close()
+end)
+
+L.Events.onDraw(function(frame)
+    if not connected or not granted() then return end
+    local area, err = L.Graphics.safeArea()
+    if err or not area or not fits(area) then return end
+    local expires = focus and L.Lease.active(focus) and deadline
+    local w, h = expires and 468 or 396, expires and 246 or 60
+    local x, y = area.x + (area.width - w) / 2, area.y + 24
+    local function point(dx, dy)
+        assert(type(dx) == "number" and type(dy) == "number")
+        local position = L.Math.vec2(x + dx, y + dy)
+        return assert(position)
+    end
+    local function box(dx, dy, width, height, color, radius)
+        assert(type(dx) == "number" and type(dy) == "number")
+        local rect = L.Math.rect(x + dx, y + dy, width, height)
+        if rect then L.Draw.rect(rect, color, radius) end
+    end
+
+    box(0, 7, w, h, shadow, 18)
+    box(0, 0, w, h, ink, 18)
+    if not expires then
+        local chosen = swatches[applied]
+        box(18, 16, 28, 28, chosen.color, 8)
+        L.Draw.text("DIAL / " .. chosen.name, point(60, 21), chosen.color, {size = 18, align = "left"})
+        L.Draw.text(pending and "REQUESTING" or "L1 + R1 + SQUARE", point(378, 22), muted, {size = 16, align = "right"})
+        return
+    end
+
+    local chosen = swatches[preview]
+    L.Draw.text("DIAL  /  HUD ACCENT", point(24, 21), white, {size = 18, align = "left"})
+    L.Draw.text(string.format("%02d / %02d", preview, #swatches), point(444, 21), muted, {size = 18, align = "right"})
+    for i, swatch in ipairs(swatches) do
+        local dx = 24 + (i - 1) * 86
+        if i == preview then box(dx - 4, 58, 84, 72, white, 15) end
+        box(dx, 62, 76, 64, swatch.color, 11)
+        if i == preview then
+            L.Draw.circle(point(dx + 38, 94), 11, ink)
+            L.Draw.circle(point(dx + 38, 94), 5, swatch.color)
+        end
+    end
+    L.Draw.text(chosen.name, point(24, 144), chosen.color, {size = 30, align = "left"})
+    L.Draw.text(chosen.hex, point(444, 150), white, {size = 21, align = "right"})
+    L.Draw.text("Left / Right    Cross Apply    Circle Cancel", point(234, 195), muted, {size = 15, align = "center"})
+    local remaining = math.max(0, math.min(1, (expires - frame.time) / timeout))
+    box(24, 225, 420, 4, track, 2)
+    if remaining > 0 then
+        local length = 420 * remaining
+        box(24, 225, length, 4, chosen.color, math.min(2, length / 2))
+    end
+end)
+```
+
+## examples/dial/manifest.json
+
+```json
+{
+  "id": "org.example.dial",
+  "name": "Dial",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.luau",
+  "description": "Choose the accent of this HUD for the session. L1 + R1 + Square opens the palette. D-pad Left or Right previews a color, Cross applies it and Circle cancels.",
+  "permissions": ["graphics.draw", "input.focus", "input.read"]
+}
+```
+
+## examples/studio/main.luau
+
+```luau
+-- Controls v1. All settings belong to this HUD and last until the mod stops.
+-- R1 + L3 opens the panel. Game controls remain active.
+local L = require("@leonida/sdk")
+if not (L.SDK.supports("Input.focus") and L.SDK.supports("Input.focused")) then return end
+
+local function color(hex: string): L.Color
+    local c = L.Color.hex(hex)
+    return assert(c)
+end
+
+local accents = {
+    {name = "Aqua", ink = color("#68EAD6")},
+    {name = "Amber", ink = color("#FFB75E")},
+    {name = "Iris", ink = color("#BAA3FF")},
+    {name = "Rose", ink = color("#FF899C")}
+}
+local paper, muted = color("#F3F7FF"), color("#B0BDD5")
+local night, line, rail = color("#101827"), color("#2A3952"), color("#536581")
+local function defaults()
+    return {accent = 1, opacity = 80, clock = true}
+end
+
+local saved, draft = defaults(), defaults()
+local page, row = "Display", 1
+local lease: L.Lease? = nil
+local pending: L.Task<L.Lease>? = nil
+local deadline, elapsed = 0, 0
+local visible = false
+local idle = 30000
+
+local function permitted()
+    return L.SDK.has("graphics.draw") and L.SDK.has("input.read") and L.SDK.has("input.focus")
+end
+
+local function close()
+    if lease then L.Lease.release(lease) end
+    lease, deadline = nil, 0
+    page, row = "Display", 1
+    draft = {accent = saved.accent, opacity = saved.opacity, clock = saved.clock}
+end
+
+local function collect(now: number)
+    if not pending or L.Task.status(pending) == "pending" then return end
+    local result, failure = L.Task.result(pending)
+    pending = nil
+    if result then
+        lease, deadline = result, now + idle
+    elseif failure and failure.code ~= "CANCELLED" and failure.code ~= "DENIED" then
+        L.Debug.warn(failure.code)
+    end
+end
+
+local function selectRow()
+    if page == "Display" then
+        if row == 1 then
+            page = "Appearance"
+        elseif row == 2 then
+            saved = draft
+            close()
+        else
+            draft = defaults()
+            row = 1
+        end
+    elseif row == 3 then
+        draft.clock = not draft.clock
+    elseif row == 1 then
+        draft.accent = draft.accent % #accents + 1
+    end
+end
+
+L.Events.onTick(function(tick)
+    elapsed = elapsed + math.floor(tick.delta * 1000 + 0.5)
+    local area = L.SDK.has("graphics.draw") and L.Graphics.safeArea()
+    visible = permitted() and L.Input.available() and area and area.width >= 624 and area.height >= 464 or false
+    if pending and not visible then L.Task.cancel(pending) end
+    collect(tick.time)
+    if not visible or tick.delta == 0 then
+        close()
+        return
+    end
+    if not lease then
+        if not pending and L.Input.held("r1") and not L.Input.held("l1") and L.Input.pressed("l3") then
+            local task, err = L.Input.focus()
+            pending = task
+            if err then L.Debug.warn(err.code) end
+        end
+        return
+    end
+    if not L.Lease.active(lease) or not L.Input.focused() or tick.time >= deadline then
+        close()
+        return
+    end
+
+    local up = L.Input.repeatPressed("dpadUp", 400, 140)
+    local down = L.Input.repeatPressed("dpadDown", 400, 140)
+    local left = L.Input.repeatPressed("dpadLeft", 400, 140)
+    local right = L.Input.repeatPressed("dpadRight", 400, 140)
+    if L.Input.pressed("circle") then
+        if page == "Display" then close() else page, row = "Display", 1 end
+    elseif L.Input.pressed("cross") then
+        selectRow()
+    elseif up ~= down then
+        row = (row - 1 + (down and 1 or -1)) % 3 + 1
+    elseif left ~= right and page == "Appearance" then
+        local direction = right and 1 or -1
+        if row == 1 then
+            draft.accent = (draft.accent - 1 + direction) % #accents + 1
+        elseif row == 2 then
+            draft.opacity = math.max(40, math.min(100, draft.opacity + direction * 10))
+        else
+            draft.clock = right == true
+        end
+    else
+        return
+    end
+    if lease then deadline = tick.time + idle end
+end)
+
+L.Events.onStop(function()
+    if pending then L.Task.cancel(pending) end
+    close()
+end)
+
+L.Events.onDraw(function(frame)
+    if not visible or not permitted() then return end
+    local area = L.Graphics.safeArea()
+    if not area or area.width < 624 or area.height < 464 then return end
+    -- Leave room for status bars in the upper left.
+    local x, y = area.x + 24, area.y + math.min(100, area.height - 440)
+    local function point(dx: number, dy: number): L.Vec2
+        local v = L.Math.vec2(x + dx, y + dy)
+        return assert(v)
+    end
+    local function box(dx: number, dy: number, w: number, h: number, c: L.Color, r: number)
+        local rect = L.Math.rect(x + dx, y + dy, w, h)
+        if rect then L.Draw.rect(rect, c, r) end
+    end
+    local function label(s: string, dx: number, dy: number, size: number, c: L.Color)
+        L.Draw.text(s, point(dx, dy), c, {size = size})
+    end
+    local open = lease and L.Lease.active(lease)
+    local settings = open and draft or saved
+    local accent = accents[settings.accent]
+    local tint = accent.ink
+    local alpha = math.floor(255 * settings.opacity / 100 + 0.5)
+    local backing = L.Color.rgba(13, 21, 37, alpha)
+    if not backing then return end
+    local seconds = math.floor(elapsed / 1000)
+    local clock = string.format("%02d:%02d", math.floor(seconds / 60), seconds % 60)
+
+    -- The compact strip doubles as a live preview while editing.
+    box(0, 0, 576, 70, backing, 16)
+    box(22, 29, 6, 14, tint, 3)
+    box(33, 20, 6, 32, tint, 3)
+    box(44, 25, 6, 22, tint, 3)
+    label("STUDIO", 66, 20, 24, paper)
+    label(accent.name, 181, 23, 19, tint)
+    label(settings.opacity .. "%", 280, 23, 19, paper)
+    if settings.clock then label(clock, 353, 23, 19, paper) end
+    label(open and "PREVIEW" or (pending and "WAIT" or "R1 + L3"), 467, 24, 17, muted)
+    if not open then return end
+
+    box(0, 80, 576, 334, night, 20)
+    label(page, 26, 100, 30, paper)
+    label("0" .. row .. " / 03", 470, 107, 18, muted)
+    local custom = page == "Appearance"
+    local names: {string} = custom and {"Accent", "Opacity", "Show clock"} or {"Appearance", "Apply", "Reset preview"}
+    for i, name in ipairs(names) do
+        local top = 151 + (i - 1) * 62
+        if row == i then
+            box(16, top, 544, 56, line, 12)
+            box(16, top + 12, 4, 32, tint, 2)
+        end
+        label(name, 37, top + 14, 22, row == i and paper or muted)
+    end
+    if custom then
+        for i, option in ipairs(accents) do
+            local center = 392 + (i - 1) * 45
+            if i == draft.accent then L.Draw.circle(point(center, 179), 18, paper) end
+            L.Draw.circle(point(center, 179), 13, option.ink)
+        end
+        local length = 200 * draft.opacity / 100
+        box(260, 237, 200, 8, rail, 4)
+        box(260, 237, length, 8, tint, 4)
+        L.Draw.circle(point(260 + length, 241), 10, paper)
+        label(draft.opacity .. "%", 484, 228, 20, tint)
+        label(draft.clock and "ON" or "OFF", 403, 290, 20, paper)
+        box(479, 288, 56, 30, draft.clock and tint or rail, 15)
+        L.Draw.circle(point(draft.clock and 520 or 494, 303), 10, night)
+    else
+        label("Edit", 470, 165, 21, tint)
+        label("Session", 445, 227, 21, muted)
+        label("Defaults", 438, 289, 21, muted)
+    end
+    box(24, 349, 528, 2, line, 1)
+    local fraction = math.min(1, (deadline - frame.time) / idle)
+    if fraction > 0 then box(24, 349, 528 * fraction, 2, tint, 0) end
+    label(custom and "Left/Right   Edit     X   Select     O   Back"
+        or "Up/Down   Move     X   Select     O   Cancel", 26, 368, 17, muted)
+end)
+```
+
+## examples/studio/manifest.json
+
+```json
+{
+  "id": "org.example.studio",
+  "name": "Studio",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.luau",
+  "description": "Customize a session clock. R1 + L3 opens Display. Preview changes in Appearance, then apply or cancel.",
+  "permissions": ["graphics.draw", "input.focus", "input.read"]
+}
+```
+
+## examples/vector/main.luau
+
+```luau
+-- Analog v1. Read the routed controller without requesting focus.
+local L = require("@leonida/sdk")
+if not L.SDK.supports("Input.stick") or not L.SDK.supports("Input.trigger") then return end
+
+local width, height = 384, 270
+local deadZone = 0.10
+
+local function hex(code: string): L.Color
+    local color, err = L.Color.hex(code)
+    assert(color, err and err.message)
+    return color
+end
+
+local function point(x: number, y: number): L.Vec2
+    local value, err = L.Math.vec2(x, y)
+    assert(value, err and err.message)
+    return value
+end
+
+local function rect(x: number, y: number, w: number, h: number): L.Rect
+    local value, err = L.Math.rect(x, y, w, h)
+    assert(value, err and err.message)
+    return value
+end
+
+local rim = hex("#586984")
+local panel = hex("#121B2BFA")
+local well = hex("#0A111F")
+local grid = hex("#354660")
+local white = hex("#F3F7FF")
+local muted = hex("#B1BFD6")
+local aqua = hex("#58E7DA")
+local gold = hex("#FFBD69")
+local sample: {left: L.Vec2, right: L.Vec2, l2: number, r2: number}? = nil
+
+local function enabled()
+    return L.SDK.has("graphics.draw") and L.SDK.has("input.read")
+end
+
+L.Events.onTick(function()
+    -- Publish both sides together. A lost controller must not leave a frozen reading.
+    sample = nil
+    if not enabled() or not L.Input.available() then return end
+    local left, leftError = L.Input.stick("left", deadZone)
+    local right, rightError = L.Input.stick("right", deadZone)
+    local l2, l2Error = L.Input.trigger("l2")
+    local r2, r2Error = L.Input.trigger("r2")
+    if leftError or rightError or l2Error or r2Error then return end
+    if not left or not right or l2 == nil or r2 == nil then return end
+    sample = {left = left, right = right, l2 = l2, r2 = r2}
+end)
+
+local function label(value: string, x: number, y: number, color: L.Color, size: number, align: L.TextAlign?)
+    L.Draw.text(value, point(x, y), color, {size = size, align = align or "left"})
+end
+
+local function scope(x: number, y: number, stick: L.Vec2, trigger: number, name: string, accent: L.Color)
+    local center = point(x, y)
+    L.Draw.circle(center, 62, grid)
+    L.Draw.circle(center, 60, well)
+    L.Draw.rect(rect(x - 50, y - 1, 100, 2), grid)
+    L.Draw.rect(rect(x - 1, y - 50, 2, 100), grid)
+
+    -- Input.stick already rescales the radial range. Positive Y points down.
+    local marker = point(x + 50 * stick.x, y + 50 * stick.y)
+    L.Draw.circle(marker, 9, accent)
+    L.Draw.circle(marker, 3, well)
+
+    label(name, x - 72, y + 83, accent, 20)
+    label(string.format("%d%%", math.floor(100 * trigger + 0.5)), x + 72, y + 83, white, 20, "right")
+    L.Draw.rect(rect(x - 72, y + 118, 144, 10), grid, 5)
+    -- Only the label is rounded. Even very short travel keeps a valid corner radius.
+    if trigger > 0 then
+        local fill = 144 * trigger
+        L.Draw.rect(rect(x - 72, y + 118, fill, 10), accent, math.min(5, fill / 2))
+    end
+end
+
+L.Events.onDraw(function()
+    if not sample or not enabled() then return end
+    local safe, err = L.Graphics.safeArea()
+    if err or not safe or safe.width < width + 32 or safe.height < height + 32 then return end
+    local x, y = safe.x + 16, safe.y + safe.height - height - 16
+    L.Draw.rect(rect(x, y, width, height), rim, 20)
+    L.Draw.rect(rect(x + 2, y + 2, width - 4, height - 4), panel, 18)
+    label("VECTOR", x + 32, y + 17, white, 20)
+    label("10% DEAD ZONE", x + width - 32, y + 19, muted, 16, "right")
+    L.Draw.rect(rect(x + 191, y + 58, 2, 188), grid)
+    scope(x + 104, y + 118, sample.left, sample.l2, "L2", aqua)
+    scope(x + 280, y + 118, sample.right, sample.r2, "R2", gold)
+end)
+```
+
+## examples/vector/manifest.json
+
+```json
+{
+  "id": "org.example.vector",
+  "name": "Vector",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.luau",
+  "description": "Two stick displays with a 10% radial dead zone and continuous L2 and R2 travel meters.",
+  "permissions": ["graphics.draw", "input.read"]
+}
+```
+
+## examples/gauge/main.luau
+
+```luau
+-- Canvas v5. The needle and the illuminated track share one angle in degrees.
+local L = require("@leonida/sdk")
+if not L.SDK.supports("Draw.arc") or not L.SDK.supports("Draw.polygon") then return end
+
+local function hex(value: string): L.Color
+    local color = L.Color.hex(value)
+    return assert(color, "Invalid palette color")
+end
+
+local start, travel, limit = 135, 270, 240
+local rim = hex("#59738A")
+local face = hex("#091626FA")
+local track = hex("#2A4054")
+local scale = hex("#BDD1E5")
+local white = hex("#F6FAFF")
+local mint = hex("#52EED1")
+local amber = hex("#FFAA49")
+local kmh: number? = nil
+
+local function enabled()
+    return L.SDK.has("graphics.draw") and L.SDK.has("player.read") and L.SDK.has("vehicle.read")
+end
+
+L.Events.onTick(function()
+    kmh = nil
+    if not enabled() then return end
+    local vehicle, err = L.Player.vehicle()
+    if err or not vehicle then return end
+    local speed, speedError = L.Vehicle.speed(vehicle)
+    if speedError or speed == nil then return end
+    kmh = speed * 3.6
+end)
+
+local function point(x: number, y: number): L.Vec2
+    return assert((L.Math.vec2(x, y)))
+end
+
+local function label(value: string, x: number, y: number, color: L.Color, size: number)
+    L.Draw.text(value, point(x, y), color, {size = size, align = "center"})
+end
+
+-- Positive Y points down. A positive angle turns clockwise from three o'clock.
+local function direction(degrees: number)
+    local radians = degrees * math.pi / 180
+    return math.cos(radians), math.sin(radians)
+end
+
+L.Events.onDraw(function()
+    local speed = kmh
+    if speed == nil or not enabled() then return end
+    local safe, err = L.Graphics.safeArea()
+    if err or not safe or safe.width < 352 or safe.height < 352 then return end
+    local x, y = safe.x + safe.width - 176, safe.y + safe.height - 176
+    local center = point(x, y)
+    local sweep = travel * math.min(speed / limit, 1)
+    local accent = speed > limit and amber or mint
+
+    L.Draw.circle(center, 156, rim)
+    L.Draw.circle(center, 154, face)
+    L.Draw.arc(center, 138, start, travel, track, 12)
+    if sweep > 0 then L.Draw.arc(center, 138, start, sweep, accent, 12) end
+
+    -- One tick every 20 km/h. Only the longer marks carry numbers.
+    for i = 0, 12 do
+        local dx, dy = direction(start + travel * i / 12)
+        local major = i % 3 == 0
+        local inner = major and 114 or 121
+        local a = point(x + dx * inner, y + dy * inner)
+        local b = point(x + dx * 127, y + dy * 127)
+        L.Draw.line(a, b, major and white or scale, major and 4 or 2)
+        if major then
+            label(tostring(i * 20), x + dx * 91, y + dy * 91 - 10, scale, 16)
+        end
+    end
+
+    -- A short triangular pointer leaves the digital readout clear at every speed.
+    local dx, dy = direction(start + sweep)
+    local bx, by = x + dx * 110, y + dy * 110
+    L.Draw.polygon({
+        point(x + dx * 149, y + dy * 149),
+        point(bx - dy * 10, by + dx * 10),
+        point(bx + dy * 10, by - dx * 10)
+    }, amber)
+
+    label(tostring(math.floor(speed + 0.5)), x, y - 42, white, 62)
+    label("km/h", x, y + 28, accent, 20)
+    label("GAUGE", x, y + 96, scale, 16)
+end)
+```
+
+## examples/gauge/manifest.json
+
+```json
+{
+  "id": "org.example.gauge",
+  "name": "Gauge",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.luau",
+  "description": "A circular speedometer with a 240 km/h dial and a digital readout that keeps counting beyond the scale.",
+  "permissions": ["player.read", "vehicle.read", "graphics.draw"]
+}
+```
+
+## examples/rider/main.lua
+
+```lua
+-- Rider v1. The vehicle, seat and ragdoll state are independent observations.
+local L = require("@leonida/sdk")
+if not L.SDK.supports("Player.seat") or not L.SDK.supports("Ped.seat")
+    or not L.SDK.supports("Ped.isRagdoll") then return end
+
+local shadow = L.Color.hex("#07091466")
+local ink = L.Color.hex("#15192D")
+local rim = L.Color.hex("#414960")
+local white = L.Color.hex("#FCFCFF")
+local grey = L.Color.hex("#B6BFD5")
+local mint = L.Color.hex("#78E9B7")
+local yellow = L.Color.hex("#FFCF5A")
+local lilac = L.Color.hex("#BEABFF")
+local coral = L.Color.hex("#FF8573")
+local sample
+
+local function enabled()
+    return L.SDK.has("graphics.draw") and L.SDK.has("player.read") and L.SDK.has("ped.read")
+end
+
+L.Events.onTick(function()
+    -- Build a fresh card. Never carry a seat or a fall over to the next character.
+    sample = nil
+    if not enabled() then return end
+    local ped, pedError = L.Player.ped()
+    if pedError or not ped then return end
+    local vehicle, vehicleError = L.Player.vehicle()
+    if vehicleError then return end
+
+    local role, accent = "ON FOOT", mint
+    if vehicle then
+        local seat, seatError = L.Player.seat()
+        local confirmed, confirmationError = L.Ped.seat(ped)
+        if seatError or confirmationError or seat == nil or seat ~= confirmed then
+            role, accent = "SEAT UNKNOWN", grey
+        elseif seat == 0 then
+            role, accent = "DRIVER", yellow
+        else
+            role, accent = "PASSENGER " .. tostring(seat), lilac
+        end
+    end
+
+    local falling, err = L.Ped.isRagdoll(ped)
+    if err and err.code ~= "NOT_READY" then return end
+    local status, light = "RAGDOLL --", grey
+    if not err and falling == true then
+        status, light = "RAGDOLL ON", coral
+    elseif not err and falling == false then
+        status, light = "RAGDOLL OFF", mint
+    end
+    sample = {role = role, accent = accent, status = status, light = light}
+end)
+
+L.Events.onDraw(function()
+    if not sample or not enabled() then return end
+    local area, err = L.Graphics.safeArea()
+    if err or not area or area.width < 404 or area.height < 162 then return end
+    local left, top = area.x + 18, area.y + 18
+    local function point(x, y)
+        return L.Math.vec2(left + x, top + y)
+    end
+    local function box(x, y, w, h, color, radius)
+        L.Draw.rect(L.Math.rect(left + x, top + y, w, h), color, radius)
+    end
+    local function stroke(x1, y1, x2, y2, width)
+        L.Draw.line(point(x1, y1), point(x2, y2), ink, width)
+    end
+
+    box(0, 6, 368, 120, shadow, 20)
+    box(0, 0, 368, 120, rim, 20)
+    box(2, 2, 364, 116, ink, 18)
+    box(14, 14, 92, 92, sample.accent, 13)
+
+    -- Transit pictograms show the travel role even when the physics sample is missing.
+    if sample.role == "ON FOOT" then
+        box(39, 43, 16, 29, ink, 8)
+        box(39, 76, 16, 10, ink, 5)
+        box(65, 29, 16, 29, ink, 8)
+        box(65, 62, 16, 10, ink, 5)
+    elseif sample.role == "DRIVER" then
+        L.Draw.circle(point(60, 60), 29, ink)
+        L.Draw.circle(point(60, 60), 22, yellow)
+        stroke(36, 55, 84, 55, 7)
+        stroke(60, 55, 60, 85, 7)
+        L.Draw.circle(point(60, 59), 10, ink)
+    elseif sample.role == "SEAT UNKNOWN" then
+        for x = 40, 80, 20 do L.Draw.circle(point(x, 60), 6, ink) end
+    else
+        L.Draw.circle(point(47, 37), 9, ink)
+        stroke(46, 50, 53, 69, 13)
+        stroke(47, 67, 77, 67, 12)
+        stroke(72, 65, 83, 87, 10)
+        stroke(31, 51, 41, 82, 5)
+        stroke(39, 81, 65, 81, 5)
+    end
+
+    L.Draw.text("RIDER", point(126, 16), sample.accent, {size = 16})
+    box(193, 24, 152, 2, rim, 1)
+    L.Draw.circle(point(345, 25), 4, sample.accent)
+    L.Draw.text(sample.role, point(125, 40), white, {size = 29})
+    L.Draw.circle(point(132, 93), 6, sample.light)
+    L.Draw.text(sample.status, point(149, 82), sample.light, {size = 17})
+end)
+```
+
+## examples/rider/manifest.json
+
+```json
+{
+  "id": "org.example.rider",
+  "name": "Rider",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.lua",
+  "description": "A compact travel card for the local character with independent seat and ragdoll readings.",
+  "permissions": ["player.read", "ped.read", "graphics.draw"]
+}
+```
+
+## examples/compass/main.lua
+
+```lua
+-- Canvas v6. All directions refer to the left stick in screen space.
+local L = require("@leonida/sdk")
+if not L.SDK.supports("Input.stick") or not L.SDK.supports("Draw.rotate") then return end
+
+local rim = L.Color.hex("#485470")
+local panel = L.Color.hex("#111A2CFB")
+local face = L.Color.hex("#080F1D")
+local scale = L.Color.hex("#344560")
+local muted = L.Color.hex("#A8BBD3")
+local white = L.Color.hex("#F3F8FF")
+local mint = L.Color.hex("#66F4D6")
+local jade = L.Color.hex("#1BAF9E")
+local ember = L.Color.hex("#FF9668")
+local rust = L.Color.hex("#BF5941")
+local atan2 = math.atan2 or math.atan
+local sectors = {"UP", "UP RIGHT", "RIGHT", "DOWN RIGHT", "DOWN", "DOWN LEFT", "LEFT", "UP LEFT"}
+local sample
+
+local function enabled()
+    return L.SDK.has("graphics.draw") and L.SDK.has("input.read")
+end
+
+L.Events.onTick(function()
+    sample = nil
+    if not enabled() then return end
+    -- A disconnected or temporarily unavailable controller has no measured travel.
+    if not L.Input.available() then
+        sample = {name = "NO INPUT", value = "--", color = ember}
+        return
+    end
+    local stick, err = L.Input.stick("left", 0.10)
+    if err or not stick then return end
+    local length = math.min(1, math.sqrt(stick.x * stick.x + stick.y * stick.y))
+    if length == 0 then
+        sample = {name = "CENTERED", value = "0%", color = muted}
+        return
+    end
+
+    -- Screen Y grows downward. Up is zero degrees and right is 90.
+    -- Only the caption snaps to a sector. The needle tracks the exact angle.
+    local angle = math.deg(atan2(stick.x, -stick.y)) % 360
+    local sector = math.floor((angle + 22.5) / 45) % 8 + 1
+    sample = {
+        angle = angle, travel = length, name = sectors[sector], color = mint,
+        value = string.format("%d%%", math.floor(length * 100 + 0.5))
+    }
+end)
+
+L.Events.onDraw(function()
+    if not sample or not enabled() then return end
+    local area, err = L.Graphics.safeArea()
+    if err or not area or area.width < 376 or area.height < 440 then return end
+    local x, y = area.x + 20, area.y + area.height - 420
+    local cx, cy = x + 168, y + 190
+    local center = L.Math.vec2(cx, cy)
+    local function point(dx, dy) return L.Math.vec2(cx + dx, cy + dy) end
+
+    L.Draw.rect(L.Math.rect(x, y, 336, 400), rim, 24)
+    L.Draw.rect(L.Math.rect(x + 2, y + 2, 332, 396), panel, 22)
+    L.Draw.circle(center, 142, scale)
+    L.Draw.circle(center, 140, face)
+    for i = 0, 3 do
+        L.Draw.arc(center, 136, i * 90 + 5, 80, scale, 3)
+    end
+    for i = 0, 15 do
+        local angle = i * math.pi / 8
+        local dx, dy = math.cos(angle), math.sin(angle)
+        local major = i % 4 == 0
+        local inner = major and 91 or 98
+        L.Draw.line(point(dx * inner, dy * inner), point(dx * 105, dy * 105),
+            major and white or muted, major and 4 or 2)
+    end
+
+    -- Build the needle upright in two facets per end, then rotate it as a unit.
+    if sample.angle ~= nil then
+        local _, pushError = L.Draw.push()
+        if pushError then return end
+        local _, turnError = L.Draw.rotate(sample.angle, center)
+        if not turnError then
+            local tip, tail = point(0, -85), point(0, 65)
+            local left, right = point(-15, 0), point(15, 0)
+            L.Draw.arc(center, 136, 257, 26, mint, 6)
+            L.Draw.polygon({tip, center, left}, mint)
+            L.Draw.polygon({tip, right, center}, jade)
+            L.Draw.polygon({tail, left, center}, ember)
+            L.Draw.polygon({tail, center, right}, rust)
+            L.Draw.rect(L.Math.rect(cx - 5, cy + 33, 10, 4), face)
+        end
+        L.Draw.pop()
+    end
+    L.Draw.circle(center, 17, panel)
+    L.Draw.circle(center, 12, sample.color)
+    L.Draw.circle(center, 6, face)
+
+    -- The face and its labels stay fixed while the needle turns.
+    local function text(value, dx, dy, size, color, align)
+        L.Draw.text(value, L.Math.vec2(x + dx, y + dy), color, {size = size, align = align})
+    end
+    text("COMPASS", 22, 14, 21, white, "left")
+    text("LEFT STICK", 314, 18, 16, muted, "right")
+    text("U", 168, 58, 18, white, "center")
+    text("R", 289, 179, 18, white, "center")
+    text("D", 168, 300, 18, white, "center")
+    text("L", 47, 179, 18, white, "center")
+    text(sample.name, 22, 343, 22, sample.color, "left")
+    text(sample.value, 314, 343, 22, white, "right")
+    L.Draw.rect(L.Math.rect(x + 22, y + 378, 292, 5), scale, 2)
+    if sample.travel then
+        local width = 292 * sample.travel
+        L.Draw.rect(L.Math.rect(x + 22, y + 378, width, 5), mint, math.min(2, width / 2))
+    end
+end)
+```
+
+## examples/compass/manifest.json
+
+```json
+{
+  "id": "org.example.compass",
+  "name": "Compass",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.lua",
+  "description": "A rotating needle shows left stick direction. The meter shows travel beyond a 10% radial dead zone.",
+  "permissions": ["graphics.draw", "input.read"]
+}
+```
+
+## examples/truce/main.lua
+
+```lua
+-- Pursuit v1. Hold L1 + R1 and tap Triangle to cap new stars or Circle to clear.
+local L = require("@leonida/sdk")
+if not L.SDK.supports("Player.limitWanted") or not L.SDK.supports("Player.clearPursuit") then return end
+
+local ink = L.Color.hex("#101B2B")
+local panel = L.Color.hex("#18273D")
+local dim = L.Color.hex("#344560")
+local muted = L.Color.hex("#ADBED7")
+local paper = L.Color.hex("#F3F7FC")
+local mint = L.Color.hex("#67F2D3")
+local amber = L.Color.hex("#FFB465")
+local job, action, cap, status
+local notice, untilTime = "", 0
+
+local function message(value, now)
+    notice, untilTime = value, now + 1200
+end
+
+local function reset()
+    if job then L.Task.cancel(job) end
+    if cap then L.Lease.release(cap) end
+    job, action, cap = nil, nil, nil
+end
+
+local function finish(now)
+    if not job or L.Task.status(job) == "pending" then return end
+    local result, err = L.Task.result(job)
+    if err then message(err.code, now)
+    elseif action == "CAP" then cap = result
+    elseif result then message("CLEARED", now) end
+    job, action = nil, nil
+end
+
+L.Events.onTick(function(tick)
+    finish(tick.time)
+    status = nil
+    if cap and not L.Lease.active(cap) then cap = nil end
+    if not L.SDK.has("graphics.draw") or not L.SDK.has("player.read") then
+        reset()
+        return
+    end
+    local state, err = L.Player.pursuit()
+    if not err then status = state end
+    if not L.SDK.has("player.wanted") or not L.SDK.has("input.read") or not L.Input.available() then
+        reset()
+        message("UNAVAILABLE", tick.time)
+        return
+    end
+    if not (L.Input.held("l1") and L.Input.held("r1")) then return end
+    local toggle, clear = L.Input.pressed("triangle"), L.Input.pressed("circle")
+    if toggle == clear or job then return end
+    notice, untilTime = "", 0
+    if toggle and cap then
+        L.Lease.release(cap)
+        cap = nil
+        message("RELEASED", tick.time)
+        return
+    end
+    if not status then message("NO READING", tick.time) return end
+    local operation = toggle and "CAP" or "CLEAR"
+    local task, problem
+    if toggle then task, problem = L.Player.limitWanted(0)
+    else task, problem = L.Player.clearPursuit() end
+    if problem then message(problem.code, tick.time)
+    elseif task then job, action = task, operation end
+end)
+
+L.Events.onDraw(function(frame)
+    if not L.SDK.has("graphics.draw") or not L.SDK.has("player.read") then return end
+    local area = L.Graphics.safeArea()
+    if not area or area.width < 468 or area.height < 210 then return end
+    local x, y = area.x + area.width - 448, area.y + 20
+    local function fill(dx, dy, width, height, radius, color)
+        L.Draw.rect(L.Math.rect(x + dx, y + dy, width, height), color, radius)
+    end
+    local function label(text, dx, dy, size, color, align)
+        L.Draw.text(text, L.Math.vec2(x + dx, y + dy), color, {size = size, align = align or "left"})
+    end
+    local active = cap and L.Lease.active(cap)
+    local mode = active and "CAP ON" or "CAP OFF"
+    if action then mode = action .. " PENDING"
+    elseif frame.time < untilTime then mode = notice end
+    fill(0, 0, 428, 170, 20, ink)
+    fill(16, 54, 396, 68, 12, panel)
+    label("TRUCE", 22, 14, 23, paper)
+    label(mode, 406, 16, 18, active and mint or muted, "right")
+    label("WANTED", 30, 66, 15, muted)
+    label(status and tostring(status.level) or "--", 30, 83, 24, paper)
+    label("LIMIT", 398, 66, 15, muted, "right")
+    label(status and tostring(status.maximum) or "--", 398, 83, 24, mint, "right")
+    for i = 1, 6 do
+        local dx = 119 + (i - 1) * 33
+        fill(dx, 75, 25, 20, 5, status and status.level >= i and amber or dim)
+        fill(dx, 100, 25, 4, 2, status and status.maximum >= i and mint or dim)
+    end
+    label("L1 + R1", 22, 136, 16, paper)
+    label("TRIANGLE   CAP", 125, 136, 16, muted)
+    label("CIRCLE   CLEAR", 406, 136, 16, muted, "right")
+end)
+
+L.Events.onStop(reset)
+```
+
+## examples/truce/manifest.json
+
+```json
+{
+  "id": "org.example.truce",
+  "name": "Truce",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.lua",
+  "description": "Toggle a temporary cap on new stars and separately request an end to an ordinary pursuit.",
+  "permissions": ["graphics.draw", "input.read", "player.read", "player.wanted"]
+}
+```

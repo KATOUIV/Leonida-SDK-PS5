@@ -1,0 +1,10 @@
+{
+  "id": "org.example.stopwatch",
+  "name": "Time Trial Stopwatch",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.luau",
+  "description": "Time a run in active play. Hold L1 and R1, then press D-pad Right to start or pause and Down to reset.",
+  "permissions": ["graphics.draw", "input.read"]
+}

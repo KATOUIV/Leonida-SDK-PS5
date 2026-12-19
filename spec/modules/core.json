@@ -1,0 +1,76 @@
+{
+  "capabilities": {
+    "storage.read": "Read settings owned by this installed package.",
+    "storage.write": "Persist or remove JSON values in this package's private store."
+  },
+  "types": {
+    "Vec2":{"kind":"record","fields":{"x":"number","y":"number"},"doc":"Finite pair. Drawing uses reference points."},
+    "Vec3":{"kind":"record","fields":{"x":"number","y":"number","z":"number"},"doc":"Finite triple. World positions use metres."},
+    "Rect":{"kind":"record","fields":{"x":"number","y":"number","width":"number","height":"number"},"doc":"Upper left corner and nonnegative dimensions in reference points."},
+    "Color":{"kind":"record","fields":{"r":"integer","g":"integer","b":"integer","a":"integer"},"doc":"Straight RGBA channels, 0 to 255 inclusive."},
+    "Error":{"kind":"record","fields":{"code":"ErrorCode","message":"string","operation":"string","retryable":"boolean"},"doc":"Public error. Branch on code, never parse the message. Operation is a dotted API name."},
+    "ErrorCode":{"kind":"enum","values":["INVALID_ARGUMENT","WRONG_PHASE","UNSUPPORTED","DENIED","NOT_READY","STALE_HANDLE","NOT_FOUND","NOT_OWNED","LIMIT","BUSY","CANCELLED","TIMEOUT","CONFLICT","IO","INTERNAL"],"doc":"Stable machine value. See the profile for recovery."},
+    "Tick":{"kind":"record","fields":{"delta":"number","time":"number","sequence":"integer"},"doc":"Elapsed seconds since last simulation callback, monotonic milliseconds and increasing snapshot number."},
+    "Frame":{"kind":"record","fields":{"delta":"number","time":"number","width":"integer","height":"integer"},"doc":"Elapsed seconds, monotonic milliseconds, width and height in 1080p reference points."},
+    "Lease":{"kind":"handle","doc":"Owned reversible change. Releasing it restores the prior state only if this mod still owns that change."},
+    "Subscription":{"kind":"handle","doc":"An event or timer registration local to this generation."},
+    "Task":{"kind":"handle","doc":"Task<T> represents a pending or retained typed result. Only the creating VM may consume it."},
+    "TaskState":{"kind":"enum","values":["pending","succeeded","failed","cancelled"],"doc":"A terminal state cannot transition again."},
+    "Json":{"kind":"json","doc":"A boolean, finite number, UTF-8 string, dense list or string-keyed object composed of the same values. No null or cycles."},
+    "StartHandler":{"kind":"callback","params":{},"doc":"Called once after successful entry evaluation."},
+    "TickHandler":{"kind":"callback","params":{"tick":"Tick"},"doc":"Called once per new simulation snapshot."},
+    "DrawHandler":{"kind":"callback","params":{"frame":"Frame"},"doc":"Build a fresh display list for the current frame."},
+    "StopHandler":{"kind":"callback","params":{"reason":"string"},"doc":"Best effort. Reason is stopped, reload, fault, session or shutdown."},
+    "TimerHandler":{"kind":"callback","params":{"tick":"Tick"},"doc":"Called in tick phase. Missed intervals coalesce."}
+  },
+  "modules": {
+    "SDK":{"doc":"Public host discovery. A capability and an implemented function are separate checks.","functions":[
+      ["version() -> string","-","start|tick|draw|stop","Get the negotiated SDK version, not the mod version.","-"],
+      ["has(capability:string) -> boolean","-","start|tick|draw","True only for a currently granted capability in the manifest. Unknown names return false.","-"],
+      ["supports(operation:string) -> boolean","-","start|tick|draw","Test a public operation such as Vehicle.speed for host support independently of grants. Unknown names return false.","-"],
+      ["language() -> string","-","start|tick|draw","Return lua or luau for this VM.","-"],
+      ["modId() -> string","-","start|tick|draw|stop","Return this installed package's public manifest ID.","-"]
+    ]},
+    "Events":{"doc":"Ordered registrations. Handlers never yield and do not run concurrently in a VM.","functions":[
+      ["onStart(fn:StartHandler) -> Subscription","-","start","Register during entry evaluation only. Starts in registration order after the entry returns.","CONFLICT"],
+      ["onTick(fn:TickHandler) -> Subscription","-","start","Register a simulation callback. Read input edges here.","-"],
+      ["onDraw(fn:DrawHandler) -> Subscription","-","start","Register a frame callback. Drawing commands still require graphics.draw.","-"],
+      ["onStop(fn:StopHandler) -> Subscription","-","start","Register bounded cleanup in reverse registration order. Never rely on delivery after a fault.","-"],
+      ["off(subscription:Subscription) -> boolean","-","start|tick|stop","Cancel an owned registration. Returns false if already removed. An executing callback finishes once.","NOT_OWNED|STALE_HANDLE"]
+    ]},
+    "Timer":{"doc":"Timers use active simulation time. Never busy-wait in a callback.","functions":[
+      ["now() -> number","-","start|tick|draw|stop","Monotonic session milliseconds at callback entry. Not wall clock time.","-"],
+      ["after(ms:integer, fn:TimerHandler) -> Subscription","-","start|tick","Run once on the first eligible tick after 0 to 86400000 ms. Zero means the next tick.","-"],
+      ["every(ms:integer, fn:TimerHandler) -> Subscription","-","start|tick","Repeat every 1 to 86400000 ms. Late intervals run once. Cancel with Events.off.","-"]
+    ]},
+    "Task":{"doc":"Nonblocking typed requests. A pending request does not imply a successful change.","functions":[
+      ["status(task:Task<T>) -> TaskState","-","tick","Inspect without consuming. The latest 64 completed but unread results are retained per VM.","STALE_HANDLE|NOT_OWNED"],
+      ["result(task:Task<T>) -> T","-","tick","Consume one terminal result exactly once. Pending returns NOT_READY. Terminal errors propagate the originating operation's error.","NOT_READY|STALE_HANDLE|NOT_OWNED|CANCELLED|TIMEOUT"],
+      ["cancel(task:Task<T>) -> boolean","-","tick|stop","Request cancellation before commit. False means completion or commit already won. Observe the terminal state.","STALE_HANDLE|NOT_OWNED"]
+    ]},
+    "Lease":{"doc":"Scoped ownership of a reversible change. Releasing a lease never rolls back another owner's newer change.","functions":[
+      ["active(lease:Lease, issuer:string?) -> boolean","-","tick|draw","Inspect ownership. A released or superseded lease is inactive. An optional case-sensitive issuing module such as Blip must match or the call returns INVALID_ARGUMENT.","NOT_OWNED|STALE_HANDLE"],
+      ["release(lease:Lease, issuer:string?) -> boolean","-","tick|stop","Release once. Repeating returns false. If the optional case-sensitive issuing module such as Blip differs, return INVALID_ARGUMENT without touching the lease.","NOT_OWNED|STALE_HANDLE"]
+    ]},
+    "Storage":{"doc":"Private installed-package settings. A write is durable only after the task succeeds.","functions":[
+      ["get(key:string) -> Json?","storage.read","start|tick","Read a detached copy of the last committed value. Missing returns nil without error.","IO"],
+      ["keys() -> string[]","storage.read","start|tick","List committed keys sorted by ascending ASCII bytes.","IO"],
+      ["set(key:string, value:Json) -> Task<boolean>","storage.write","tick","Atomically replace a value up to 64 KiB. Success returns true. Concurrent writes to the same key are refused.","BUSY|IO"],
+      ["remove(key:string) -> Task<boolean>","storage.write","tick","Atomically remove one key. Result false means it was already absent.","BUSY|IO"]
+    ]},
+    "Debug":{"doc":"Bounded local diagnostics labelled with the mod ID and phase. Never include personal data.","functions":[
+      ["log(message:string) -> void","-","start|tick|draw|stop","Append a UTF-8 message up to 512 bytes. At most ten accepted messages per second across levels.","-"],
+      ["warn(message:string) -> void","-","start|tick|draw|stop","Record a recoverable warning in the same budget.","-"]
+    ]},
+    "Math":{"doc":"Portable finite vector and layout helpers. Inputs are never mutated.","functions":[
+      ["vec2(x:number, y:number) -> Vec2","-","start|tick|draw","Create a finite pair.","-"],
+      ["vec3(x:number, y:number, z:number) -> Vec3","-","start|tick|draw","Create a finite triple.","-"],
+      ["rect(x:number, y:number, width:number, height:number) -> Rect","-","start|tick|draw","Create a rectangle. Dimensions must be nonnegative.","-"],
+      ["clamp(value:number, low:number, high:number) -> number","-","start|tick|draw","Clamp inclusively. Reject low greater than high.","-"],
+      ["lerp(a:number, b:number, t:number) -> number","-","start|tick|draw","Return a + (b - a) * t. Does not clamp t.","-"],
+      ["distance(a:Vec3, b:Vec3) -> number","-","start|tick|draw","Euclidean distance in the input units.","-"],
+      ["normalize(v:Vec3) -> Vec3","-","start|tick|draw","Return a unit vector. Zero length is invalid.","-"],
+      ["dot(a:Vec3, b:Vec3) -> number","-","start|tick|draw","Return the three-component scalar product.","-"]
+    ]}
+  }
+}

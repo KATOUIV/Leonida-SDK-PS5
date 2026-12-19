@@ -1,0 +1,25 @@
+{
+  "grants": ["graphics.draw", "input.read"],
+  "steps": [
+    {"op":"start"},
+    {"op":"tick","time":0,"snapshot":{"input":{"buttons":{}}}},
+    {"op":"draw","time":0,"width":1920,"height":1080},
+
+    {"op":"tick","time":100,"snapshot":{"input":{"buttons":{"l1":true,"r1":true,"dpadRight":true}}}},
+    {"op":"tick","time":200,"snapshot":{"input":{"buttons":{"l1":true,"r1":true,"dpadRight":true}}}},
+    {"op":"tick","time":83550,"snapshot":{"input":{"buttons":{}}}},
+    {"op":"draw","time":83550,"width":1920,"height":1080},
+
+    {"op":"tick","time":83700,"snapshot":{"input":{"buttons":{"l1":true,"r1":true,"dpadRight":true}}}},
+    {"op":"draw","time":83700,"width":1920,"height":1080},
+    {"op":"tick","time":85700,"snapshot":{"input":{"buttons":{}}}},
+    {"op":"draw","time":85700,"width":1920,"height":1080},
+
+    {"op":"tick","time":85800,"snapshot":{"input":{"buttons":{"l1":true,"r1":true,"dpadRight":true}}}},
+    {"op":"tick","time":87200,"snapshot":{"input":{"buttons":{}}}},
+    {"op":"draw","time":87200,"width":1920,"height":1080},
+    {"op":"tick","time":87300,"snapshot":{"input":{"buttons":{"l1":true,"r1":true,"dpadDown":true}}}},
+    {"op":"draw","time":87300,"width":1920,"height":1080},
+    {"op":"stop"}
+  ]
+}

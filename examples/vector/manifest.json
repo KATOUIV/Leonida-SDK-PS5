@@ -1,0 +1,10 @@
+{
+  "id": "org.example.vector",
+  "name": "Vector",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.luau",
+  "description": "Two stick displays with a 10% radial dead zone and continuous L2 and R2 travel meters.",
+  "permissions": ["graphics.draw", "input.read"]
+}

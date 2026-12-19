@@ -1,0 +1,20 @@
+{
+  "steps":[
+    {"op":"start"},
+    {"op":"tick","time":0,"snapshot":{"player":{"id":"local"},"input":{"buttons":{}}}},
+    {"op":"tick","time":50,"snapshot":{"input":{"buttons":{"l1":true,"r1":true,"dpadLeft":true}}}},
+    {"op":"tick","time":100,"snapshot":{"input":{"buttons":{}}}},
+    {"op":"draw","time":100,"width":1920,"height":1080},
+    {"op":"tick","time":2100},
+    {"op":"draw","time":2100,"width":1920,"height":1080},
+    {"op":"tick","time":4100},
+    {"op":"draw","time":4100,"width":1920,"height":1080},
+    {"op":"tick","time":4200,"snapshot":{"input":{"buttons":{"l1":true,"r1":true,"dpadLeft":true}}}},
+    {"op":"tick","time":4300,"snapshot":{"input":{"buttons":{}}}},
+    {"op":"draw","time":4300,"width":1920,"height":1080},
+    {"op":"grants","grants":["graphics.draw","input.read"]},
+    {"op":"tick","time":4350},
+    {"op":"draw","time":4350,"width":1920,"height":1080},
+    {"op":"stop"}
+  ]
+}

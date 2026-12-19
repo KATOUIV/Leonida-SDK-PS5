@@ -1,0 +1,11 @@
+{
+  "id": "net.example.maps.position2",
+  "name": "Position Readout",
+  "author": "Example Studio",
+  "version": "1.2.0",
+  "sdk": "0.1.0",
+  "entry": "main.lua",
+  "permissions": [
+    "player.read"
+  ]
+}

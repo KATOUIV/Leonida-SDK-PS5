@@ -1,0 +1,10 @@
+{
+  "id": "org.example.hourglass",
+  "name": "Hourglass",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.lua",
+  "description": "A story clock with a daylight dial and a confirmed one-hour advance on a controller chord.",
+  "permissions": ["graphics.draw", "input.read", "world.read", "world.time"]
+}

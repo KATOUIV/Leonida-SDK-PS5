@@ -1,0 +1,18 @@
+{
+  "id": "org.example.road-notes",
+  "name": "Road Notes",
+  "author": "Renée Example",
+  "version": "1.2.0",
+  "sdk": "0.1.0",
+  "entry": "main.luau",
+  "permissions": [
+    "player.read",
+    "vehicle.read",
+    "input.read",
+    "graphics.draw",
+    "storage.read",
+    "storage.write"
+  ],
+  "description": "Save a note about the current vehicle.",
+  "license": "MIT"
+}

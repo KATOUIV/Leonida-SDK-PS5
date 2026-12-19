@@ -1,0 +1,88 @@
+{
+  "grants": ["player.read", "ped.read", "graphics.draw"],
+  "steps": [
+    {"op":"start"},
+    {"op":"tick","time":0,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},
+      "player":{"id":"a","vehicle":false,"ragdoll":false}
+    }},
+    {"op":"draw","time":0,"width":1920,"height":1080},
+
+    {"op":"tick","time":1000,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},
+      "player":{"id":"a","vehicle":"car","seat":0,"ragdoll":false},
+      "vehicles":{"car":{"speed":0}}
+    }},
+    {"op":"draw","time":1000,"width":1920,"height":1080},
+
+    {"op":"tick","time":2000,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},
+      "player":{"id":"a","vehicle":"car","ragdoll":false},
+      "vehicles":{"car":{"speed":0}}
+    }},
+    {"op":"draw","time":2000,"width":1920,"height":1080},
+
+    {"op":"tick","time":3000,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},
+      "player":{"id":"a","vehicle":"car","seat":1,"ragdoll":false},
+      "vehicles":{"car":{"speed":0}}
+    }},
+    {"op":"draw","time":3000,"width":1920,"height":1080},
+
+    {"op":"tick","time":4000,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},
+      "player":{"id":"a","vehicle":"car","seat":2},
+      "vehicles":{"car":{"speed":0}}
+    }},
+    {"op":"draw","time":4000,"width":1920,"height":1080},
+
+    {"op":"tick","time":5000,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},
+      "player":{"id":"a","vehicle":false,"ragdoll":true}
+    }},
+    {"op":"draw","time":5000,"width":1920,"height":1080},
+
+    {"op":"tick","time":6000,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},
+      "player":{"id":"a","vehicle":false,"ragdoll":false}
+    }},
+    {"op":"draw","time":6000,"width":1920,"height":1080},
+
+    {"op":"tick","time":7000,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},
+      "player":{"id":"b","vehicle":"van"},
+      "vehicles":{"van":{"speed":0}}
+    }},
+    {"op":"draw","time":7000,"width":1920,"height":1080},
+    {"op":"suspend","time":7100},
+    {"op":"draw","time":7100,"width":1920,"height":1080},
+    {"op":"resume","time":9000},
+    {"op":"tick","time":9000,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},
+      "player":{"id":"b","vehicle":"van","seat":0,"ragdoll":false},
+      "vehicles":{"van":{"speed":0}}
+    }},
+    {"op":"draw","time":9000,"width":1920,"height":1080},
+
+    {"op":"grants","grants":["player.read","graphics.draw"]},
+    {"op":"tick","time":9100,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},
+      "player":{"id":"b","vehicle":"van","seat":0,"ragdoll":false},
+      "vehicles":{"van":{"speed":0}}
+    }},
+    {"op":"draw","time":9100,"width":1920,"height":1080},
+    {"op":"grants","grants":["player.read","ped.read","graphics.draw"]},
+    {"op":"tick","time":9200,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},
+      "player":false
+    }},
+    {"op":"draw","time":9200,"width":1920,"height":1080},
+
+    {"op":"tick","time":9500,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},
+      "player":{"id":"c","vehicle":false}
+    }},
+    {"op":"draw","time":9500,"width":1920,"height":1080},
+    {"op":"stop"}
+  ]
+}

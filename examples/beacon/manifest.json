@@ -1,0 +1,10 @@
+{
+  "id": "org.example.beacon",
+  "name": "Beacon",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.lua",
+  "description": "Time a practice run with R2 and R3. Displays a prompt and a queued result.",
+  "permissions": ["graphics.draw", "hud.notify", "input.read"]
+}

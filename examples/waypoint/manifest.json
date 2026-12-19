@@ -1,0 +1,9 @@
+{
+  "id": "org.example.waypoint",
+  "name": "Waypoint trip",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.lua",
+  "permissions": ["input.read", "world.read", "player.teleport"]
+}

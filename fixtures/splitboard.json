@@ -1,0 +1,51 @@
+{
+  "grants": ["input.read", "graphics.draw"],
+  "steps": [
+    {"op":"start"},
+    {"op":"tick","time":0,"snapshot":{"safeArea":{"x":60,"y":45,"width":1800,"height":990},"input":{"buttons":{}}}},
+    {"op":"draw","time":0,"width":1920,"height":1080},
+
+    {"op":"tick","time":1000,"snapshot":{"safeArea":{"x":60,"y":45,"width":1800,"height":990},"input":{"buttons":{"l1":true,"r1":true,"r3":true}}}},
+    {"op":"tick","time":1100,"snapshot":{"safeArea":{"x":60,"y":45,"width":1800,"height":990},"input":{"buttons":{}}}},
+    {"op":"tick","time":79420,"snapshot":{"safeArea":{"x":60,"y":45,"width":1800,"height":990},"input":{"buttons":{"l1":true,"r1":true,"r3":true}}}},
+    {"op":"tick","time":79520,"snapshot":{"safeArea":{"x":60,"y":45,"width":1800,"height":990},"input":{"buttons":{}}}},
+    {"op":"tick","time":157335,"snapshot":{"safeArea":{"x":60,"y":45,"width":1800,"height":990},"input":{"buttons":{"l1":true,"r1":true,"r3":true}}}},
+    {"op":"tick","time":157435,"snapshot":{"safeArea":{"x":60,"y":45,"width":1800,"height":990},"input":{"buttons":{}}}},
+    {"op":"tick","time":233643,"snapshot":{"safeArea":{"x":60,"y":45,"width":1800,"height":990},"input":{"buttons":{"l1":true,"r1":true,"r3":true}}}},
+    {"op":"tick","time":233743,"snapshot":{"safeArea":{"x":60,"y":45,"width":1800,"height":990},"input":{"buttons":{}}}},
+    {"op":"tick","time":310633,"snapshot":{"safeArea":{"x":60,"y":45,"width":1800,"height":990},"input":{"buttons":{"l1":true,"r1":true,"r3":true}}}},
+    {"op":"tick","time":310733,"snapshot":{"safeArea":{"x":60,"y":45,"width":1800,"height":990},"input":{"buttons":{}}}},
+    {"op":"tick","time":387897,"snapshot":{"safeArea":{"x":60,"y":45,"width":1800,"height":990},"input":{"buttons":{"l1":true,"r1":true,"r3":true}}}},
+    {"op":"tick","time":400500,"snapshot":{"safeArea":{"x":60,"y":45,"width":1800,"height":990},"input":{"buttons":{}}}},
+    {"op":"draw","time":400500,"width":1920,"height":1080},
+
+    {"op":"tick","time":400600,"snapshot":{"safeArea":{"x":60,"y":45,"width":1800,"height":990},"input":{"l2":1,"buttons":{"l1":true,"r1":true}}}},
+    {"op":"tick","time":400700,"snapshot":{"safeArea":{"x":60,"y":45,"width":1800,"height":990},"input":{"buttons":{}}}},
+    {"op":"draw","time":400700,"width":1920,"height":1080},
+    {"op":"tick","time":400800,"snapshot":{"safeArea":{"x":60,"y":45,"width":1800,"height":990},"input":{"buttons":{}}}},
+    {"op":"draw","time":400800,"width":1920,"height":1080},
+
+    {"op":"tick","time":400900,"snapshot":{"safeArea":{"x":60,"y":45,"width":1800,"height":990},"input":{"r2":1,"buttons":{"l1":true,"r1":true}}}},
+    {"op":"tick","time":401100,"snapshot":{"safeArea":{"x":60,"y":45,"width":1800,"height":990},"input":{"buttons":{}}}},
+    {"op":"draw","time":401100,"width":1920,"height":1080},
+
+    {"op":"suspend","time":401100},
+    {"op":"resume","time":406100},
+    {"op":"tick","time":406100,"snapshot":{"safeArea":{"x":60,"y":45,"width":1800,"height":990},"input":{"buttons":{"l1":true,"r1":true,"r3":true}}}},
+    {"op":"draw","time":406100,"width":1920,"height":1080},
+
+    {"op":"tick","time":406200,"snapshot":{"safeArea":{"x":60,"y":45,"width":1800,"height":990},"input":{"available":false,"buttons":{"l1":true,"r1":true,"r3":true}}}},
+    {"op":"draw","time":406200,"width":1920,"height":1080},
+    {"op":"tick","time":408200,"snapshot":{"safeArea":{"x":60,"y":45,"width":1800,"height":990},"input":{"available":true,"buttons":{"l1":true,"r1":true,"r3":true}}}},
+    {"op":"draw","time":408200,"width":1920,"height":1080},
+
+    {"op":"tick","time":408300,"snapshot":{"safeArea":{"x":60,"y":45,"width":1800,"height":990},"input":{"buttons":{}}}},
+    {"op":"tick","time":470000,"snapshot":{"safeArea":{"x":60,"y":45,"width":1800,"height":990},"input":{"buttons":{"l1":true,"r1":true,"r3":true}}}},
+    {"op":"tick","time":470100,"snapshot":{"safeArea":{"x":60,"y":45,"width":1800,"height":990},"input":{"buttons":{}}}},
+    {"op":"draw","time":470100,"width":1920,"height":1080},
+
+    {"op":"tick","time":470200,"snapshot":{"safeArea":{"x":60,"y":45,"width":1800,"height":990},"input":{"buttons":{"l1":true,"r1":true,"touchpad":true}}}},
+    {"op":"draw","time":470200,"width":1920,"height":1080},
+    {"op":"stop"}
+  ]
+}

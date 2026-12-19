@@ -1,0 +1,122 @@
+{
+  "capabilities": {
+    "graphics.draw": "Read the story viewport, measure text and submit the mod's own 2D drawing list.",
+    "graphics.assets": "Load and release validated PNG images and TTF fonts in this mod's assets/ directory.",
+    "input.read": "Observe the local player's routed controller snapshot in story mode.",
+    "input.focus": "Request temporary controller focus. A visible menu can also reserve the D-pad, Cross and Circle and play interface sounds on supported hosts."
+  },
+  "types": {
+    "FocusOptions": {"kind":"record","fields":{"capture":"boolean?","sounds":"boolean?"},"doc":"Both default to false. With the menu controls extension, capture reserves D-pad, Cross and Circle for a visible focused panel. Sounds enable navigation, adjust, select and back clicks. Older hosts ignore both options."},
+    "TextureRef": {"kind":"handle","doc":"Owned immutable image returned by Texture.load. Valid until released or the mod stops."},
+    "FontRef": {"kind":"handle","doc":"Owned immutable typeface returned by Font.load. Omit TextStyle.font to use the built-in face."},
+    "TextureSize": {"kind":"record","fields":{"width":"integer","height":"integer"},"doc":"Source dimensions in whole pixels, independent of the screen and transform."},
+    "DrawUsage": {"kind":"record","fields":{"commands":"integer","glyphs":"integer","points":"integer","measurements":"integer","depth":"integer"},"doc":"Counts already used by this mod in the current draw pass. Depth is the current callback's saved state count."},
+    "GradientAxis": {"kind":"enum","values":["horizontal","vertical"],"doc":"Interpolation direction in local coordinates, left to right or top to bottom."},
+    "TextAlign": {"kind":"enum","values":["left","center","right"],"doc":"Horizontal anchor on each line. Vertical anchor is always the top of the first line box."},
+    "TextOverflow": {"kind":"enum","values":["clip","ellipsis","wrap"],"doc":"Clip at the width limit, fit a trailing ellipsis, or continue on the next line."},
+    "TextStyle": {
+      "kind":"record",
+      "fields":{"font":"FontRef?","size":"number?","align":"TextAlign?","maxWidth":"number?","overflow":"TextOverflow?","maxLines":"integer?","lineHeight":"number?"},
+      "doc":"Built-in face at 24 points, left aligned. Width is unlimited unless specified. Overflow defaults to clip. Line height defaults to 1.25 times size. At most 32 lines."
+    },
+    "TextMetrics": {
+      "kind":"record",
+      "fields":{"width":"number","height":"number","baseline":"number","lines":"integer","glyphs":"integer","truncated":"boolean"},
+      "doc":"Maximum retained line width, total line box height and first baseline offset in local points, line count, glyph charge and whether content was omitted."
+    },
+    "PadButton": {
+      "kind":"enum",
+      "values":["cross","circle","square","triangle","dpadUp","dpadRight","dpadDown","dpadLeft","l1","r1","l2","r2","l3","r3","touchpad"],
+      "doc":"Physical controller buttons. The touchpad reports a click only. Triggers use a digital threshold with hysteresis."
+    },
+    "PadStick": {"kind":"enum","values":["left","right"],"doc":"Analog stick. Positive axes point right and down."},
+    "PadTrigger": {"kind":"enum","values":["l2","r2"],"doc":"Analog trigger with normalized travel."}
+  },
+  "modules": {
+    "Color": {
+      "doc":"Pure helpers for straight-alpha sRGB colors with integer channels in 0..255.",
+      "functions":[
+        ["rgba(r:integer, g:integer, b:integer, a:integer?) -> Color","-","start|tick|draw|stop","Build a color from byte channels. Alpha defaults to 255. Values outside 0..255 fail.","INVALID_ARGUMENT"],
+        ["hex(value:string) -> Color","-","start|tick|draw|stop","Parse exactly #RRGGBB or #RRGGBBAA, case insensitive. Omitted alpha is 255.","INVALID_ARGUMENT"],
+        ["withAlpha(color:Color, alpha:integer) -> Color","-","start|tick|draw|stop","Return a copy with alpha replaced by a byte in 0..255.","INVALID_ARGUMENT"],
+        ["lerp(a:Color, b:Color, t:number) -> Color","-","start|tick|draw|stop","Interpolate all four byte channels at t in 0..1. Round halves up.","INVALID_ARGUMENT"]
+      ]
+    },
+    "Graphics": {
+      "doc":"Read the latest logical display snapshot. The reference height is 1080 points.",
+      "functions":[
+        ["viewport() -> Rect","graphics.draw","tick|draw","Return the full logical display with origin at the top left. In draw, dimensions match Frame.width and Frame.height.","NOT_READY"],
+        ["safeArea() -> Rect","graphics.draw","tick|draw","Return the recommended visible content rectangle in display points, or the full viewport if insets are unavailable.","NOT_READY"],
+        ["project(position:Vec3) -> Vec2?","graphics.draw","draw","Project a world position in metres using this frame's camera. Return nil for points outside the view. No occlusion test.","INVALID_ARGUMENT|NOT_READY|UNSUPPORTED"],
+        ["usage() -> DrawUsage","graphics.draw","draw","Inspect used commands, glyphs, geometry points and measurements plus stack depth. Proposed limits are 512, 4096, 4096, 64 and 16.","-"]
+      ]
+    },
+    "Layout": {
+      "doc":"Pure 2D geometry in points. Rectangles have nonnegative extents and exclude their right and bottom edges.",
+      "functions":[
+        ["inset(bounds:Rect, horizontal:number, vertical:number?) -> Rect","-","start|tick|draw|stop","Inset each pair of sides by nonnegative points. Vertical defaults to horizontal. An overfull axis collapses at its centre.","INVALID_ARGUMENT"],
+        ["point(bounds:Rect, u:number, v:number) -> Vec2","-","start|tick|draw|stop","Map two fractions in 0..1 to a rectangle. Half on each axis gives its centre.","INVALID_ARGUMENT"],
+        ["contains(bounds:Rect, point:Vec2) -> boolean","-","start|tick|draw|stop","Test a point against the half-open rectangle. Empty rectangles never contain a point.","INVALID_ARGUMENT"],
+        ["intersect(a:Rect, b:Rect) -> Rect?","-","start|tick|draw|stop","Return the positive-area overlap or nil when the rectangles only touch or are disjoint.","INVALID_ARGUMENT"],
+        ["fit(bounds:Rect, aspect:number) -> Rect","-","start|tick|draw|stop","Centre the largest rectangle with the given positive width-to-height ratio inside bounds.","INVALID_ARGUMENT"]
+      ]
+    },
+    "Draw": {
+      "doc":"Immediate 2D commands for a single draw callback. Each callback begins with clean state. Coordinates and lengths use logical points.",
+      "functions":[
+        ["push() -> void","graphics.draw","draw","Save transform, clip, opacity and layer. Up to 16 saved states per callback.","LIMIT"],
+        ["pop() -> void","graphics.draw","draw","Restore the last saved state. An empty stack fails without changing state.","INVALID_ARGUMENT"],
+        ["layer(index:integer) -> void","graphics.draw","draw","Set the local layer for subsequent commands in -128..127. Lower layers draw first. Default 0.","INVALID_ARGUMENT"],
+        ["opacity(value:number) -> void","graphics.draw","draw","Replace the current alpha multiplier with a value in 0..1. Default 1.","INVALID_ARGUMENT"],
+        ["translate(offset:Vec2) -> void","graphics.draw","draw","Append a translation in local points to the current transform.","INVALID_ARGUMENT"],
+        ["rotate(degrees:number, pivot:Vec2?) -> void","graphics.draw","draw","Append a clockwise rotation in degrees about a local point. Pivot defaults to the local origin.","INVALID_ARGUMENT"],
+        ["scale(factor:number, pivot:Vec2?) -> void","graphics.draw","draw","Append a uniform scale about a local point, default origin. The cumulative scale must stay in 1/64..64.","INVALID_ARGUMENT"],
+        ["clip(bounds:Rect) -> void","graphics.draw","draw","Intersect the current clip with the transformed local rectangle. Later transforms do not move this clip. Restore with pop.","INVALID_ARGUMENT|UNSUPPORTED"],
+        ["rect(rect:Rect, color:Color, radius:number?) -> void","graphics.draw","draw","Fill a rectangle with optional rounded corners. Radius defaults to 0 and cannot exceed half the shorter side.","INVALID_ARGUMENT|LIMIT"],
+        ["outline(rect:Rect, color:Color, width:number?, radius:number?) -> void","graphics.draw","draw","Draw an inside border. Width defaults to 1 point, radius to 0. Both are bounded by half the shorter side.","INVALID_ARGUMENT|LIMIT"],
+        ["gradient(rect:Rect, first:Color, last:Color, axis:GradientAxis?) -> void","graphics.draw","draw","Fill a rectangle with two interpolated colors. Default direction is vertical.","INVALID_ARGUMENT|LIMIT|UNSUPPORTED"],
+        ["line(a:Vec2, b:Vec2, color:Color, width:number?) -> void","graphics.draw","draw","Draw a segment with flat ends. Width is positive, default 1 point.","INVALID_ARGUMENT|LIMIT"],
+        ["polyline(points:Vec2[], color:Color, width:number?, closed:boolean?) -> void","graphics.draw","draw","Join 2..256 points with bevel joins. Width defaults to 1 point. Closing requires 3 points and defaults to false.","INVALID_ARGUMENT|LIMIT"],
+        ["polygon(points:Vec2[], color:Color) -> void","graphics.draw","draw","Fill a simple strictly convex polygon of 3..256 distinct vertices in boundary order. The closing edge is implicit.","INVALID_ARGUMENT|LIMIT"],
+        ["circle(center:Vec2, radius:number, color:Color) -> void","graphics.draw","draw","Fill a circle with a positive radius.","INVALID_ARGUMENT|LIMIT"],
+        ["arc(center:Vec2, radius:number, startDegrees:number, sweepDegrees:number, color:Color, width:number?) -> void","graphics.draw","draw","Stroke a circular arc from the positive X axis. Positive sweep is clockwise. Use a sweep of up to 360 degrees in either direction and a positive width up to twice the radius, default 1.","INVALID_ARGUMENT|LIMIT"],
+        ["button(button:PadButton, center:Vec2, size:number) -> void","graphics.draw","draw","Draw a controller glyph at center. Size must be 8 to 256 points both before and after scaling. Costs one command and four geometry points. No rotation or partial clipping. Desktop previews use vector controller icons.","INVALID_ARGUMENT|UNSUPPORTED|LIMIT"],
+        ["blip(sprite:string, center:Vec2, size:number) -> void","graphics.draw","draw","Draw a static HUD symbol at center. Use blip.0001 through blip.1609. Dynamic and unknown entries return UNSUPPORTED. Size must be 8 to 256 points both before and after scaling. Costs one command and four geometry points. No rotation or partial clipping. Desktop previews substitute labels.","INVALID_ARGUMENT|UNSUPPORTED|LIMIT"],
+        ["image(texture:TextureRef, bounds:Rect, tint:Color?, source:Rect?) -> void","graphics.draw","draw","Stretch a loaded image into bounds. Default tint is opaque white. Source defaults to the whole image and uses integer pixel edges.","INVALID_ARGUMENT|STALE_HANDLE|NOT_OWNED|LIMIT"],
+        ["text(text:string, position:Vec2, color:Color, style:TextStyle?) -> void","graphics.draw","draw","Draw literal UTF-8 at an aligned top anchor using Font.measure layout. Up to 2048 bytes per call.","INVALID_ARGUMENT|STALE_HANDLE|NOT_OWNED|LIMIT|UNSUPPORTED"]
+      ]
+    },
+    "Texture": {
+      "doc":"Package-local static images with explicit ownership. Source dimensions use pixels.",
+      "functions":[
+        ["load(path:string) -> Task<TextureRef>","graphics.assets","start|tick","Load an 8-bit RGB or RGBA PNG from assets/. Up to 8 MiB per file, 2048 pixels per axis and 16 MiB decoded across 16 textures per mod.","INVALID_ARGUMENT|NOT_FOUND|UNSUPPORTED|LIMIT|IO|CANCELLED"],
+        ["size(texture:TextureRef) -> TextureSize","graphics.assets","start|tick|draw","Read the original width and height in pixels of a loaded image.","STALE_HANDLE|NOT_OWNED"],
+        ["release(texture:TextureRef) -> void","graphics.assets","start|tick|stop","Invalidate an owned image for future requests. Already accepted display lists retain it as needed.","STALE_HANDLE|NOT_OWNED"]
+      ]
+    },
+    "Font": {
+      "doc":"Typeface ownership and text layout. The built-in face needs no asset permission.",
+      "functions":[
+        ["load(path:string) -> Task<FontRef>","graphics.assets","start|tick","Load a static TrueType face from assets/ with a .ttf suffix. Up to 4 faces, each at most 2 MiB.","INVALID_ARGUMENT|NOT_FOUND|UNSUPPORTED|LIMIT|IO|CANCELLED"],
+        ["release(font:FontRef) -> void","graphics.assets","start|tick|stop","Invalidate an owned face for future requests. Recorded text keeps its original metrics and glyphs.","STALE_HANDLE|NOT_OWNED"],
+        ["measure(text:string, style:TextStyle?) -> TextMetrics","graphics.draw","tick|draw","Measure literal UTF-8 with the same line breaking and fallback as Draw.text, before transforms and clipping. Up to 2048 bytes per call and 64 calls per tick or draw pass.","INVALID_ARGUMENT|STALE_HANDLE|NOT_OWNED|LIMIT|UNSUPPORTED"]
+      ]
+    },
+    "Input": {
+      "doc":"Controller snapshots sampled once per story tick. Focus is exclusive only among SDK mods. Optional menu capture never claims system controls.",
+      "functions":[
+        ["available() -> boolean","input.read","tick","Return whether this mod can read the local controller during this tick.","-"],
+        ["held(button:PadButton) -> boolean","input.read","tick","Read the routed down state, including the first pressed tick.","INVALID_ARGUMENT"],
+        ["pressed(button:PadButton) -> boolean","input.read","tick","Return true on the transition from up to down. Repeated reads in this tick agree.","INVALID_ARGUMENT"],
+        ["released(button:PadButton, whileUp:boolean?) -> boolean","input.read","tick","By default detect the down to up edge. With whileUp true read the current up state on each routed tick. Both return false while input is unavailable.","INVALID_ARGUMENT"],
+        ["heldMs(button:PadButton) -> integer","input.read","tick","Read elapsed whole milliseconds since the observed press. Zero on the first tick or when up.","INVALID_ARGUMENT"],
+        ["repeatPressed(button:PadButton, delayMs:integer?, intervalMs:integer?) -> boolean","input.read","tick","Fire on press, then after a delay of 100..2000 ms and every 33..1000 ms. Defaults are 350 and 90. At most one pulse per tick.","INVALID_ARGUMENT"],
+        ["stick(stick:PadStick, deadZone:number?) -> Vec2","input.read","tick","Read a vector with length at most 1, positive right and down. Apply a radial dead zone of 0..0.95 and rescale. Default 0.15.","INVALID_ARGUMENT"],
+        ["trigger(trigger:PadTrigger) -> number","input.read","tick","Read normalized analog travel from 0 released to 1 fully pressed.","INVALID_ARGUMENT"],
+        ["label(button:PadButton) -> string","input.read","start|tick|draw","Get a short display label for a physical button, suitable for Draw.text. This reads no controller state.","INVALID_ARGUMENT"],
+        ["focus(options:FocusOptions?) -> Task<Lease>","input.focus","tick","Request exclusive SDK routing for subsequent ticks. Requires input.read as well. Use {capture=true,sounds=true} for optional menu controls. Release the granted lease promptly when interaction ends.","DENIED|NOT_READY|CONFLICT|LIMIT|CANCELLED"],
+        ["focused() -> boolean","input.focus","tick","Return true while this mod owns the active controller focus lease.","-"]
+      ]
+    }
+  }
+}

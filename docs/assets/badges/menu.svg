@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="166" height="24" viewBox="0 0 166 24" role="img" aria-label="Leonida Menu v0.7.1">
+  <title>Leonida Menu v0.7.1</title>
+  <rect width="166" height="24" rx="5" fill="#303947"/>
+  <path d="M105 0H161q5 0 5 5v14q0 5-5 5H105Z" fill="#2356ac"/>
+  <g font-family="Verdana, DejaVu Sans, sans-serif" font-size="12" text-anchor="middle" fill="#fff">
+    <text x="52.5" y="16.3">Leonida Menu</text>
+    <text x="135.5" y="16.3" font-weight="600">v0.7.1</text>
+  </g>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="134" height="24" viewBox="0 0 134 24" role="img" aria-label="PS5 Story mode">
+  <title>PS5 Story mode</title>
+  <rect width="134" height="24" rx="5" fill="#303947"/>
+  <path d="M42 0H129q5 0 5 5v14q0 5-5 5H42Z" fill="#23499b"/>
+  <g font-family="Verdana, DejaVu Sans, sans-serif" font-size="12" text-anchor="middle" fill="#fff">
+    <text x="21.0" y="16.3">PS5</text>
+    <text x="88.0" y="16.3" font-weight="600">Story mode</text>
+  </g>
+</svg>

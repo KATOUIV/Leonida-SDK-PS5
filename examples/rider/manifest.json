@@ -1,0 +1,10 @@
+{
+  "id": "org.example.rider",
+  "name": "Rider",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.lua",
+  "description": "A compact travel card for the local character with independent seat and ragdoll readings.",
+  "permissions": ["player.read", "ped.read", "graphics.draw"]
+}

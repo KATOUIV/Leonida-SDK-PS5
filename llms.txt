@@ -1,0 +1,145 @@
+# Leonida SDK
+
+> **Public beta 0.1.0 · experimental API · PS5 story mode**
+
+Symbols v1 targets GTA VI 1.0.2.1 with the separately supplied Leonida Menu v0.7.1 and Lua4u v13. The desktop simulator covers a broader API. Pursuit v1 is simulation only.
+
+33 modules · 221 operations · 87 types · 51 permissions
+
+Read ai/AUTHORING.md first. Open [Studio](api/explorer.html) and follow [the first mod guide](docs/guides/start.md) for a single-file project. Use sdk.py context with the target profile for allowed operations, types and permissions. See [editor and AI context](docs/guides/editors.md). The full simulator API is in api/catalog.json. Check the selected profile before export.
+
+## Guide
+
+- [Symbols and PNG](docs/guides/symbols.md)
+- [Native directory](docs/guides/directory.md)
+- [Creator inventory](api/creator.md)
+- [Machine-readable inventory](api/creator.json)
+- [Loops and timers](docs/guides/loops.md)
+- [Symbols v1 authoring context](llms-symbols.txt)
+- [Symbols v1 profile](spec/symbols-v1.json)
+- [Game glyphs](docs/guides/game-symbols.md)
+- [Textures v1 authoring context](llms-textures.txt)
+- [Textures v1 profile](spec/textures-v1.json)
+- [Notices v1 authoring context](llms-notices.txt)
+- [Notices v1 profile](spec/notices-v1.json)
+- [Clock v1 authoring context](llms-clock.txt)
+- [Clock v1 profile](spec/clock-v1.json)
+- [Pursuit v1 authoring context](llms-pursuit.txt)
+- [Pursuit v1 profile](spec/pursuit-v1.json)
+- [Canvas v6 authoring context](llms-canvas-v6.txt)
+- [Canvas v6 profile](spec/canvas-v6.json)
+- [Rider authoring context](llms-rider.txt)
+- [Rider profile](spec/rider-v1.json)
+- [Test shared input](docs/guides/session.md)
+- [Create your first mod](docs/guides/create.md)
+- [HUD authoring context](llms-hud.txt)
+- [Story authoring context](llms-story.txt)
+- [Story profile](spec/story-v1.json)
+- [Canvas authoring context](llms-canvas.txt)
+- [Canvas profile](spec/canvas-v1.json)
+- [Settings v1 authoring context](llms-settings.txt)
+- [Settings v1 profile](spec/settings-v1.json)
+- [Canvas v3 authoring context](llms-canvas-v3.txt)
+- [Canvas v3 profile](spec/canvas-v3.json)
+- [Canvas v2 authoring context](llms-canvas-v2.txt)
+- [Canvas v2 profile](spec/canvas-v2.json)
+- [Map v1 authoring context](llms-map.txt)
+- [Map v1 profile](spec/map-v1.json)
+- [Motion v1 authoring context](llms-motion.txt)
+- [Motion v1 profile](spec/motion-v1.json)
+- [Motion presets and aliases](spec/motion-catalog.json)
+- [Canvas v4 authoring context](llms-canvas-v4.txt)
+- [Canvas v4 profile](spec/canvas-v4.json)
+- [Status v1 authoring context](llms-status.txt)
+- [Status v1 profile](spec/status-v1.json)
+- [Controls v1 authoring context](llms-controls.txt)
+- [Controls v1 profile](spec/controls-v1.json)
+- [Analog v1 authoring context](llms-analog.txt)
+- [Analog v1 profile](spec/analog-v1.json)
+- [Canvas v5 authoring context](llms-canvas-v5.txt)
+- [Canvas v5 profile](spec/canvas-v5.json)
+- [Map preview](docs/guides/map-preview.md)
+- [Static package inspector](docs/guides/inspect.md)
+- [Simulator](docs/guides/simulator.md)
+- [HUD profile](spec/hud-v1.json)
+- [AI rules](ai/AUTHORING.md)
+- [Architecture](docs/design/architecture.md)
+- [Package rules](docs/design/packages.md)
+- [Manifest schema](schemas/manifest.schema.json)
+- [Type reference](api/types.md)
+- [Examples](examples/README.md)
+- [All contracts](llms-full.txt)
+
+## Migration
+
+- [Guide](docs/guides/migration.md)
+- [Symbolic index](api/migration.md)
+- [Machine-readable index](api/migration.json)
+
+## API
+
+- [AI](api/modules/AI.md) One movement directive per owned character. Never redirects ambient crowds, mission actors or the player.
+
+- [Animation](api/modules/Animation.md) Interruptible animation playback. A lease ends automatically when playback finishes.
+
+- [Audio](api/modules/Audio.md) Public sound effects. Playback follows player mute and volume settings.
+
+- [Blip](api/modules/Blip.md) Map markers live for the lifetime of their leases.
+
+- [Camera](api/modules/Camera.md) Snapshot projection and one interruptible scripted view.
+
+- [Catalog](api/modules/Catalog.md) Discover compatible game content by public name. Results are immutable metadata for the selected host profile.
+
+- [Color](api/modules/Color.md) Pure helpers for straight-alpha sRGB colors with integer channels in 0..255.
+
+- [Debug](api/modules/Debug.md) Bounded local diagnostics labelled with the mod ID and phase. Never include personal data.
+
+- [Draw](api/modules/Draw.md) Immediate 2D commands for a single draw callback. Each callback begins with clean state. Coordinates and lengths use logical points.
+
+- [Entity](api/modules/Entity.md) Common identity, transforms and lifecycle. Entity references never imply permission to mutate.
+
+- [Events](api/modules/Events.md) Ordered registrations. Handlers never yield and do not run concurrently in a VM.
+
+- [Font](api/modules/Font.md) Typeface ownership and text layout. The built-in face needs no asset permission.
+
+- [Graphics](api/modules/Graphics.md) Read the latest logical display snapshot. The reference height is 1080 points.
+
+- [HUD](api/modules/HUD.md) Story HUD changes issued from ticks. Use the drawing modules for custom graphics.
+
+- [Input](api/modules/Input.md) Controller snapshots sampled once per story tick. Focus is exclusive only among SDK mods. Optional menu capture never claims system controls.
+
+- [Inventory](api/modules/Inventory.md) Temporary item loans isolated from persistent player inventory and story progression.
+
+- [Layout](api/modules/Layout.md) Pure 2D geometry in points. Rectangles have nonnegative extents and exclude their right and bottom edges.
+
+- [Lease](api/modules/Lease.md) Scoped ownership of a reversible change. Releasing a lease never rolls back another owner's newer change.
+
+- [Math](api/modules/Math.md) Portable finite vector and layout helpers. Inputs are never mutated.
+
+- [Native](api/modules/Native.md) Inspect reviewed aliases for typed operations. There is no generic invocation API. Motion v1 lists two animation aliases. Canvas v4 includes those two among 22 aliases. Status v1 preserves all 22 and adds seven for a total of 29. Game verification is pending.
+
+- [Object](api/modules/Object.md) Temporary props. Map buildings and protected mission objects cannot be replaced.
+
+- [Particle](api/modules/Particle.md) Short cosmetic effects with no damage, collision or persistent world state.
+
+- [Ped](api/modules/Ped.md) Characters in the streamed world. Commands require an owned non-player character.
+
+- [Physics](api/modules/Physics.md) Motion snapshots and bounded simulation controls. Story characters cannot receive scripted forces.
+
+- [Player](api/modules/Player.md) Local story character. Mutations bind to the character active at submission and cannot follow a character switch.
+
+- [Route](api/modules/Route.md) Navigation and display independent of the player’s map waypoint. Guidance never drives the vehicle.
+
+- [SDK](api/modules/SDK.md) Public host discovery. A capability and an implemented function are separate checks.
+
+- [Storage](api/modules/Storage.md) Private installed-package settings. A write is durable only after the task succeeds.
+
+- [Task](api/modules/Task.md) Nonblocking typed requests. A pending request does not imply a successful change.
+
+- [Texture](api/modules/Texture.md) Package-local static images with explicit ownership. Source dimensions use pixels.
+
+- [Timer](api/modules/Timer.md) Timers use active simulation time. Never busy-wait in a callback.
+
+- [Vehicle](api/modules/Vehicle.md) Road vehicle creation, telemetry and temporary customization. Occupancy never changes ownership.
+
+- [World](api/modules/World.md) Public observations, environmental changes and bounded queries in story mode.

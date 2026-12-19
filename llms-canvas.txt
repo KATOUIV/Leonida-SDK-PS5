@@ -1,0 +1,1275 @@
+# Leonida SDK public beta 0.1.0 · experimental Canvas v1
+
+The default PS5 target is Symbols v1 for GTA VI 1.0.2.1 in story mode. Install Leonida Menu v0.7.1 with Lua4u v13 separately. Check the selected profile on your host.
+
+Target a single reviewed story-mode mod in Lua 5.4 or Luau. Use only the operations below. Return a manifest, one entry file and up to seven optional local modules under scripts/. Import with local L = require("@leonida/sdk"). Register tick and draw handlers at entry. Read input and snapshots in tick. Draw only in draw. Check L.SDK.has and handle missing values. Capture the second return value for a possible Error. Only size is accepted in a text style. Avoid hidden imports, raw calls and generated assets.
+
+Create a new source folder using sdk.py init with --profile canvas-v1 and your chosen language. The blank starter needs no permissions. The optional hud starter requests graphics.draw. Keep previews outside the package. A pack --out ZIP is a source archive for review. Use pack --verify with the same profile to compare against local sources.
+
+# Canvas v1 developer profile
+
+**Experimental profile · public beta 0.1.0 · PS5 story mode.** Canvas v1 adds six operations and support for package-local source modules to [Story v1](story.md). The [Canvas declaration](../../spec/canvas-v1.json) contains 65 names and the same ten permissions as Story. A declaration gives no guarantee of live behaviour.
+
+## Package layout
+
+Keep one `manifest.json` and **at most eight source files**, including the entry. Choose `main.lua` for Lua 5.4 or `main.luau` for Luau. Place up to seven more files under `scripts/` using the entry's extension. Unused sources count toward the limit. The manifest does not. Do not include an `assets/` directory.
+
+Import the SDK with `local L = require("@leonida/sdk")`. For example, an entry can load `scripts/ui/panel.luau` with `require("./scripts/ui/panel")`. That module can load its sibling `scripts/ui/colors.luau` with `require("./colors")`. Import during startup. Use forward slashes and exact case, omit extensions and avoid parent traversal. Each module returns one value, often a table. Subsequent imports in the same generation reuse that value. A reload clears the module cache. See the [package rules](../design/packages.md#source-and-dependencies).
+
+## Drawing and command costs
+
+Use `graphics.draw` for drawing during `onDraw`. All draw handlers in one mod share a budget of **48 commands per frame**. A compound operation consumes the number of commands shown below. Inspect `L.Graphics.usage().commands` when deciding whether optional content fits.
+
+| Operation | Behaviour | Commands |
+|---|---|---:|
+| `Color.hex(value)` | Parse `#RRGGBB` or `#RRGGBBAA`, case insensitive. No permission required. | 0 |
+| `Draw.translate(offset)` | Move subsequent content by a local Vec2 offset in points. | 0 |
+| `Draw.scale(factor, pivot?)` | Apply a uniform scale about the local origin or a supplied pivot. Keep cumulative scale within 1/64 through 64. | 0 |
+| `Draw.outline(rect, color, width?, radius?)` | Draw a square inside border. Omit the radius or pass 0. The width defaults to 1 and must be positive, up to half the shorter side. | 4, or 2 if the top and bottom bands meet |
+| `Draw.gradient(rect, first, last, axis?)` | Fill with eight color bands. The default `vertical` axis runs from top to bottom. Use `horizontal` for left to right. | 8 |
+| `Draw.line(a, b, color, width?)` | Connect two points sharing X or Y. Use positive width, default 1. Diagonal lines are unsupported. | 1 |
+
+A gradient, a regular outline, a horizontal divider and one text label use 14 commands. Three such panels leave six commands for the frame. A fourth complete panel would exceed the limit. Translation and scale affect later drawing. Use `Draw.push()` and `Draw.pop()` to restore the transform, opacity and layer. The stack holds 16 saved states per callback.
+
+The simulator records outlines, lines and gradient bands as filled rectangles. If a compound operation would exceed the command budget, it returns `LIMIT` without submitting a partial shape. Diagonal lines and rounded outlines with an otherwise valid nonzero radius return `UNSUPPORTED`.
+
+Use reference points on a canvas 1080 points high. Anchor important content inside `Graphics.safeArea()`. Keep transformed positions within ±16,384 points on both axes and transformed shapes within 3840 × 2160 points. Each text command accepts one literal UTF-8 line of at most 79 bytes. Supply only `size` in the style. Keep text size between 4 and 256 points both before and after scaling. Custom fonts, texture assets, arbitrary rotations and clipping are outside this profile.
+
+## Story behaviour
+
+All Story operations remain available. Request only the permissions your mod uses. Read controller edges and submit changes during tick. Controller input stays available to gameplay. Check immediate errors, poll tasks on later ticks and consume each terminal result once. Release leases when the effect ends and clean up outstanding work in `Events.onStop`.
+
+* Call `Player.heal()` without a points value. Only a full heal is supported.
+* Repair only the vehicle currently driven by the local player. Acquire a fresh reference with `Player.vehicle()`.
+* The Z value in `World.waypoint()` is a zero placeholder. The travel request checks the actual destination in the model.
+
+## Check and preview
+
+Run the following static checks from the SDK root. Direct calls spelled `L.Module.function(...)` are checked in the entry and local sources. The checker cannot resolve every alias, runtime argument, import or command count.
+
+```sh
+python3 tools/sdk.py check --profile canvas-v1 examples/stopwatch
+python3 tools/sdk.py find --profile canvas-v1 Draw
+python3 tools/sdk.py show --profile canvas-v1 Draw.outline
+```
+
+**Only execute code you have personally reviewed and trust.** Inspect the [stopwatch package](../../examples/stopwatch/), all its modules, the [runtime](../../runtime/) and the local interpreter first. The desktop simulator has no sandbox. It runs with your system privileges. Use `--trusted` only after review. Keep output files outside the package.
+
+```sh
+python3 tools/simulate.py examples/stopwatch --profile canvas-v1 --trusted --interpreter luau --fixture fixtures/stopwatch.json --out stopwatch.json
+python3 tools/render.py stopwatch.json --frame 0 --out stopwatch.svg
+```
+
+The [entry](../../examples/stopwatch/main.luau) handles time and input. Its [panel module](../../examples/stopwatch/scripts/panel.luau) draws the display. Hold L1 and R1, then press D-pad Right to start, pause or resume. D-pad Down resets the watch while both shoulder buttons are held.
+
+Inspect the trace for 65 names in `supported` and check `events` for faults. The [fixture](../../fixtures/stopwatch.json) produces six frames of 24 commands each. Change the zero-based frame number to compare the results.
+
+| Frame | State | Expected display |
+|---|---|---|
+| 0 | Ready | `00:00:00.00` |
+| 1 | Running | `00:01:23.45` |
+| 2 and 3 | Paused for two seconds | `00:01:23.60` in both frames |
+| 4 | Resumed | `00:01:25.00` |
+| 5 | Reset | `00:00:00.00` |
+
+The [simulator guide](simulator.md) covers fixture syntax. The [graphics guide](runtime-graphics.md) covers SVG previews. Omitting `--profile` selects the full simulator API, whose available operations, drawing behaviour and quotas differ.
+
+## Allowed operations
+
+### Color.hex
+
+`L.Color.hex(value:string) -> Color`
+
+Parse exactly #RRGGBB or #RRGGBBAA, case insensitive. Omitted alpha is 255.
+
+- Permission `baseline`
+- Allowed in start, tick, draw, stop
+- Additional errors INVALID_ARGUMENT
+
+### Color.lerp
+
+`L.Color.lerp(a:Color, b:Color, t:number) -> Color`
+
+Interpolate all four byte channels at t in 0..1. Round halves up.
+
+- Permission `baseline`
+- Allowed in start, tick, draw, stop
+- `t` 0 to 1 inclusive
+- Additional errors INVALID_ARGUMENT
+
+### Color.rgba
+
+`L.Color.rgba(r:integer, g:integer, b:integer, a:integer?) -> Color`
+
+Build a color from byte channels. Alpha defaults to 255. Values outside 0..255 fail.
+
+- Permission `baseline`
+- Allowed in start, tick, draw, stop
+- `r` 0 to 255 inclusive
+- `g` 0 to 255 inclusive
+- `b` 0 to 255 inclusive
+- `a` 0 to 255 inclusive
+- Additional errors INVALID_ARGUMENT
+
+### Color.withAlpha
+
+`L.Color.withAlpha(color:Color, alpha:integer) -> Color`
+
+Return a copy with alpha replaced by a byte in 0..255.
+
+- Permission `baseline`
+- Allowed in start, tick, draw, stop
+- `alpha` 0 to 255 inclusive
+- Additional errors INVALID_ARGUMENT
+
+### Debug.log
+
+`L.Debug.log(message:string) -> void`
+
+Append a UTF-8 message up to 512 bytes. At most ten accepted messages per second across levels.
+
+- Permission `baseline`
+- Allowed in start, tick, draw, stop
+- Additional errors none declared
+
+### Debug.warn
+
+`L.Debug.warn(message:string) -> void`
+
+Record a recoverable warning in the same budget.
+
+- Permission `baseline`
+- Allowed in start, tick, draw, stop
+- Additional errors none declared
+
+### Draw.gradient
+
+`L.Draw.gradient(rect:Rect, first:Color, last:Color, axis:GradientAxis?) -> void`
+
+Fill a rectangle using eight bands and eight commands. Defaults to vertical. Choose horizontal for left to right.
+
+- Permission `graphics.draw`
+- Allowed in draw
+- Additional errors INVALID_ARGUMENT, LIMIT, UNSUPPORTED
+
+### Draw.layer
+
+`L.Draw.layer(index:integer) -> void`
+
+Set the local layer for subsequent commands in -128..127. Lower layers draw first. Default 0.
+
+- Permission `graphics.draw`
+- Allowed in draw
+- `index` -128 to 127 inclusive
+- Additional errors INVALID_ARGUMENT
+
+### Draw.line
+
+`L.Draw.line(a:Vec2, b:Vec2, color:Color, width:number?) -> void`
+
+Draw a horizontal or vertical line with positive width in points, default 1. Diagonal lines are unsupported.
+
+- Permission `graphics.draw`
+- Allowed in draw
+- Additional errors INVALID_ARGUMENT, LIMIT
+
+### Draw.opacity
+
+`L.Draw.opacity(value:number) -> void`
+
+Replace the current alpha multiplier with a value in 0..1. Default 1.
+
+- Permission `graphics.draw`
+- Allowed in draw
+- `value` 0 to 1 inclusive
+- Additional errors INVALID_ARGUMENT
+
+### Draw.outline
+
+`L.Draw.outline(rect:Rect, color:Color, width:number?, radius:number?) -> void`
+
+Draw an inside border using four commands, or two if the top and bottom meet. Width defaults to 1 point, up to half the shorter side. Omit radius or pass zero.
+
+- Permission `graphics.draw`
+- Allowed in draw
+- Additional errors INVALID_ARGUMENT, LIMIT
+
+### Draw.pop
+
+`L.Draw.pop() -> void`
+
+Restore the last saved state. An empty stack fails without changing state.
+
+- Permission `graphics.draw`
+- Allowed in draw
+- Additional errors INVALID_ARGUMENT
+
+### Draw.push
+
+`L.Draw.push() -> void`
+
+Save translation, uniform scale, layer and opacity. Up to 16 saved states per callback.
+
+- Permission `graphics.draw`
+- Allowed in draw
+- Additional errors LIMIT
+
+### Draw.rect
+
+`L.Draw.rect(rect:Rect, color:Color, radius:number?) -> void`
+
+Fill a rectangle with optional rounded corners. Radius defaults to 0 and cannot exceed half the shorter side.
+
+- Permission `graphics.draw`
+- Allowed in draw
+- Additional errors INVALID_ARGUMENT, LIMIT
+
+### Draw.scale
+
+`L.Draw.scale(factor:number, pivot:Vec2?) -> void`
+
+Append a uniform scale about a local point, default origin. The cumulative scale must stay in 1/64..64.
+
+- Permission `graphics.draw`
+- Allowed in draw
+- Additional errors INVALID_ARGUMENT
+
+### Draw.text
+
+`L.Draw.text(text:string, position:Vec2, color:Color, style:TextStyle?) -> void`
+
+Draw a single literal UTF-8 line of up to 79 bytes. Supply only size in the style.
+
+- Permission `graphics.draw`
+- Allowed in draw
+- Additional errors INVALID_ARGUMENT, STALE_HANDLE, NOT_OWNED, LIMIT, UNSUPPORTED
+
+### Draw.translate
+
+`L.Draw.translate(offset:Vec2) -> void`
+
+Append a translation in local points to the current transform.
+
+- Permission `graphics.draw`
+- Allowed in draw
+- Additional errors INVALID_ARGUMENT
+
+### Events.off
+
+`L.Events.off(subscription:Subscription) -> boolean`
+
+Cancel an owned registration. Returns false if already removed. An executing callback finishes once.
+
+- Permission `baseline`
+- Allowed in start, tick, stop
+- Additional errors NOT_OWNED, STALE_HANDLE
+
+### Events.onDraw
+
+`L.Events.onDraw(fn:DrawHandler) -> Subscription`
+
+Register a frame callback. Drawing commands still require graphics.draw.
+
+- Permission `baseline`
+- Allowed in start
+- Additional errors none declared
+
+### Events.onStart
+
+`L.Events.onStart(fn:StartHandler) -> Subscription`
+
+Register during entry evaluation only. Starts in registration order after the entry returns.
+
+- Permission `baseline`
+- Allowed in start
+- Additional errors CONFLICT
+
+### Events.onStop
+
+`L.Events.onStop(fn:StopHandler) -> Subscription`
+
+Register bounded cleanup in reverse registration order. Never rely on delivery after a fault.
+
+- Permission `baseline`
+- Allowed in start
+- Additional errors none declared
+
+### Events.onTick
+
+`L.Events.onTick(fn:TickHandler) -> Subscription`
+
+Register a simulation callback. Read input edges here.
+
+- Permission `baseline`
+- Allowed in start
+- Additional errors none declared
+
+### Graphics.safeArea
+
+`L.Graphics.safeArea() -> Rect`
+
+Return the recommended visible content rectangle in display points, or the full viewport if insets are unavailable.
+
+- Permission `graphics.draw`
+- Allowed in tick, draw
+- Additional errors NOT_READY
+
+### Graphics.usage
+
+`L.Graphics.usage() -> DrawUsage`
+
+Inspect current draw counts. The HUD accepts 48 commands and 16 saved states.
+
+- Permission `graphics.draw`
+- Allowed in draw
+- Additional errors none declared
+
+### Graphics.viewport
+
+`L.Graphics.viewport() -> Rect`
+
+Return the full logical display with origin at the top left. In draw, dimensions match Frame.width and Frame.height.
+
+- Permission `graphics.draw`
+- Allowed in tick, draw
+- Additional errors NOT_READY
+
+### Input.available
+
+`L.Input.available() -> boolean`
+
+Return whether this mod can read the local controller during this tick.
+
+- Permission `input.read`
+- Allowed in tick
+- Additional errors none declared
+
+### Input.held
+
+`L.Input.held(button:PadButton) -> boolean`
+
+Read the routed down state, including the first pressed tick.
+
+- Permission `input.read`
+- Allowed in tick
+- Additional errors INVALID_ARGUMENT
+
+### Input.heldMs
+
+`L.Input.heldMs(button:PadButton) -> integer`
+
+Read elapsed whole milliseconds since the observed press. Zero on the first tick or when up.
+
+- Permission `input.read`
+- Allowed in tick
+- Additional errors INVALID_ARGUMENT
+
+### Input.label
+
+`L.Input.label(button:PadButton) -> string`
+
+Get a short display label for a physical button, suitable for Draw.text. This reads no controller state.
+
+- Permission `input.read`
+- Allowed in start, tick, draw
+- Additional errors INVALID_ARGUMENT
+
+### Input.pressed
+
+`L.Input.pressed(button:PadButton) -> boolean`
+
+Return true on the transition from up to down. Repeated reads in this tick agree.
+
+- Permission `input.read`
+- Allowed in tick
+- Additional errors INVALID_ARGUMENT
+
+### Input.released
+
+`L.Input.released(button:PadButton, whileUp:boolean?) -> boolean`
+
+By default detect the down to up edge. With whileUp true read the current up state on each routed tick. Both return false while input is unavailable.
+
+- Permission `input.read`
+- Allowed in tick
+- Additional errors INVALID_ARGUMENT
+
+### Input.repeatPressed
+
+`L.Input.repeatPressed(button:PadButton, delayMs:integer?, intervalMs:integer?) -> boolean`
+
+Fire on press, then after a delay of 100..2000 ms and every 33..1000 ms. Defaults are 350 and 90. At most one pulse per tick.
+
+- Permission `input.read`
+- Allowed in tick
+- `delayMs` 100 to 2000 inclusive
+- `intervalMs` 33 to 1000 inclusive
+- Additional errors INVALID_ARGUMENT
+
+### Lease.active
+
+`L.Lease.active(lease:Lease, issuer:string?) -> boolean`
+
+Inspect ownership. A released or superseded lease is inactive. An optional case-sensitive issuing module such as Blip must match or the call returns INVALID_ARGUMENT.
+
+- Permission `baseline`
+- Allowed in tick, draw
+- Additional errors NOT_OWNED, STALE_HANDLE
+
+### Lease.release
+
+`L.Lease.release(lease:Lease, issuer:string?) -> boolean`
+
+Release once. Repeating returns false. If the optional case-sensitive issuing module such as Blip differs, return INVALID_ARGUMENT without touching the lease.
+
+- Permission `baseline`
+- Allowed in tick, stop
+- Additional errors NOT_OWNED, STALE_HANDLE
+
+### Math.clamp
+
+`L.Math.clamp(value:number, low:number, high:number) -> number`
+
+Clamp inclusively. Reject low greater than high.
+
+- Permission `baseline`
+- Allowed in start, tick, draw
+- Additional errors none declared
+
+### Math.distance
+
+`L.Math.distance(a:Vec3, b:Vec3) -> number`
+
+Euclidean distance in the input units.
+
+- Permission `baseline`
+- Allowed in start, tick, draw
+- Additional errors none declared
+
+### Math.dot
+
+`L.Math.dot(a:Vec3, b:Vec3) -> number`
+
+Return the three-component scalar product.
+
+- Permission `baseline`
+- Allowed in start, tick, draw
+- Additional errors none declared
+
+### Math.lerp
+
+`L.Math.lerp(a:number, b:number, t:number) -> number`
+
+Return a + (b - a) * t. Does not clamp t.
+
+- Permission `baseline`
+- Allowed in start, tick, draw
+- Additional errors none declared
+
+### Math.normalize
+
+`L.Math.normalize(v:Vec3) -> Vec3`
+
+Return a unit vector. Zero length is invalid.
+
+- Permission `baseline`
+- Allowed in start, tick, draw
+- Additional errors none declared
+
+### Math.rect
+
+`L.Math.rect(x:number, y:number, width:number, height:number) -> Rect`
+
+Create a rectangle. Dimensions must be nonnegative.
+
+- Permission `baseline`
+- Allowed in start, tick, draw
+- `width` at least 0
+- `height` at least 0
+- Additional errors none declared
+
+### Math.vec2
+
+`L.Math.vec2(x:number, y:number) -> Vec2`
+
+Create a finite pair.
+
+- Permission `baseline`
+- Allowed in start, tick, draw
+- Additional errors none declared
+
+### Math.vec3
+
+`L.Math.vec3(x:number, y:number, z:number) -> Vec3`
+
+Create a finite triple.
+
+- Permission `baseline`
+- Allowed in start, tick, draw
+- Additional errors none declared
+
+### Player.heal
+
+`L.Player.heal() -> Task<boolean>`
+
+Fill current health without reviving the player. Passing a points value returns UNSUPPORTED.
+
+- Permission `player.health`
+- Allowed in tick
+- Additional errors INVALID_ARGUMENT, NOT_READY, STALE_HANDLE
+
+### Player.invincible
+
+`L.Player.invincible() -> Task<Lease>`
+
+Suppress ordinary damage until release. Scripted story failures and transitions remain authoritative.
+
+- Permission `player.protect`
+- Allowed in tick
+- Additional errors NOT_READY, STALE_HANDLE, LIMIT, CONFLICT
+
+### Player.ped
+
+`L.Player.ped() -> PedRef?`
+
+Return the active character or nil while unavailable.
+
+- Permission `player.read`
+- Allowed in tick, draw
+- Additional errors none declared
+
+### Player.position
+
+`L.Player.position() -> Vec3?`
+
+Read the current character position in metres, including while seated.
+
+- Permission `player.read`
+- Allowed in tick, draw
+- Additional errors none declared
+
+### Player.suppressRagdoll
+
+`L.Player.suppressRagdoll() -> Task<Lease>`
+
+Prevent new ordinary ragdolls until release. Existing falls are unaffected.
+
+- Permission `player.protect`
+- Allowed in tick
+- Additional errors NOT_READY, STALE_HANDLE, LIMIT, CONFLICT
+
+### Player.teleportToWaypoint
+
+`L.Player.teleportToWaypoint() -> Task<boolean>`
+
+Travel to dry ground at the current waypoint within 2500 ms. Include a vehicle only when driving. Recheck the marker and occupant before moving.
+
+- Permission `player.teleport`
+- Allowed in tick
+- Additional errors NOT_FOUND, NOT_READY, STALE_HANDLE, DENIED, CONFLICT, TIMEOUT
+
+### Player.vehicle
+
+`L.Player.vehicle() -> VehicleRef?`
+
+Return the vehicle occupied in the latest snapshot. Nil means no confirmed seat.
+
+- Permission `player.read`
+- Allowed in tick, draw
+- Additional errors none declared
+
+### SDK.has
+
+`L.SDK.has(capability:string) -> boolean`
+
+True only for a currently granted capability in the manifest. Unknown names return false.
+
+- Permission `baseline`
+- Allowed in start, tick, draw
+- Additional errors none declared
+
+### SDK.language
+
+`L.SDK.language() -> string`
+
+Return lua or luau for this VM.
+
+- Permission `baseline`
+- Allowed in start, tick, draw
+- Additional errors none declared
+
+### SDK.modId
+
+`L.SDK.modId() -> string`
+
+Return this installed package's public manifest ID.
+
+- Permission `baseline`
+- Allowed in start, tick, draw, stop
+- Additional errors none declared
+
+### SDK.supports
+
+`L.SDK.supports(operation:string) -> boolean`
+
+Test a public operation such as Vehicle.speed for host support independently of grants. Unknown names return false.
+
+- Permission `baseline`
+- Allowed in start, tick, draw
+- Additional errors none declared
+
+### SDK.version
+
+`L.SDK.version() -> string`
+
+Get the negotiated SDK version, not the mod version.
+
+- Permission `baseline`
+- Allowed in start, tick, draw, stop
+- Additional errors none declared
+
+### Task.cancel
+
+`L.Task.cancel(task:Task<T>) -> boolean`
+
+Request cancellation before commit. False means completion or commit already won. Observe the terminal state.
+
+- Permission `baseline`
+- Allowed in tick, stop
+- Additional errors STALE_HANDLE, NOT_OWNED
+
+### Task.result
+
+`L.Task.result(task:Task<T>) -> T`
+
+Consume one terminal result exactly once. Pending returns NOT_READY. Terminal errors propagate the originating operation's error.
+
+- Permission `baseline`
+- Allowed in tick
+- Additional errors NOT_READY, STALE_HANDLE, NOT_OWNED, CANCELLED, TIMEOUT
+
+### Task.status
+
+`L.Task.status(task:Task<T>) -> TaskState`
+
+Inspect without consuming. The latest 64 completed but unread results are retained per VM.
+
+- Permission `baseline`
+- Allowed in tick
+- Additional errors STALE_HANDLE, NOT_OWNED
+
+### Timer.after
+
+`L.Timer.after(ms:integer, fn:TimerHandler) -> Subscription`
+
+Run once on the first eligible tick after 0 to 86400000 ms. Zero means the next tick.
+
+- Permission `baseline`
+- Allowed in start, tick
+- `ms` 0 to 86400000 inclusive
+- Additional errors none declared
+
+### Timer.every
+
+`L.Timer.every(ms:integer, fn:TimerHandler) -> Subscription`
+
+Repeat every 1 to 86400000 ms. Late intervals run once. Cancel with Events.off.
+
+- Permission `baseline`
+- Allowed in start, tick
+- `ms` 1 to 86400000 inclusive
+- Additional errors none declared
+
+### Timer.now
+
+`L.Timer.now() -> number`
+
+Monotonic session milliseconds at callback entry. Not wall clock time.
+
+- Permission `baseline`
+- Allowed in start, tick, draw, stop
+- Additional errors none declared
+
+### Vehicle.repair
+
+`L.Vehicle.repair(vehicle:VehicleRef) -> Task<boolean>`
+
+Repair only the vehicle currently driven by the local player. Pass a fresh vehicle reference.
+
+- Permission `vehicle.repair`
+- Allowed in tick
+- Additional errors STALE_HANDLE, NOT_OWNED, DENIED, BUSY, TIMEOUT
+
+### Vehicle.speed
+
+`L.Vehicle.speed(vehicle:VehicleRef) -> number`
+
+Read nonnegative speed in metres per second from the current snapshot.
+
+- Permission `vehicle.read`
+- Allowed in tick, draw
+- Additional errors STALE_HANDLE
+
+### World.clock
+
+`L.World.clock() -> ClockTime`
+
+Read the current story clock.
+
+- Permission `world.read`
+- Allowed in tick, draw
+- Additional errors NOT_READY
+
+### World.slowMotion
+
+`L.World.slowMotion(scale:number) -> Task<Lease>`
+
+Temporarily scale simulation speed from 0.05 to 1. Host deadlines and callbacks use real time.
+
+- Permission `world.time`
+- Allowed in tick
+- `scale` 0.05 to 1 inclusive
+- Additional errors INVALID_ARGUMENT, NOT_READY, CONFLICT, LIMIT
+
+### World.waypoint
+
+`L.World.waypoint() -> Vec3?`
+
+Return the current map marker or nil. Its z value is a zero placeholder and cannot establish ground height.
+
+- Permission `world.read`
+- Allowed in tick, draw
+- Additional errors none declared
+
+## Types used by this profile
+
+### ClockTime (record)
+
+24-hour local story time. Hour 0–23, minute and second 0–59.
+
+- `hour` → `integer`
+- `minute` → `integer`
+- `second` → `integer`
+
+### Color (record)
+
+Straight RGBA channels, 0 to 255 inclusive.
+
+- `r` → `integer`
+- `g` → `integer`
+- `b` → `integer`
+- `a` → `integer`
+
+### DrawHandler (callback)
+
+Build a fresh display list for the current frame.
+
+- `frame` → `Frame`
+
+### DrawUsage (record)
+
+Counts already used by this mod in the current draw pass. Depth is the current callback's saved state count.
+
+- `commands` → `integer`
+- `glyphs` → `integer`
+- `points` → `integer`
+- `measurements` → `integer`
+- `depth` → `integer`
+
+### Error (record)
+
+Public error. Branch on code, never parse the message. Operation is a dotted API name.
+
+- `code` → `ErrorCode`
+- `message` → `string`
+- `operation` → `string`
+- `retryable` → `boolean`
+
+### ErrorCode (enum)
+
+Stable machine value. See the profile for recovery.
+
+`INVALID_ARGUMENT`, `WRONG_PHASE`, `UNSUPPORTED`, `DENIED`, `NOT_READY`, `STALE_HANDLE`, `NOT_FOUND`, `NOT_OWNED`, `LIMIT`, `BUSY`, `CANCELLED`, `TIMEOUT`, `CONFLICT`, `IO`, `INTERNAL`
+
+### Frame (record)
+
+Elapsed seconds, monotonic milliseconds, width and height in 1080p reference points.
+
+- `delta` → `number`
+- `time` → `number`
+- `width` → `integer`
+- `height` → `integer`
+
+### GradientAxis (enum)
+
+Interpolation direction in local coordinates, left to right or top to bottom.
+
+`horizontal`, `vertical`
+
+### Lease (handle)
+
+Owned reversible change. Releasing it restores the prior state only if this mod still owns that change.
+
+### PadButton (enum)
+
+Physical controller buttons. The touchpad reports a click only. Triggers use a digital threshold with hysteresis.
+
+`cross`, `circle`, `square`, `triangle`, `dpadUp`, `dpadRight`, `dpadDown`, `dpadLeft`, `l1`, `r1`, `l2`, `r2`, `l3`, `r3`, `touchpad`
+
+### PedRef (handle)
+
+Generation-checked character in the streamed world, including the local character.
+
+### Rect (record)
+
+Upper left corner and nonnegative dimensions in reference points.
+
+- `x` → `number`
+- `y` → `number`
+- `width` → `number`
+- `height` → `number`
+
+### StartHandler (callback)
+
+Called once after successful entry evaluation.
+
+### StopHandler (callback)
+
+Best effort. Reason is stopped, reload, fault, session or shutdown.
+
+- `reason` → `string`
+
+### Subscription (handle)
+
+An event or timer registration local to this generation.
+
+### Task (handle)
+
+Task<T> represents a pending or retained typed result. Only the creating VM may consume it.
+
+### TaskState (enum)
+
+A terminal state cannot transition again.
+
+`pending`, `succeeded`, `failed`, `cancelled`
+
+### TextStyle (record)
+
+One line using the built-in typeface. Size is 4 to 256 points, default 24.
+
+- `size` → `number?`
+
+### Tick (record)
+
+Elapsed seconds since last simulation callback, monotonic milliseconds and increasing snapshot number.
+
+- `delta` → `number`
+- `time` → `number`
+- `sequence` → `integer`
+
+### TickHandler (callback)
+
+Called once per new simulation snapshot.
+
+- `tick` → `Tick`
+
+### TimerHandler (callback)
+
+Called in tick phase. Missed intervals coalesce.
+
+- `tick` → `Tick`
+
+### Vec2 (record)
+
+Finite pair. Drawing uses reference points.
+
+- `x` → `number`
+- `y` → `number`
+
+### Vec3 (record)
+
+Finite triple. World positions use metres.
+
+- `x` → `number`
+- `y` → `number`
+- `z` → `number`
+
+### VehicleRef (handle)
+
+Generation-checked vehicle in the streamed world.
+
+## examples/coordinates/main.lua
+
+```lua
+-- Toggle the position HUD with L1 + D-pad Up. The game still receives the buttons.
+local L = require("@leonida/sdk")
+local bg = L.Color.rgba(12,21,33,224)
+local ink = L.Color.rgba(88,229,189)
+local visible, line = true, nil
+
+L.Events.onTick(function()
+    line = nil
+    if L.SDK.has("input.read") and L.Input.held("l1") and L.Input.pressed("dpadUp") then
+        visible = not visible
+    end
+    if not visible or not L.SDK.has("player.read") then return end
+    local p = L.Player.position()
+    if p then line = string.format("X %.1f   Y %.1f   Z %.1f", p.x, p.y, p.z) end
+end)
+
+L.Events.onDraw(function()
+    if not line or not L.SDK.has("graphics.draw") then return end
+    local area = L.Graphics.safeArea()
+    if not area or area.width < 516 or area.height < 56 then return end
+    L.Draw.rect(L.Math.rect(area.x, area.y, 516, 56), bg, 10)
+    L.Draw.text(line, L.Math.vec2(area.x+16, area.y+11), ink, {size=24})
+end)
+```
+
+## examples/coordinates/manifest.json
+
+```json
+{
+  "id": "org.example.coordinates",
+  "name": "Position HUD",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.lua",
+  "permissions": ["player.read", "input.read", "graphics.draw"]
+}
+```
+
+## examples/speedometer/main.luau
+
+```luau
+-- Proposed API. Keep UI independent from the host menu and from game writes.
+local L = require("@leonida/sdk")
+local bg = L.Color.rgba(12, 21, 33, 224)
+local ink = L.Color.rgba(233, 245, 255)
+local accent = L.Color.rgba(88, 229, 189)
+assert(bg and ink and accent, "Invalid speedometer palette")
+local kmh: number? = nil
+
+L.Events.onTick(function()
+    kmh = nil
+    if not L.SDK.has("player.read") or not L.SDK.has("vehicle.read") then return end
+    local vehicle = L.Player.vehicle()
+    if not vehicle then return end
+    local speed = L.Vehicle.speed(vehicle)
+    if speed then kmh = math.floor(speed * 3.6 + 0.5) end
+end)
+
+L.Events.onDraw(function()
+    if not kmh or not L.SDK.has("graphics.draw") then return end
+    local safe = L.Graphics.safeArea()
+    if not safe or safe.width < 228 or safe.height < 88 then return end
+    local x = safe.x + safe.width - 228
+    local y = safe.y + safe.height - 88
+    local panel = L.Math.rect(x, y, 228, 88)
+    local position = L.Math.vec2(x + 16, y + 10)
+    if not panel or not position then return end
+    L.Draw.rect(panel, bg, 14)
+    L.Draw.text(string.format("%03d km/h", kmh), position, ink, {size = 32})
+    local ratio = L.Math.clamp(kmh / 240, 0, 1)
+    if ratio and ratio > 0 then
+        local bar = L.Math.rect(x + 16, y + 66, 196 * ratio, 6)
+        if bar then L.Draw.rect(bar, accent, 3) end
+    end
+end)
+```
+
+## examples/speedometer/manifest.json
+
+```json
+{
+  "id": "org.example.speedometer",
+  "name": "Road speed",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.luau",
+  "permissions": ["player.read", "vehicle.read", "graphics.draw"]
+}
+```
+
+## examples/waypoint/main.lua
+
+```lua
+-- Proposed API. Check the destination before requesting a one-shot move.
+local L = require("@leonida/sdk")
+local trip
+
+L.Events.onTick(function()
+    if trip then
+        local state, err = L.Task.status(trip)
+        if err then
+            L.Debug.warn(err.code)
+            trip = nil
+        elseif state ~= "pending" then
+            local moved, failure = L.Task.result(trip)
+            trip = nil
+            if failure then L.Debug.warn(failure.code)
+            elseif moved then L.Debug.log("Arrived") end
+        end
+        return
+    end
+    if not L.SDK.has("input.read") or not L.SDK.has("world.read")
+        or not L.SDK.has("player.teleport") then return end
+    if not (L.Input.held("l1") and L.Input.held("r1") and L.Input.pressed("l3")) then return end
+    local target, readError = L.World.waypoint()
+    if not target then
+        L.Debug.warn(readError and readError.code or "Set a map waypoint first")
+        return
+    end
+    local request, errorInfo = L.Player.teleportToWaypoint()
+    if request then trip = request
+    elseif errorInfo then L.Debug.warn(errorInfo.code) end
+end)
+
+L.Events.onStop(function()
+    if trip then L.Task.cancel(trip) end
+end)
+```
+
+## examples/waypoint/manifest.json
+
+```json
+{
+  "id": "org.example.waypoint",
+  "name": "Waypoint trip",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.lua",
+  "permissions": ["input.read", "world.read", "player.teleport"]
+}
+```
+
+## examples/focus/main.luau
+
+```luau
+-- L1 + R1 + D-pad Left. A second press releases the effect early.
+local L = require("@leonida/sdk")
+local background = assert((L.Color.rgba(12,21,33,224)))
+local accent = assert((L.Color.rgba(255,198,85)))
+local request: L.Task<L.Lease>?
+local lease: L.Lease?
+local deadline: number = 0
+
+local function release()
+    if request then L.Task.cancel(request) end
+    if lease then L.Lease.release(lease) end
+    request, lease = nil, nil
+end
+
+L.Events.onTick(function(tick)
+    if request and L.Task.status(request) ~= "pending" then
+        local value, err = L.Task.result(request)
+        request = nil
+        if err then L.Debug.warn(err.code)
+        elseif value then
+            lease = value
+            deadline = tick.time + 4000
+        end
+    end
+    if not L.SDK.has("world.time") or not L.SDK.has("input.read") then
+        release()
+        return
+    end
+    if lease and (tick.time >= deadline or not L.Lease.active(lease)) then release() end
+    if L.Input.held("l1") and L.Input.held("r1") and L.Input.pressed("dpadLeft") then
+        if request or lease then
+            release()
+        else
+            local job, err = L.World.slowMotion(0.5)
+            if job then request = job elseif err then L.Debug.warn(err.code) end
+        end
+    end
+end)
+
+L.Events.onDraw(function(frame)
+    if not lease or not L.SDK.has("graphics.draw") then return end
+    local area = L.Graphics.safeArea()
+    if not area or area.width < 260 or area.height < 66 then return end
+    local remaining = L.Math.clamp((deadline - frame.time)/4000, 0, 1)
+    local x = area.x + (area.width - 260)/2
+    local y = area.y
+    local panel = L.Math.rect(x,y,260,66)
+    local label = L.Math.vec2(x+16,y+9)
+    if not (remaining and panel and label) then return end
+    L.Draw.rect(panel,background,12)
+    L.Draw.text(string.format("FOCUS   %.1f s", remaining*4), label, accent, {size=24})
+    if remaining > 0 then
+        local bar = L.Math.rect(x+16,y+49,228*remaining,5)
+        if bar then L.Draw.rect(bar,accent,2) end
+    end
+end)
+
+L.Events.onStop(release)
+```
+
+## examples/focus/manifest.json
+
+```json
+{
+  "id": "org.example.focus",
+  "name": "Four second focus",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.luau",
+  "permissions": ["input.read", "world.time", "graphics.draw"]
+}
+```
+
+## examples/stopwatch/main.luau
+
+```luau
+-- Hold L1 + R1 and tap D-pad Right to toggle, Down to clear.
+-- Shared input means the game still receives the buttons.
+local L = require("@leonida/sdk")
+local drawPanel = require("./scripts/panel")
+
+local elapsed = 0
+local running = false
+local connected = false
+
+L.Events.onTick(function(tick)
+    -- Count the interval before applying the button edge at its end.
+    -- The first tick after suspension has zero delta.
+    if running then elapsed = elapsed + tick.delta end
+    connected = L.SDK.has("input.read") == true and L.Input.available() == true
+    if not connected or not L.SDK.has("graphics.draw") then
+        running = false
+        return
+    end
+
+    if not (L.Input.held("l1") and L.Input.held("r1")) then return end
+    if L.Input.pressed("dpadDown") then
+        running, elapsed = false, 0
+        L.Debug.log("Reset 0.00 s")
+    elseif L.Input.pressed("dpadRight") then
+        running = not running
+        L.Debug.log(string.format("%s %.2f s", running and "Running" or "Paused", elapsed))
+    end
+end)
+
+L.Events.onDraw(function()
+    if not L.SDK.has("graphics.draw") then return end
+    drawPanel(elapsed, running, connected)
+end)
+```
+
+## examples/stopwatch/manifest.json
+
+```json
+{
+  "id": "org.example.stopwatch",
+  "name": "Time Trial Stopwatch",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.luau",
+  "description": "Time a run in active play. Hold L1 and R1, then press D-pad Right to start or pause and Down to reset.",
+  "permissions": ["graphics.draw", "input.read"]
+}
+```
+
+## examples/stopwatch/scripts/panel.luau
+
+```luau
+-- canvas-v1. Positions below are local to the panel, in reference points.
+local L = require("@leonida/sdk")
+local width, height = 472, 218
+
+local function hex(code)
+    local color, err = L.Color.hex(code)
+    assert(color, err and err.message)
+    return color
+end
+
+local function point(x, y)
+    local value, err = L.Math.vec2(x, y)
+    assert(value, err and err.message)
+    return value
+end
+
+local function rect(x, y, w, h)
+    local value, err = L.Math.rect(x, y, w, h)
+    assert(value, err and err.message)
+    return value
+end
+
+local shadow = hex("#030A1880")
+local ink = hex("#101B2DF8")
+local border = hex("#38506A")
+local badge = hex("#20324A")
+local white = hex("#F4FAFF")
+local muted = hex("#B4C7DD")
+local mint = hex("#68F5CC")
+local blue = hex("#85ACFF")
+local amber = hex("#FFCB77")
+
+local function label(value, x, y, size, color)
+    L.Draw.text(value, point(x, y), color, {size = size})
+end
+
+local function drawPanel(elapsed, running, connected)
+    local area = L.Graphics.safeArea()
+    if not area then return end
+    local scale = math.min(1, area.width / (width + 32), area.height / (height + 32))
+    if scale < 0.6 then return end
+
+    local state, accent, action = "READY", blue, "Start"
+    if not connected then
+        state, accent = "NO INPUT", amber
+    elseif running then
+        state, accent, action = "RUNNING", mint, "Pause"
+    elseif elapsed > 0 then
+        state, accent, action = "PAUSED", amber, "Resume"
+    end
+
+    -- Split once so the seconds and hundredths roll over together.
+    local total = math.floor(elapsed * 100 + 0.000001)
+    local clock = string.format("%02d:%02d:%02d",
+        math.floor(total / 360000), math.floor(total / 6000) % 60, math.floor(total / 100) % 60)
+    local size = 72 * 8 / #clock
+
+    local origin = L.Math.vec2(area.x + area.width - (width + 16) * scale, area.y + 16 * scale)
+    if not origin then return end
+    L.Draw.push()
+    L.Draw.translate(origin)
+    L.Draw.scale(scale)
+
+    -- 12 rectangles including the four edges and the eight gradient strips,
+    -- plus 4 fills, one moving line and up to 7 labels.
+    local face = rect(0, 0, width, height)
+    L.Draw.rect(rect(0, 7, width, height), shadow)
+    L.Draw.rect(face, ink)
+    L.Draw.outline(face, border, 2, 0)
+    label("TIME TRIAL", 24, 21, 21, muted)
+    L.Draw.rect(rect(320, 16, 128, 32), badge, 16)
+    L.Draw.rect(rect(335, 27, 10, 10), accent, 5)
+    label(state, 355, 23, 18, accent)
+
+    label(clock, 22, 126 - size * 0.8, size, white)
+    label(string.format(".%02d", total % 100), 375, 94, 40, accent)
+
+    -- A sweep traverses the full rail once per minute.
+    L.Draw.gradient(rect(24, 152, 424, 6), mint, blue, "horizontal")
+    local cursor = 26 + 420 * (total % 6000) / 6000
+    L.Draw.line(point(cursor, 146), point(cursor, 164), white, 4)
+
+    if connected then
+        label("L1 + R1", 24, 180, 17, accent)
+        label("RIGHT  " .. action, 142, 180, 17, white)
+        label("DOWN  Reset", 332, 180, 17, muted)
+    else
+        label("Waiting for controller input", 24, 180, 17, muted)
+    end
+    L.Draw.pop()
+end
+
+return drawPanel
+```

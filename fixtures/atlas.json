@@ -1,0 +1,371 @@
+{
+  "grants": [
+    "graphics.assets",
+    "graphics.draw",
+    "input.read",
+    "world.read",
+    "player.read",
+    "blip.write"
+  ],
+  "steps": [
+    {
+      "op": "start"
+    },
+    {
+      "op": "tick",
+      "time": 0,
+      "snapshot": {
+        "player": {
+          "id": "p",
+          "position": {
+            "x": 42,
+            "y": 12,
+            "z": 23
+          }
+        },
+        "input": {
+          "buttons": {},
+          "available": true
+        },
+        "world": {
+          "clock": {
+            "hour": 17,
+            "minute": 36,
+            "second": 13
+          }
+        }
+      }
+    },
+    {
+      "op": "draw",
+      "time": 0,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "op": "tick",
+      "time": 100,
+      "snapshot": {
+        "player": {
+          "id": "p",
+          "position": {
+            "x": 42,
+            "y": 12,
+            "z": 23
+          }
+        },
+        "input": {
+          "buttons": {
+            "r1": true,
+            "cross": true
+          },
+          "available": true
+        },
+        "world": {
+          "clock": {
+            "hour": 17,
+            "minute": 36,
+            "second": 13
+          }
+        }
+      }
+    },
+    {
+      "op": "draw",
+      "time": 100,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "op": "tick",
+      "time": 200,
+      "snapshot": {
+        "player": {
+          "id": "p",
+          "position": {
+            "x": 42,
+            "y": 12,
+            "z": 23
+          }
+        },
+        "input": {
+          "buttons": {},
+          "available": true
+        },
+        "world": {
+          "clock": {
+            "hour": 17,
+            "minute": 36,
+            "second": 13
+          }
+        }
+      }
+    },
+    {
+      "op": "draw",
+      "time": 200,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "op": "tick",
+      "time": 300,
+      "snapshot": {
+        "player": {
+          "id": "p",
+          "position": {
+            "x": 42,
+            "y": 12,
+            "z": 23
+          }
+        },
+        "input": {
+          "buttons": {},
+          "available": true
+        },
+        "world": {
+          "clock": {
+            "hour": 17,
+            "minute": 36,
+            "second": 13
+          }
+        }
+      }
+    },
+    {
+      "op": "draw",
+      "time": 300,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "op": "tick",
+      "time": 400,
+      "snapshot": {
+        "player": {
+          "id": "p",
+          "position": {
+            "x": 42,
+            "y": 12,
+            "z": 23
+          }
+        },
+        "input": {
+          "buttons": {
+            "r1": true,
+            "dpadRight": true
+          },
+          "available": true
+        },
+        "world": {
+          "clock": {
+            "hour": 17,
+            "minute": 36,
+            "second": 13
+          }
+        }
+      }
+    },
+    {
+      "op": "draw",
+      "time": 400,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "op": "tick",
+      "time": 500,
+      "snapshot": {
+        "player": {
+          "id": "p",
+          "position": {
+            "x": 42,
+            "y": 12,
+            "z": 23
+          }
+        },
+        "input": {
+          "buttons": {},
+          "available": true
+        },
+        "world": {
+          "clock": {
+            "hour": 17,
+            "minute": 36,
+            "second": 13
+          }
+        }
+      }
+    },
+    {
+      "op": "draw",
+      "time": 500,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "op": "tick",
+      "time": 600,
+      "snapshot": {
+        "player": {
+          "id": "p",
+          "position": {
+            "x": 42,
+            "y": 12,
+            "z": 23
+          }
+        },
+        "input": {
+          "buttons": {
+            "r1": true,
+            "cross": true
+          },
+          "available": true
+        },
+        "world": {
+          "clock": {
+            "hour": 17,
+            "minute": 36,
+            "second": 13
+          }
+        }
+      }
+    },
+    {
+      "op": "draw",
+      "time": 600,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "op": "tick",
+      "time": 700,
+      "snapshot": {
+        "player": {
+          "id": "p",
+          "position": {
+            "x": 42,
+            "y": 12,
+            "z": 23
+          }
+        },
+        "input": {
+          "buttons": {},
+          "available": true
+        },
+        "world": {
+          "clock": {
+            "hour": 17,
+            "minute": 36,
+            "second": 13
+          }
+        }
+      }
+    },
+    {
+      "op": "draw",
+      "time": 700,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "op": "tick",
+      "time": 800,
+      "snapshot": {
+        "player": {
+          "id": "p",
+          "position": {
+            "x": 42,
+            "y": 12,
+            "z": 23
+          }
+        },
+        "input": {
+          "buttons": {},
+          "available": true
+        },
+        "world": {
+          "clock": {
+            "hour": 17,
+            "minute": 36,
+            "second": 13
+          }
+        }
+      }
+    },
+    {
+      "op": "draw",
+      "time": 800,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "op": "tick",
+      "time": 900,
+      "snapshot": {
+        "player": {
+          "id": "p",
+          "position": {
+            "x": 42,
+            "y": 12,
+            "z": 23
+          }
+        },
+        "input": {
+          "buttons": {
+            "r1": true,
+            "circle": true
+          },
+          "available": true
+        },
+        "world": {
+          "clock": {
+            "hour": 17,
+            "minute": 36,
+            "second": 13
+          }
+        }
+      }
+    },
+    {
+      "op": "draw",
+      "time": 900,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "op": "tick",
+      "time": 1000,
+      "snapshot": {
+        "player": {
+          "id": "p",
+          "position": {
+            "x": 42,
+            "y": 12,
+            "z": 23
+          }
+        },
+        "input": {
+          "buttons": {},
+          "available": true
+        },
+        "world": {
+          "clock": {
+            "hour": 17,
+            "minute": 36,
+            "second": 13
+          }
+        }
+      }
+    },
+    {
+      "op": "draw",
+      "time": 1000,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "op": "stop"
+    }
+  ]
+}

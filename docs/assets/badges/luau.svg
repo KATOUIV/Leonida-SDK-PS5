@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="103" height="24" viewBox="0 0 103 24" role="img" aria-label="Luau Typed">
+  <title>Luau Typed</title>
+  <rect width="103" height="24" rx="5" fill="#303947"/>
+  <path d="M49 0H98q5 0 5 5v14q0 5-5 5H49Z" fill="#166a98"/>
+  <g font-family="Verdana, DejaVu Sans, sans-serif" font-size="12" text-anchor="middle" fill="#fff">
+    <text x="24.5" y="16.3">Luau</text>
+    <text x="76.0" y="16.3" font-weight="600">Typed</text>
+  </g>
+</svg>

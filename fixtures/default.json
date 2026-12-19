@@ -1,0 +1,16 @@
+{
+  "steps": [
+    {"op":"start"},
+    {"op":"tick","time":0,"snapshot":{
+      "player":{"id":"p1","position":{"x":0,"y":0,"z":2},"vehicle":"v1","seat":0},
+      "vehicles":{"v1":{"speed":10}},
+      "input":{"buttons":{}}
+    }},
+    {"op":"draw","time":0,"width":1280,"height":720},
+    {"op":"tick","time":20,"snapshot":{"vehicles":{"v1":{"speed":20}}}},
+    {"op":"draw","time":25,"width":1280,"height":720},
+    {"op":"tick","time":40},
+    {"op":"draw","time":40,"width":1280,"height":720},
+    {"op":"stop"}
+  ]
+}

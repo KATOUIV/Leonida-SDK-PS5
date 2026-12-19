@@ -1,0 +1,15 @@
+{
+  "Color.rgba": {"r": [0, 255], "g": [0, 255], "b": [0, 255], "a": [0, 255]},
+  "Color.withAlpha": {"alpha": [0, 255]},
+  "Color.lerp": {"t": [0, 1]},
+  "Draw.blip": {"size": [8, 256]},
+  "Draw.button": {"size": [8, 256]},
+  "Draw.layer": {"index": [-128, 127]},
+  "Draw.opacity": {"value": [0, 1]},
+  "Input.repeatPressed": {"delayMs": [100, 2000], "intervalMs": [33, 1000]},
+  "Input.stick": {"deadZone": [0, 0.95]},
+  "Math.rect": {"width": [0, null], "height": [0, null]},
+  "Timer.after": {"ms": [0, 86400000]},
+  "Timer.every": {"ms": [1, 86400000]},
+  "World.slowMotion": {"scale": [0.05, 1]}
+}

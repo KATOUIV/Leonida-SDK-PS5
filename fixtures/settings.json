@@ -1,0 +1,15 @@
+{
+  "grants":["storage.read","storage.write"],
+  "store":{"starts":7},
+  "steps":[
+    {"op":"start"},
+    {"op":"tick","time":0,"snapshot":{"player":{"id":"p1","position":{"x":0,"y":0,"z":2}}}},
+    {"op":"tick","time":20},
+    {"op":"tick","time":40},
+    {"op":"reload"},
+    {"op":"tick","time":60,"snapshot":{"player":{"id":"p1","position":{"x":0,"y":0,"z":2}}}},
+    {"op":"tick","time":80},
+    {"op":"tick","time":100},
+    {"op":"stop"}
+  ]
+}

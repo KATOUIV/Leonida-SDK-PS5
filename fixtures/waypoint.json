@@ -1,0 +1,15 @@
+{
+  "grants":["input.read","world.read","player.teleport"],
+  "steps":[
+    {"op":"start"},
+    {"op":"tick","time":0,"snapshot":{
+      "player":{"id":"p1","position":{"x":0,"y":0,"z":2}},
+      "world":{"waypoint":{"x":50,"y":20,"z":2},"groundZ":2,"loaded":true,"water":false,"blocked":false},
+      "input":{"buttons":{}}
+    }},
+    {"op":"tick","time":20,"snapshot":{"input":{"buttons":{"l1":true,"r1":true,"l3":true}}}},
+    {"op":"tick","time":40,"snapshot":{"input":{"buttons":{}}}},
+    {"op":"tick","time":60},
+    {"op":"stop"}
+  ]
+}

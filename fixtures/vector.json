@@ -1,0 +1,63 @@
+{
+  "grants": ["graphics.draw", "input.read"],
+  "steps": [
+    {"op":"start"},
+    {"op":"tick","time":0,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},
+      "input":{"available":true,"left":{"x":0,"y":0},"right":{"x":0,"y":0},"l2":0,"r2":0}
+    }},
+    {"op":"draw","time":0,"width":1920,"height":1080},
+
+    {"op":"tick","time":100,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},
+      "input":{"left":{"x":0.06,"y":0.06},"right":{"x":-0.08,"y":-0.05},"l2":0.02,"r2":0.43}
+    }},
+    {"op":"draw","time":100,"width":1920,"height":1080},
+
+    {"op":"tick","time":200,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},
+      "input":{"left":{"x":-0.512,"y":0.384},"right":{"x":0.492,"y":-0.656},"l2":0.35,"r2":0.8}
+    }},
+    {"op":"draw","time":200,"width":1920,"height":1080},
+
+    {"op":"tick","time":300,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},
+      "input":{"left":{"x":1,"y":1},"right":{"x":0,"y":-1},"l2":1,"r2":0}
+    }},
+    {"op":"draw","time":300,"width":1920,"height":1080},
+
+    {"op":"tick","time":400,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},
+      "input":{"available":false,"left":{"x":1,"y":1},"right":{"x":0,"y":-1},"l2":1,"r2":0}
+    }},
+    {"op":"draw","time":400,"width":1920,"height":1080},
+
+    {"op":"tick","time":500,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},
+      "input":{"available":true,"left":{"x":0,"y":-0.55},"right":{"x":1,"y":0},"l2":0.25,"r2":0.75}
+    }},
+    {"op":"draw","time":500,"width":1920,"height":1080},
+
+    {"op":"suspend","time":600},
+    {"op":"draw","time":600,"width":1920,"height":1080},
+    {"op":"resume","time":1600},
+    {"op":"tick","time":1600,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},
+      "input":{"available":true,"left":{"x":-1,"y":0},"right":{"x":0,"y":1},"l2":0.5,"r2":0.25}
+    }},
+    {"op":"draw","time":1600,"width":1920,"height":1080},
+
+    {"op":"tick","time":1700,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},
+      "input":{"left":{"x":0.55,"y":0},"right":{"x":-0.55,"y":0},"l2":0.49,"r2":0.51}
+    }},
+    {"op":"draw","time":1700,"width":1920,"height":1080},
+
+    {"op":"tick","time":1800,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},
+      "input":{"left":{"x":0,"y":0},"right":{"x":0,"y":0},"l2":0,"r2":0}
+    }},
+    {"op":"draw","time":1800,"width":1920,"height":1080},
+    {"op":"stop"}
+  ]
+}

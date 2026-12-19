@@ -1,0 +1,70 @@
+{
+  "grants": ["blip.write", "input.read", "player.read", "vehicle.read"],
+  "steps": [
+    {"op":"start"},
+    {"op":"tick","time":0,"snapshot":{
+      "player":{"id":"scout","position":{"x":-260,"y":-120,"z":2}},
+      "world":{"waypoint":{"x":360,"y":180,"z":3}},
+      "input":{"buttons":{}}
+    }},
+    {"op":"draw","time":0,"width":1280,"height":720},
+
+    {"op":"tick","time":50,"snapshot":{"input":{"buttons":{"l1":true,"l2":true,"square":true}}}},
+    {"op":"tick","time":100,"snapshot":{
+      "player":{"position":{"x":-80,"y":-40,"z":2}},
+      "input":{"buttons":{}}
+    }},
+    {"op":"draw","time":100,"width":1280,"height":720},
+
+    {"op":"tick","time":150,"snapshot":{
+      "player":{"position":{"x":80,"y":-140,"z":4}},
+      "input":{"buttons":{"l1":true,"l2":true,"square":true}}
+    }},
+    {"op":"tick","time":200,"snapshot":{
+      "player":{"position":{"x":150,"y":-30,"z":4}},
+      "input":{"buttons":{}}
+    }},
+    {"op":"draw","time":200,"width":1280,"height":720},
+
+    {"op":"tick","time":250,"snapshot":{"input":{"buttons":{"l1":true,"l2":true,"cross":true}}}},
+    {"op":"tick","time":300,"snapshot":{
+      "player":{"position":{"x":140,"y":90,"z":3}},
+      "input":{"buttons":{}}
+    }},
+    {"op":"draw","time":300,"width":1280,"height":720},
+
+    {"op":"tick","time":350,"snapshot":{
+      "vehicles":{"car":{"position":{"x":140,"y":90,"z":3}}},
+      "player":{"vehicle":"car"},
+      "input":{"buttons":{"l1":true,"l2":true,"triangle":true}}
+    }},
+    {"op":"tick","time":400,"snapshot":{
+      "player":{"vehicle":false,"position":{"x":20,"y":170,"z":2}},
+      "input":{"buttons":{}}
+    }},
+    {"op":"draw","time":400,"width":1280,"height":720},
+
+    {"op":"tick","time":450,"snapshot":{
+      "vehicles":{"car":{"position":{"x":-210,"y":70,"z":2}}},
+      "player":{"position":{"x":-80,"y":140,"z":2}},
+      "input":{"buttons":{}}
+    }},
+    {"op":"draw","time":450,"width":1280,"height":720},
+
+    {"op":"tick","time":500,"snapshot":{"input":{"buttons":{"l1":true,"l2":true,"circle":true}}}},
+    {"op":"tick","time":550,"snapshot":{"input":{"buttons":{}}}},
+    {"op":"draw","time":550,"width":1280,"height":720},
+
+    {"op":"tick","time":600,"snapshot":{"input":{"buttons":{"l1":true,"l2":true,"square":true}}}},
+    {"op":"tick","time":650,"snapshot":{
+      "player":{"position":{"x":50,"y":20,"z":2}},
+      "input":{"buttons":{}}
+    }},
+    {"op":"draw","time":650,"width":1280,"height":720},
+
+    {"op":"grants","grants":["input.read","player.read","vehicle.read"]},
+    {"op":"tick","time":700,"snapshot":{"input":{"buttons":{}}}},
+    {"op":"draw","time":700,"width":1280,"height":720},
+    {"op":"stop"}
+  ]
+}

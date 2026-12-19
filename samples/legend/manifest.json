@@ -1,0 +1,2 @@
+{"id":"org.example.legend","name":"Legend","author":"Leonida SDK examples",
+ "version":"0.1.0","entry":"main.luau","sdk":"0.1.0","permissions":["graphics.draw"]}

@@ -1,0 +1,9 @@
+{
+  "id": "org.example.focus",
+  "name": "Four second focus",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.luau",
+  "permissions": ["input.read", "world.time", "graphics.draw"]
+}

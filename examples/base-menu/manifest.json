@@ -1,0 +1,10 @@
+{
+  "id": "org.example.base-menu",
+  "name": "Base Menu",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.luau",
+  "description": "Hold L1 and click R3 with R1 released. Navigate with the D-pad, select with Cross and go back with Circle. Customize the header, layout, colors, scrolling and sounds for this session.",
+  "permissions": ["graphics.draw", "input.read", "input.focus"]
+}

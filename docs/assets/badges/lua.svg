@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="79" height="24" viewBox="0 0 79 24" role="img" aria-label="Lua 5.4">
+  <title>Lua 5.4</title>
+  <rect width="79" height="24" rx="5" fill="#303947"/>
+  <path d="M41 0H74q5 0 5 5v14q0 5-5 5H41Z" fill="#265caf"/>
+  <g font-family="Verdana, DejaVu Sans, sans-serif" font-size="12" text-anchor="middle" fill="#fff">
+    <text x="20.5" y="16.3">Lua</text>
+    <text x="60.0" y="16.3" font-weight="600">5.4</text>
+  </g>
+</svg>

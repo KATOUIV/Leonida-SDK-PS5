@@ -1,0 +1,10 @@
+{
+  "id": "org.example.compass",
+  "name": "Compass",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.lua",
+  "description": "A rotating needle shows left stick direction. The meter shows travel beyond a 10% radial dead zone.",
+  "permissions": ["graphics.draw", "input.read"]
+}

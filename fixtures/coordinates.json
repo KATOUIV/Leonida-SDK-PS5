@@ -1,0 +1,13 @@
+{
+  "steps":[
+    {"op":"start"},
+    {"op":"tick","time":0,"snapshot":{"safeArea":{"x":60,"y":45,"width":1800,"height":990},"player":{"id":"p1","position":{"x":14,"y":-8.5,"z":2}}}},
+    {"op":"draw","time":0,"width":1920,"height":1080},
+    {"op":"tick","time":50,"snapshot":{"safeArea":{"x":60,"y":45,"width":1800,"height":990},"input":{"buttons":{"l1":true,"dpadUp":true}}}},
+    {"op":"draw","time":50,"width":1920,"height":1080},
+    {"op":"tick","time":100,"snapshot":{"safeArea":{"x":60,"y":45,"width":1800,"height":990},"input":{"buttons":{}}}},
+    {"op":"tick","time":150,"snapshot":{"safeArea":{"x":60,"y":45,"width":1800,"height":990},"input":{"buttons":{"l1":true,"dpadUp":true}}}},
+    {"op":"draw","time":150,"width":1920,"height":1080},
+    {"op":"stop"}
+  ]
+}

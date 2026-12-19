@@ -1,0 +1,15 @@
+{
+  "grants":["graphics.draw"],
+  "steps":[
+    {"op":"start"},
+    {"op":"tick","time":0,"snapshot":{}},
+    {"op":"draw","time":0,"width":1920,"height":1080},
+    {"op":"tick","time":5000,"snapshot":{}},
+    {"op":"draw","time":5000,"width":1920,"height":1080},
+    {"op":"tick","time":10000,"snapshot":{}},
+    {"op":"draw","time":10000,"width":1920,"height":1080},
+    {"op":"grants","grants":[]},
+    {"op":"draw","time":10001,"width":1920,"height":1080},
+    {"op":"stop"}
+  ]
+}

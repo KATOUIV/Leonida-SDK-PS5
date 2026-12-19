@@ -1,0 +1,3190 @@
+{
+  "version": "0.1.0",
+  "evidence": "profile-declarations-only",
+  "operations": {
+    "AI.driveTo": {
+      "profiles": [],
+      "permissions": [
+        "ai.command"
+      ]
+    },
+    "AI.enter": {
+      "profiles": [],
+      "permissions": [
+        "ai.command"
+      ]
+    },
+    "AI.follow": {
+      "profiles": [],
+      "permissions": [
+        "ai.command"
+      ]
+    },
+    "AI.leave": {
+      "profiles": [],
+      "permissions": [
+        "ai.command"
+      ]
+    },
+    "AI.patrol": {
+      "profiles": [],
+      "permissions": [
+        "ai.command"
+      ]
+    },
+    "AI.state": {
+      "profiles": [],
+      "permissions": [
+        "ai.read"
+      ]
+    },
+    "AI.waitAt": {
+      "profiles": [],
+      "permissions": [
+        "ai.command"
+      ]
+    },
+    "AI.walkTo": {
+      "profiles": [],
+      "permissions": [
+        "ai.command"
+      ]
+    },
+    "Animation.current": {
+      "profiles": [
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "animation.read"
+      ]
+    },
+    "Animation.play": {
+      "profiles": [],
+      "permissions": [
+        "animation.play"
+      ]
+    },
+    "Animation.playLocal": {
+      "profiles": [],
+      "permissions": [
+        "animation.player"
+      ]
+    },
+    "Animation.seek": {
+      "profiles": [],
+      "permissions": [
+        "animation.play"
+      ]
+    },
+    "Audio.fade": {
+      "profiles": [],
+      "permissions": [
+        "audio.play"
+      ]
+    },
+    "Audio.follow": {
+      "profiles": [],
+      "permissions": [
+        "audio.play"
+      ]
+    },
+    "Audio.loopAt": {
+      "profiles": [],
+      "permissions": [
+        "audio.play"
+      ]
+    },
+    "Audio.play": {
+      "profiles": [],
+      "permissions": [
+        "audio.play"
+      ]
+    },
+    "Audio.playAt": {
+      "profiles": [],
+      "permissions": [
+        "audio.play"
+      ]
+    },
+    "Blip.move": {
+      "profiles": [
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "blip.write"
+      ]
+    },
+    "Blip.place": {
+      "profiles": [
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "blip.write"
+      ]
+    },
+    "Blip.restyle": {
+      "profiles": [
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "blip.write"
+      ]
+    },
+    "Blip.track": {
+      "profiles": [
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "blip.write"
+      ]
+    },
+    "Camera.activate": {
+      "profiles": [],
+      "permissions": [
+        "camera.control"
+      ]
+    },
+    "Camera.follow": {
+      "profiles": [],
+      "permissions": [
+        "camera.control"
+      ]
+    },
+    "Camera.path": {
+      "profiles": [],
+      "permissions": [
+        "camera.control"
+      ]
+    },
+    "Camera.project": {
+      "profiles": [],
+      "permissions": [
+        "camera.read"
+      ]
+    },
+    "Camera.ray": {
+      "profiles": [],
+      "permissions": [
+        "camera.read"
+      ]
+    },
+    "Camera.update": {
+      "profiles": [],
+      "permissions": [
+        "camera.control"
+      ]
+    },
+    "Camera.view": {
+      "profiles": [],
+      "permissions": [
+        "camera.read"
+      ]
+    },
+    "Catalog.browse": {
+      "profiles": [
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": []
+    },
+    "Catalog.find": {
+      "profiles": [
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": []
+    },
+    "Color.hex": {
+      "profiles": [
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": []
+    },
+    "Color.lerp": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": []
+    },
+    "Color.rgba": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": []
+    },
+    "Color.withAlpha": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": []
+    },
+    "Debug.log": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": []
+    },
+    "Debug.warn": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": []
+    },
+    "Draw.arc": {
+      "profiles": [
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "graphics.draw"
+      ]
+    },
+    "Draw.blip": {
+      "profiles": [
+        "symbols-v1"
+      ],
+      "permissions": [
+        "graphics.draw"
+      ]
+    },
+    "Draw.button": {
+      "profiles": [
+        "symbols-v1"
+      ],
+      "permissions": [
+        "graphics.draw"
+      ]
+    },
+    "Draw.circle": {
+      "profiles": [
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "graphics.draw"
+      ]
+    },
+    "Draw.clip": {
+      "profiles": [
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "graphics.draw"
+      ]
+    },
+    "Draw.gradient": {
+      "profiles": [
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "graphics.draw"
+      ]
+    },
+    "Draw.image": {
+      "profiles": [
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "graphics.draw"
+      ]
+    },
+    "Draw.layer": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "graphics.draw"
+      ]
+    },
+    "Draw.line": {
+      "profiles": [
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "graphics.draw"
+      ]
+    },
+    "Draw.opacity": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "graphics.draw"
+      ]
+    },
+    "Draw.outline": {
+      "profiles": [
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "graphics.draw"
+      ]
+    },
+    "Draw.polygon": {
+      "profiles": [
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "graphics.draw"
+      ]
+    },
+    "Draw.polyline": {
+      "profiles": [
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "graphics.draw"
+      ]
+    },
+    "Draw.pop": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "graphics.draw"
+      ]
+    },
+    "Draw.push": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "graphics.draw"
+      ]
+    },
+    "Draw.rect": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "graphics.draw"
+      ]
+    },
+    "Draw.rotate": {
+      "profiles": [
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "graphics.draw"
+      ]
+    },
+    "Draw.scale": {
+      "profiles": [
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "graphics.draw"
+      ]
+    },
+    "Draw.text": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "graphics.draw"
+      ]
+    },
+    "Draw.translate": {
+      "profiles": [
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "graphics.draw"
+      ]
+    },
+    "Entity.asObject": {
+      "profiles": [],
+      "permissions": [
+        "entity.read"
+      ]
+    },
+    "Entity.asPed": {
+      "profiles": [
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "entity.read"
+      ]
+    },
+    "Entity.asVehicle": {
+      "profiles": [
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "entity.read"
+      ]
+    },
+    "Entity.attach": {
+      "profiles": [],
+      "permissions": [
+        "entity.move"
+      ]
+    },
+    "Entity.bounds": {
+      "profiles": [],
+      "permissions": [
+        "entity.read"
+      ]
+    },
+    "Entity.exists": {
+      "profiles": [
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "entity.read"
+      ]
+    },
+    "Entity.forward": {
+      "profiles": [],
+      "permissions": [
+        "entity.read"
+      ]
+    },
+    "Entity.kind": {
+      "profiles": [
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "entity.read"
+      ]
+    },
+    "Entity.model": {
+      "profiles": [],
+      "permissions": [
+        "entity.read"
+      ]
+    },
+    "Entity.move": {
+      "profiles": [],
+      "permissions": [
+        "entity.move"
+      ]
+    },
+    "Entity.offset": {
+      "profiles": [],
+      "permissions": [
+        "entity.read"
+      ]
+    },
+    "Entity.opacity": {
+      "profiles": [],
+      "permissions": [
+        "entity.appearance"
+      ]
+    },
+    "Entity.owned": {
+      "profiles": [],
+      "permissions": [
+        "entity.read"
+      ]
+    },
+    "Entity.pose": {
+      "profiles": [],
+      "permissions": [
+        "entity.read"
+      ]
+    },
+    "Entity.remove": {
+      "profiles": [],
+      "permissions": [
+        "entity.delete"
+      ]
+    },
+    "Entity.same": {
+      "profiles": [
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "entity.read"
+      ]
+    },
+    "Entity.visible": {
+      "profiles": [],
+      "permissions": [
+        "entity.read"
+      ]
+    },
+    "Events.off": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": []
+    },
+    "Events.onDraw": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": []
+    },
+    "Events.onStart": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": []
+    },
+    "Events.onStop": {
+      "profiles": [
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": []
+    },
+    "Events.onTick": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": []
+    },
+    "Font.load": {
+      "profiles": [],
+      "permissions": [
+        "graphics.assets"
+      ]
+    },
+    "Font.measure": {
+      "profiles": [
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "graphics.draw"
+      ]
+    },
+    "Font.release": {
+      "profiles": [],
+      "permissions": [
+        "graphics.assets"
+      ]
+    },
+    "Graphics.project": {
+      "profiles": [],
+      "permissions": [
+        "graphics.draw"
+      ]
+    },
+    "Graphics.safeArea": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "graphics.draw"
+      ]
+    },
+    "Graphics.usage": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "graphics.draw"
+      ]
+    },
+    "Graphics.viewport": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "graphics.draw"
+      ]
+    },
+    "HUD.hide": {
+      "profiles": [],
+      "permissions": [
+        "hud.visibility"
+      ]
+    },
+    "HUD.notify": {
+      "profiles": [
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "hud.notify",
+        "graphics.draw"
+      ]
+    },
+    "HUD.prompt": {
+      "profiles": [
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "hud.notify",
+        "graphics.draw"
+      ]
+    },
+    "HUD.updatePrompt": {
+      "profiles": [
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "hud.notify",
+        "graphics.draw"
+      ]
+    },
+    "Input.available": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "input.read"
+      ]
+    },
+    "Input.focus": {
+      "profiles": [
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "input.focus",
+        "input.read"
+      ]
+    },
+    "Input.focused": {
+      "profiles": [
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "input.focus"
+      ]
+    },
+    "Input.held": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "input.read"
+      ]
+    },
+    "Input.heldMs": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "input.read"
+      ]
+    },
+    "Input.label": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "input.read"
+      ]
+    },
+    "Input.pressed": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "input.read"
+      ]
+    },
+    "Input.released": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "input.read"
+      ]
+    },
+    "Input.repeatPressed": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "input.read"
+      ]
+    },
+    "Input.stick": {
+      "profiles": [
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "input.read"
+      ]
+    },
+    "Input.trigger": {
+      "profiles": [
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "input.read"
+      ]
+    },
+    "Inventory.consume": {
+      "profiles": [],
+      "permissions": [
+        "inventory.grant"
+      ]
+    },
+    "Inventory.count": {
+      "profiles": [],
+      "permissions": [
+        "inventory.read"
+      ]
+    },
+    "Inventory.equip": {
+      "profiles": [],
+      "permissions": [
+        "inventory.equip"
+      ]
+    },
+    "Inventory.equipped": {
+      "profiles": [],
+      "permissions": [
+        "inventory.read"
+      ]
+    },
+    "Inventory.items": {
+      "profiles": [],
+      "permissions": [
+        "inventory.read"
+      ]
+    },
+    "Inventory.lend": {
+      "profiles": [],
+      "permissions": [
+        "inventory.grant"
+      ]
+    },
+    "Layout.contains": {
+      "profiles": [
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": []
+    },
+    "Layout.fit": {
+      "profiles": [
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": []
+    },
+    "Layout.inset": {
+      "profiles": [
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": []
+    },
+    "Layout.intersect": {
+      "profiles": [
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": []
+    },
+    "Layout.point": {
+      "profiles": [
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": []
+    },
+    "Lease.active": {
+      "profiles": [
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": []
+    },
+    "Lease.release": {
+      "profiles": [
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": []
+    },
+    "Math.clamp": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": []
+    },
+    "Math.distance": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": []
+    },
+    "Math.dot": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": []
+    },
+    "Math.lerp": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": []
+    },
+    "Math.normalize": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": []
+    },
+    "Math.rect": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": []
+    },
+    "Math.vec2": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": []
+    },
+    "Math.vec3": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": []
+    },
+    "Native.aliases": {
+      "profiles": [
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": []
+    },
+    "Native.describe": {
+      "profiles": [
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": []
+    },
+    "Object.collision": {
+      "profiles": [],
+      "permissions": [
+        "object.write"
+      ]
+    },
+    "Object.dynamic": {
+      "profiles": [],
+      "permissions": [
+        "object.read"
+      ]
+    },
+    "Object.entity": {
+      "profiles": [],
+      "permissions": [
+        "object.read"
+      ]
+    },
+    "Object.parent": {
+      "profiles": [],
+      "permissions": [
+        "object.read"
+      ]
+    },
+    "Object.scale": {
+      "profiles": [],
+      "permissions": [
+        "object.write"
+      ]
+    },
+    "Object.spawn": {
+      "profiles": [],
+      "permissions": [
+        "object.spawn"
+      ]
+    },
+    "Particle.attach": {
+      "profiles": [],
+      "permissions": [
+        "particle.play"
+      ]
+    },
+    "Particle.burst": {
+      "profiles": [],
+      "permissions": [
+        "particle.play"
+      ]
+    },
+    "Particle.loop": {
+      "profiles": [],
+      "permissions": [
+        "particle.play"
+      ]
+    },
+    "Particle.update": {
+      "profiles": [],
+      "permissions": [
+        "particle.play"
+      ]
+    },
+    "Ped.dress": {
+      "profiles": [],
+      "permissions": [
+        "ped.write"
+      ]
+    },
+    "Ped.entity": {
+      "profiles": [
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "ped.read"
+      ]
+    },
+    "Ped.heal": {
+      "profiles": [],
+      "permissions": [
+        "ped.write"
+      ]
+    },
+    "Ped.isRagdoll": {
+      "profiles": [
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "ped.read"
+      ]
+    },
+    "Ped.outfit": {
+      "profiles": [],
+      "permissions": [
+        "ped.read"
+      ]
+    },
+    "Ped.protect": {
+      "profiles": [],
+      "permissions": [
+        "ped.write"
+      ]
+    },
+    "Ped.ragdoll": {
+      "profiles": [],
+      "permissions": [
+        "ped.write"
+      ]
+    },
+    "Ped.seat": {
+      "profiles": [
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "ped.read"
+      ]
+    },
+    "Ped.spawn": {
+      "profiles": [],
+      "permissions": [
+        "ped.spawn"
+      ]
+    },
+    "Ped.vehicle": {
+      "profiles": [
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "ped.read"
+      ]
+    },
+    "Ped.vitals": {
+      "profiles": [
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "ped.read"
+      ]
+    },
+    "Physics.force": {
+      "profiles": [],
+      "permissions": [
+        "physics.write"
+      ]
+    },
+    "Physics.freeze": {
+      "profiles": [],
+      "permissions": [
+        "physics.write"
+      ]
+    },
+    "Physics.gravity": {
+      "profiles": [],
+      "permissions": [
+        "physics.write"
+      ]
+    },
+    "Physics.impulse": {
+      "profiles": [],
+      "permissions": [
+        "physics.write"
+      ]
+    },
+    "Physics.mass": {
+      "profiles": [],
+      "permissions": [
+        "physics.read"
+      ]
+    },
+    "Physics.motion": {
+      "profiles": [],
+      "permissions": [
+        "physics.read"
+      ]
+    },
+    "Physics.setVelocity": {
+      "profiles": [],
+      "permissions": [
+        "physics.write"
+      ]
+    },
+    "Player.clearPursuit": {
+      "profiles": [
+        "pursuit-v1"
+      ],
+      "permissions": [
+        "player.wanted"
+      ]
+    },
+    "Player.enter": {
+      "profiles": [],
+      "permissions": [
+        "player.seat"
+      ]
+    },
+    "Player.hasControl": {
+      "profiles": [],
+      "permissions": [
+        "player.read"
+      ]
+    },
+    "Player.heal": {
+      "profiles": [
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "player.health"
+      ]
+    },
+    "Player.invincible": {
+      "profiles": [
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "player.protect"
+      ]
+    },
+    "Player.leaveVehicle": {
+      "profiles": [],
+      "permissions": [
+        "player.seat"
+      ]
+    },
+    "Player.limitWanted": {
+      "profiles": [
+        "pursuit-v1"
+      ],
+      "permissions": [
+        "player.wanted"
+      ]
+    },
+    "Player.ped": {
+      "profiles": [
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "player.read"
+      ]
+    },
+    "Player.position": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "player.read"
+      ]
+    },
+    "Player.pursuit": {
+      "profiles": [
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "player.read"
+      ]
+    },
+    "Player.restoreArmour": {
+      "profiles": [],
+      "permissions": [
+        "player.health"
+      ]
+    },
+    "Player.restrict": {
+      "profiles": [],
+      "permissions": [
+        "player.control"
+      ]
+    },
+    "Player.seat": {
+      "profiles": [
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "player.read"
+      ]
+    },
+    "Player.suppressRagdoll": {
+      "profiles": [
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "player.protect"
+      ]
+    },
+    "Player.teleport": {
+      "profiles": [],
+      "permissions": [
+        "player.teleport"
+      ]
+    },
+    "Player.teleportToWaypoint": {
+      "profiles": [
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "player.teleport"
+      ]
+    },
+    "Player.vehicle": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "player.read"
+      ]
+    },
+    "Player.vitals": {
+      "profiles": [
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "player.read"
+      ]
+    },
+    "Route.plan": {
+      "profiles": [],
+      "permissions": [
+        "route.plan"
+      ]
+    },
+    "Route.progress": {
+      "profiles": [],
+      "permissions": [
+        "route.display"
+      ]
+    },
+    "Route.reroute": {
+      "profiles": [],
+      "permissions": [
+        "route.display"
+      ]
+    },
+    "Route.show": {
+      "profiles": [],
+      "permissions": [
+        "route.display"
+      ]
+    },
+    "SDK.has": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": []
+    },
+    "SDK.language": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": []
+    },
+    "SDK.modId": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": []
+    },
+    "SDK.supports": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": []
+    },
+    "SDK.version": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": []
+    },
+    "Storage.get": {
+      "profiles": [
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "storage.read"
+      ]
+    },
+    "Storage.keys": {
+      "profiles": [
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "storage.read"
+      ]
+    },
+    "Storage.remove": {
+      "profiles": [
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "storage.write"
+      ]
+    },
+    "Storage.set": {
+      "profiles": [
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "storage.write"
+      ]
+    },
+    "Task.cancel": {
+      "profiles": [
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": []
+    },
+    "Task.result": {
+      "profiles": [
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": []
+    },
+    "Task.status": {
+      "profiles": [
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": []
+    },
+    "Texture.load": {
+      "profiles": [
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "graphics.assets"
+      ]
+    },
+    "Texture.release": {
+      "profiles": [
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "graphics.assets"
+      ]
+    },
+    "Texture.size": {
+      "profiles": [
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "graphics.assets"
+      ]
+    },
+    "Timer.after": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": []
+    },
+    "Timer.every": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": []
+    },
+    "Timer.now": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": []
+    },
+    "Vehicle.class": {
+      "profiles": [],
+      "permissions": [
+        "vehicle.read"
+      ]
+    },
+    "Vehicle.condition": {
+      "profiles": [],
+      "permissions": [
+        "vehicle.read"
+      ]
+    },
+    "Vehicle.customize": {
+      "profiles": [],
+      "permissions": [
+        "vehicle.appearance"
+      ]
+    },
+    "Vehicle.door": {
+      "profiles": [],
+      "permissions": [
+        "vehicle.write"
+      ]
+    },
+    "Vehicle.driver": {
+      "profiles": [
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "vehicle.read"
+      ]
+    },
+    "Vehicle.engine": {
+      "profiles": [],
+      "permissions": [
+        "vehicle.write"
+      ]
+    },
+    "Vehicle.engineRunning": {
+      "profiles": [],
+      "permissions": [
+        "vehicle.read"
+      ]
+    },
+    "Vehicle.entity": {
+      "profiles": [
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "vehicle.read"
+      ]
+    },
+    "Vehicle.gear": {
+      "profiles": [],
+      "permissions": [
+        "vehicle.read"
+      ]
+    },
+    "Vehicle.lights": {
+      "profiles": [],
+      "permissions": [
+        "vehicle.write"
+      ]
+    },
+    "Vehicle.paint": {
+      "profiles": [],
+      "permissions": [
+        "vehicle.read"
+      ]
+    },
+    "Vehicle.paintBody": {
+      "profiles": [],
+      "permissions": [
+        "vehicle.appearance"
+      ]
+    },
+    "Vehicle.refuel": {
+      "profiles": [],
+      "permissions": [
+        "vehicle.write"
+      ]
+    },
+    "Vehicle.repair": {
+      "profiles": [
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "vehicle.repair"
+      ]
+    },
+    "Vehicle.seats": {
+      "profiles": [],
+      "permissions": [
+        "vehicle.read"
+      ]
+    },
+    "Vehicle.spawn": {
+      "profiles": [],
+      "permissions": [
+        "vehicle.spawn"
+      ]
+    },
+    "Vehicle.speed": {
+      "profiles": [
+        "hud-v1",
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "vehicle.read"
+      ]
+    },
+    "Vehicle.styles": {
+      "profiles": [],
+      "permissions": [
+        "vehicle.read"
+      ]
+    },
+    "Vehicle.upright": {
+      "profiles": [],
+      "permissions": [
+        "vehicle.write"
+      ]
+    },
+    "World.advance": {
+      "profiles": [
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "world.time"
+      ]
+    },
+    "World.clock": {
+      "profiles": [
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "world.read"
+      ]
+    },
+    "World.clockAt": {
+      "profiles": [],
+      "permissions": [
+        "world.time"
+      ]
+    },
+    "World.ground": {
+      "profiles": [],
+      "permissions": [
+        "world.query"
+      ]
+    },
+    "World.nearby": {
+      "profiles": [],
+      "permissions": [
+        "world.read"
+      ]
+    },
+    "World.raycast": {
+      "profiles": [],
+      "permissions": [
+        "world.query"
+      ]
+    },
+    "World.setWeather": {
+      "profiles": [],
+      "permissions": [
+        "world.weather"
+      ]
+    },
+    "World.slowMotion": {
+      "profiles": [
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "world.time"
+      ]
+    },
+    "World.timeScale": {
+      "profiles": [],
+      "permissions": [
+        "world.read"
+      ]
+    },
+    "World.waypoint": {
+      "profiles": [
+        "story-v1",
+        "canvas-v1",
+        "canvas-v2",
+        "canvas-v3",
+        "settings-v1",
+        "map-v1",
+        "motion-v1",
+        "canvas-v4",
+        "status-v1",
+        "controls-v1",
+        "analog-v1",
+        "canvas-v5",
+        "rider-v1",
+        "canvas-v6",
+        "pursuit-v1",
+        "clock-v1",
+        "notices-v1",
+        "textures-v1",
+        "symbols-v1"
+      ],
+      "permissions": [
+        "world.read"
+      ]
+    },
+    "World.weather": {
+      "profiles": [],
+      "permissions": [
+        "world.read"
+      ]
+    }
+  }
+}

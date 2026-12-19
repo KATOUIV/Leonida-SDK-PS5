@@ -1,0 +1,42 @@
+{
+  "grants": ["animation.read", "player.read", "graphics.draw"],
+  "steps": [
+    {"op":"start"},
+    {"op":"tick","time":0,"snapshot":{"player":{"id":"local","vehicle":false,
+      "animation":{"clip":"fitness.pushups","progress":0,"looping":true,"rate":1}}}},
+    {"op":"draw","time":0,"width":1920,"height":1080},
+
+    {"op":"tick","time":250,"snapshot":{"player":{"id":"local","vehicle":false,
+      "animation":{"clip":"fitness.pushups","progress":0.25,"looping":true,"rate":1}}}},
+    {"op":"draw","time":250,"width":1920,"height":1080},
+
+    {"op":"tick","time":750,"snapshot":{"player":{"id":"local","vehicle":false,
+      "animation":{"clip":"fitness.pushups","progress":0.75,"looping":true,"rate":1}}}},
+    {"op":"draw","time":750,"width":1920,"height":1080},
+
+    {"op":"tick","time":1050,"snapshot":{"player":{"id":"local","vehicle":false,
+      "animation":{"clip":"fitness.pushups","progress":0.05,"looping":true,"rate":1}}}},
+    {"op":"draw","time":1050,"width":1920,"height":1080},
+
+    {"op":"tick","time":1150,"snapshot":{"player":{"id":"local","vehicle":false,"animation":false}}},
+    {"op":"draw","time":1150,"width":1920,"height":1080},
+
+    {"op":"tick","time":1600,"snapshot":{"player":{"id":"local","vehicle":false,
+      "animation":{"clip":"dance.rock.a","progress":0.5,"looping":true,"rate":1.5}}}},
+    {"op":"draw","time":1600,"width":1920,"height":1080},
+
+    {"op":"tick","time":1800,"snapshot":{"vehicles":{"car":{"speed":0}},"player":{"id":"local","vehicle":"car",
+      "animation":{"clip":"dance.rock.a","progress":0.8,"looping":true,"rate":1.5}}}},
+    {"op":"draw","time":1800,"width":1920,"height":1080},
+
+    {"op":"tick","time":2600,"snapshot":{"player":{"id":"local","vehicle":false,
+      "animation":{"clip":"gesture.cheer","progress":0.8,"looping":false,"rate":1}}}},
+    {"op":"draw","time":2600,"width":1920,"height":1080},
+
+    {"op":"grants","grants":["player.read","graphics.draw"]},
+    {"op":"tick","time":2700,"snapshot":{"player":{"id":"local","vehicle":false,
+      "animation":{"clip":"gesture.cheer","progress":0.9,"looping":false,"rate":1}}}},
+    {"op":"draw","time":2700,"width":1920,"height":1080},
+    {"op":"stop"}
+  ]
+}

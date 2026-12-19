@@ -1,0 +1,9 @@
+{
+  "id": "org.example.coordinates",
+  "name": "Position HUD",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.lua",
+  "permissions": ["player.read", "input.read", "graphics.draw"]
+}

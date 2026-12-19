@@ -1,0 +1,30 @@
+{
+  "grants": ["graphics.draw", "player.read", "world.read"],
+  "steps": [
+    {"op":"start"},
+    {"op":"tick","time":0,"snapshot":{
+      "player":{"id":"p1","position":{"x":0,"y":0,"z":2}},
+      "world":{"waypoint":false}
+    }},
+    {"op":"draw","time":0,"width":1920,"height":1080},
+
+    {"op":"tick","time":100,"snapshot":{"world":{"waypoint":{"x":750,"y":1000,"z":100}}}},
+    {"op":"draw","time":100,"width":1920,"height":1080},
+
+    {"op":"tick","time":200,"snapshot":{"player":{"id":"p1","position":{"x":450,"y":600,"z":50}}}},
+    {"op":"draw","time":200,"width":1920,"height":1080},
+
+    {"op":"tick","time":300,"snapshot":{"world":{"waypoint":{"x":750,"y":200,"z":0}}}},
+    {"op":"draw","time":300,"width":1920,"height":1080},
+
+    {"op":"tick","time":400,"snapshot":{"player":{"id":"p1","position":{"x":300,"y":800,"z":2}}}},
+    {"op":"draw","time":400,"width":1920,"height":1080},
+
+    {"op":"tick","time":500,"snapshot":{"player":{"id":"p1","position":{"x":750,"y":200,"z":15}}}},
+    {"op":"draw","time":500,"width":1920,"height":1080},
+
+    {"op":"tick","time":600,"snapshot":{"world":{"waypoint":false}}},
+    {"op":"draw","time":600,"width":1920,"height":1080},
+    {"op":"stop"}
+  ]
+}

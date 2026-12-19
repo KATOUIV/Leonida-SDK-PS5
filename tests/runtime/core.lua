@@ -1,0 +1,143 @@
+return function(new)
+    local function step(r,t)
+        local ok,err=r.tick(t,{})
+        assert(ok,err)
+    end
+    local function expect(code,value,err)
+        assert(value==nil and err and err.code==code, "expected "..code.." got "..tostring(err and err.code))
+    end
+    local function begin(r,fn)
+        local ok,err=r.start(fn)
+        assert(ok,err)
+    end
+    local function checkStorage()
+        local r=new({"storage.read","storage.write"})
+        local handle,later
+        begin(r,function(L)
+            expect("WRONG_PHASE",L.Storage.set("forbidden",1))
+            assert(L.SDK.has("storage.write") and not L.SDK.has("unknown"))
+            assert(L.SDK.supports("Storage.get") and not L.SDK.supports("Some.madeUp"))
+            assert(L.Storage.get("a")==nil)
+            expect("INVALID_ARGUMENT",L.Math.vec2(1,2,3))
+            expect("INVALID_ARGUMENT",L.Math.vec2(1,0/0))
+            expect("INVALID_ARGUMENT",L.Math.dot({x=2,y=3},{x=2,y=3,z=1}))
+            expect("INVALID_ARGUMENT",L.Math.normalize({x=0,y=0,z=0}))
+            assert(L.Math.distance({x=3,y=4,z=0},L.Math.vec3(0,0,0))==5)
+            L.Events.onTick(function(t)
+                if t.sequence==1 then
+                    local settings={speed=10,names={"first"}}
+                    handle=assert(L.Storage.set("state",settings))
+                    settings.names[1]="changed"
+                    expect("BUSY",L.Storage.set("state",settings))
+                    expect("NOT_READY",L.Task.result(handle))
+                    expect("INVALID_ARGUMENT",L.Storage.set("state/other",0))
+                    expect("INVALID_ARGUMENT",L.Storage.set("token",handle))
+                    local cycle={} cycle.x=cycle
+                    expect("INVALID_ARGUMENT",L.Storage.set("cycle",cycle))
+                    expect("LIMIT",L.Storage.set("big",string.rep("x",65537)))
+                    assert(L.Storage.get("state")==nil)
+                elseif t.sequence==2 then
+                    assert(L.Task.status(handle)=="succeeded")
+                    assert(L.Task.result(handle))
+                    expect("STALE_HANDLE",L.Task.status(handle))
+                    local value=L.Storage.get("state")
+                    assert(value.names[1]=="first")
+                    value.speed=15
+                    assert(L.Storage.get("state").speed==10)
+                    assert(L.Storage.keys()[1]=="state")
+                    later=assert(L.Storage.remove("state"))
+                elseif t.sequence==3 then
+                    expect("DENIED",L.Task.result(later))
+                    expect("DENIED",L.Storage.remove("state"))
+                    assert(L.Storage.get("state").speed==10)
+                    assert(not L.SDK.has("input.read"))
+                elseif t.sequence==4 then
+                    local task=L.Storage.set("key",false)
+                    assert(L.Task.cancel(task))
+                    assert(not L.Task.cancel(task))
+                    expect("CANCELLED",L.Task.result(task))
+                    later=L.Storage.set("key",false)
+                else
+                    assert(L.Task.result(later))
+                    assert(L.Storage.get("key")==false)
+                end
+            end)
+        end)
+        step(r,0) step(r,5)
+        r.setGrants({"storage.read","input.read"})
+        step(r,6)
+        r.setGrants({"storage.read","storage.write"})
+        step(r,7) step(r,8)
+        r.stop()
+        assert(r.state=="stopped" and not r.stop())
+    end
+    local function checkTimer()
+        local r=new({})
+        local trace={}
+        local function add(s) trace[#trace+1]=s end
+        begin(r,function(L)
+            L.Events.onStart(function()
+                add("start")
+                expect("CONFLICT",L.Events.onStart(function() end))
+            end)
+            local every=L.Timer.every(50,function() add("repeat") end)
+            L.Timer.after(0,function()
+                add("first")
+                L.Timer.after(0,function() add("deferred") end)
+            end)
+            L.Events.onTick(function(tick)
+                add(tostring(tick.sequence))
+                if tick.sequence==3 then
+                    assert(L.Events.off(every))
+                    assert(not L.Events.off(every))
+                end
+            end)
+            L.Events.onDraw(function()
+                expect("WRONG_PHASE",L.Timer.after(1,function() end))
+            end)
+            L.Events.onStop(function() add("last") end)
+            L.Events.onStop(function(reason) assert(reason=="reload") add("stop") end)
+        end)
+        step(r,0)
+        step(r,205)
+        r.suspend()
+        assert(not r.tick(300,{}))
+        assert(#r.draw(305,1920,1080)==0)
+        r.resume()
+        step(r,900) step(r,980)
+        r.stop("reload")
+        assert(table.concat(trace,",")=="start,first,1,deferred,repeat,2,3,4,stop,last",table.concat(trace,","))
+    end
+    local function checkQuota()
+        local r=new({"storage.write"})
+        begin(r,function(L)
+            for i=1,10 do local _,err=L.Debug.log("test") assert(not err) end
+            expect("LIMIT",L.Debug.warn("too many"))
+            L.Events.onTick(function(t)
+                for i=1,32 do assert(L.Storage.set("test"..i,t.sequence)) end
+                expect("LIMIT",L.Storage.set("overflow",1))
+            end)
+        end)
+        step(r,0) step(r,1) step(r,2) step(r,3)
+        r.stop()
+        assert(r.config.store.test1==3)
+    end
+    local function checkFault()
+        local r=new({"storage.write"})
+        begin(r,function(L)
+            L.Events.onTick(function()
+                L.Storage.set("lost",1)
+                error("intentional")
+            end)
+        end)
+        assert(not r.tick(1,{}))
+        assert(r.state=="stopped" and not r.config.store.lost)
+        local count=0
+        for _,e in ipairs(r.events) do if e.kind=="fault" then count=count+1 end end
+        assert(count==1)
+    end
+    checkStorage()
+    checkTimer()
+    checkQuota()
+    checkFault()
+end

@@ -1,0 +1,97 @@
+{
+  "steps": [
+    {"op":"start"},
+    {"op":"tick","time":0,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},
+      "input":{"available":false,"buttons":{}},
+      "player":{"id":"driver","position":{"x":0,"y":0,"z":2},"vehicle":false,
+                "health":120,"maxHealth":120,"wanted":0,"maxWanted":6,"animation":false},
+      "world":{"waypoint":false}
+    }},
+    {"op":"draw","time":0,"width":1920,"height":1080},
+
+    {"op":"tick","time":200,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},
+      "input":{"available":true,"buttons":{}},
+      "player":{"id":"driver","position":{"x":0,"y":0,"z":2},"vehicle":false,
+                "health":120,"maxHealth":120,"wanted":0,"maxWanted":6,
+                "animation":{"clip":"gesture.cheer","progress":0.25,"looping":false,"rate":1}}
+    }},
+    {"op":"draw","time":200,"width":1920,"height":1080},
+
+    {"op":"tick","time":400,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},
+      "input":{"buttons":{"l1":true,"r1":true,"r3":true,"dpadRight":true}},
+      "player":{"id":"driver","vehicle":"car","seat":0,
+                "health":120,"maxHealth":120,"wanted":0,"maxWanted":6,"animation":false},
+      "vehicles":{"car":{"position":{"x":0,"y":0,"z":2},"speed":0}},
+      "world":{"waypoint":{"x":1500,"y":0,"z":2}}
+    }},
+    {"op":"tick","time":500,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},
+      "input":{"buttons":{}},
+      "player":{"id":"driver","vehicle":"car","health":120,"maxHealth":120,"wanted":0,"maxWanted":6},
+      "vehicles":{"car":{"position":{"x":0,"y":0,"z":2},"speed":10}}
+    }},
+    {"op":"draw","time":500,"width":1920,"height":1080},
+
+    {"op":"tick","time":60400,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},
+      "input":{"buttons":{"l1":true,"r1":true,"r3":true}},
+      "player":{"id":"driver","vehicle":"car","health":84,"maxHealth":120,"wanted":3,"maxWanted":6},
+      "vehicles":{"car":{"position":{"x":300,"y":0,"z":2},"speed":15}}
+    }},
+    {"op":"draw","time":60400,"width":1920,"height":1080},
+    {"op":"tick","time":60500,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},
+      "input":{"buttons":{}},
+      "player":{"id":"driver","vehicle":"car","health":84,"maxHealth":120,"wanted":3,"maxWanted":6}
+    }},
+
+    {"op":"tick","time":120400,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},
+      "input":{"buttons":{"l1":true,"r1":true,"r3":true}},
+      "player":{"id":"driver","vehicle":"car","health":84,"maxHealth":120,"wanted":3,"maxWanted":6},
+      "vehicles":{"car":{"position":{"x":900,"y":0,"z":2},"speed":25}}
+    }},
+    {"op":"draw","time":120400,"width":1920,"height":1080},
+
+    {"op":"tick","time":120700,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},
+      "input":{"buttons":{}},
+      "player":{"id":"driver","vehicle":"car","health":72,"maxHealth":120,"wanted":6,"maxWanted":6},
+      "vehicles":{"car":{"position":{"x":1050,"y":0,"z":2},"speed":30}}
+    }},
+    {"op":"draw","time":120700,"width":1920,"height":1080},
+
+    {"op":"suspend","time":120800},
+    {"op":"draw","time":120800,"width":1920,"height":1080},
+    {"op":"resume","time":125800},
+    {"op":"tick","time":125800,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},
+      "input":{"buttons":{"l1":true,"r1":true,"r3":true,"dpadRight":true}},
+      "player":{"id":"driver","vehicle":"car","health":72,"maxHealth":120,"wanted":6,"maxWanted":6},
+      "vehicles":{"car":{"position":{"x":1050,"y":0,"z":2},"speed":30}}
+    }},
+    {"op":"draw","time":125800,"width":1920,"height":1080},
+
+    {"op":"tick","time":127000,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},
+      "input":{"available":false,"buttons":{}},
+      "player":{"id":"driver","vehicle":"car","health":72,"maxHealth":120,"wanted":2,"maxWanted":6},
+      "vehicles":{"car":{"position":{"x":1500,"y":0,"z":2},"speed":10}}
+    }},
+    {"op":"draw","time":127000,"width":1920,"height":1080},
+
+    {"op":"tick","time":127500,"snapshot":{
+      "safeArea":{"x":60,"y":45,"width":1800,"height":990},
+      "input":{"available":true,"buttons":{}},
+      "player":{"id":"driver","vehicle":false,"position":{"x":1500,"y":0,"z":2},
+                "health":72,"maxHealth":120,"wanted":2,"maxWanted":6,
+                "animation":{"clip":"dance.rock.a","progress":0.5,"looping":true,"rate":1.5}},
+      "world":{"waypoint":false}
+    }},
+    {"op":"draw","time":127500,"width":1920,"height":1080},
+    {"op":"stop"}
+  ]
+}

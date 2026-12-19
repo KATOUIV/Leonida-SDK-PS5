@@ -1,0 +1,10 @@
+{
+  "id": "org.example.studio",
+  "name": "Studio",
+  "author": "Leonida SDK examples",
+  "version": "0.1.0",
+  "sdk": "0.1.0",
+  "entry": "main.luau",
+  "description": "Customize a session clock. R1 + L3 opens Display. Preview changes in Appearance, then apply or cancel.",
+  "permissions": ["graphics.draw", "input.focus", "input.read"]
+}

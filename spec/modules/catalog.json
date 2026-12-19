@@ -1,0 +1,19 @@
+{
+  "capabilities": {},
+  "types": {
+    "AssetKind":{"kind":"enum","values":["ped","vehicle","object","animation","audio","particle","blip","item","outfit"],"doc":"Public content groups announced by the host. A name is a logical identifier, never an address or a file path."},
+    "AssetInfo":{"kind":"record","fields":{"kind":"AssetKind","id":"string","label":"string","tags":"string[]"},"doc":"Public content metadata for this host profile. Use id in matching fields and label only for presentation."},
+    "CatalogPage":{"kind":"record","fields":{"items":"AssetInfo[]","nextCursor":"string?"},"doc":"Page of up to 32 entries in stable id order. Missing nextCursor means the last page."},
+    "NativeInfo":{"kind":"record","fields":{"name":"string","operation":"string","capability":"string?","since":"string"},"doc":"Reviewed public alias to an existing SDK operation. Its presence does not confer permission to call that operation."}
+  },
+  "modules": {
+    "Catalog":{"doc":"Discover compatible game content by public name. Results are immutable metadata for the selected host profile.","functions":[
+      ["find(kind:AssetKind, id:string) -> AssetInfo?","-","start|tick","Return the exact public ID if this profile offers it. Missing entries are ordinary absence.","-"],
+      ["browse(kind:AssetKind, prefix:string?, cursor:string?) -> CatalogPage","-","start|tick","Filter public IDs by an optional case-sensitive prefix of at most 64 bytes. A cursor must match this query and generation.","STALE_HANDLE"]
+    ]},
+    "Native":{"doc":"Inspect reviewed aliases for typed operations. There is no generic invocation API. Motion v1 lists two animation aliases. Canvas v4 includes those two among 22 aliases. Status v1 preserves all 22 and adds seven for a total of 29. Game verification is pending.","functions":[
+      ["describe(name:string) -> NativeInfo?","-","start|tick","Resolve one exact public symbolic alias. Unknown and unpublished names return nil without an error.","-"],
+      ["aliases(operation:string) -> string[]","-","start|tick","List published aliases in ascending order for one public SDK operation. Unknown names yield an empty list.","-"]
+    ]}
+  }
+}
