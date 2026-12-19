@@ -363,13 +363,22 @@ def outputs(data):
     template = (ROOT/"tools/explorer.html").read_text(encoding="utf-8")
     styles = (ROOT/"tools/studio.css").read_text(encoding="utf-8")
     scripts = "\n".join((ROOT/"tools"/name).read_text(encoding="utf-8") for name in
-                        ("studio-analysis.js","studio-workspace.js","studio-editor.js"))
+                        ("plugin-files.js","studio-analysis.js","studio-workspace.js","studio-editor.js"))
     if "</script" in scripts.lower() or "</style" in styles.lower():
         raise ValueError("unexpected HTML end tag in Studio source")
     template = template.replace("__STUDIO_STYLES__",styles).replace("__STUDIO_SCRIPTS__",scripts)
     for token,payload in (("__CATALOG__",data),("__MIGRATION__",mapping),("__DIRECTORY__",explorer_index(data))):
         template = template.replace(token,json.dumps(payload,ensure_ascii=True,separators=(",",":")).replace("<","\\u003c"))
     files["api/explorer.html"] = template
+    from export_plugin import PERMISSIONS
+    from source_project import SDK_NOTICE
+    profile = host_profile(data, "symbols-v1")
+    rules = dict(order=PERMISSIONS, allowed=profile["permissions"], limit=profile["limits"]["bundleBytes"],
+                 advance="World.advance" in profile["operations"], notice=SDK_NOTICE)
+    installer = (ROOT/"tools/install.html").read_text(encoding="utf-8")
+    shared = (ROOT/"tools/plugin-files.js").read_text(encoding="utf-8")
+    files["api/install.html"] = installer.replace("__PLUGIN_FILES__", shared).replace(
+        "__RULES__", json.dumps(rules, ensure_ascii=True).replace("<", "\\u003c"))
     return {path:body.rstrip()+"\n" for path,body in files.items()}
 
 def build(check=False):

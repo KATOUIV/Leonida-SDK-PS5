@@ -42,6 +42,16 @@ Leonida SDK runs on your computer. It gives you a typed API, a simulator and an 
 
 Install Leonida Menu separately. On PS5, open **Plugin Loader Menu → Lua/Luau Plugins Menu** to select a plugin. Other game builds and loader versions have not been verified.
 
+## Install a shared mod
+
+Download [**install.html**](https://github.com/xS3Cx/Leonida-SDK-PS5/raw/refs/heads/main/api/install.html) from this repository and open it locally in your browser. This single file works offline. You can also use [api/install.html](api/install.html) in the SDK folder.
+
+1. Choose the exported `.lua` or `.luau` file the author shared. You can skip Studio, Python and compilation.
+2. Read the script, check the actions you trust and select **Download PS5 ZIP**.
+3. Unzip it. Stop any previous copy, then copy both files to `/data/leonida/plugins/lua4u/` on PS5. In **Lua/Luau Plugins Menu**, choose **Refresh list**, select the mod and choose **Start script**.
+
+The installer preserves the script bytes and prepares your own `.grant` file for Leonida Menu v0.7.1. Use the official installer. The mod author supplies only the script. [More about sharing](docs/guides/start.md#share-a-mod).
+
 ## Quick start
 
 Choose **Code → Download ZIP** on GitHub and extract the folder. Open [**api/explorer.html**](api/explorer.html) in a browser from that folder. Studio works offline and needs no installation.
@@ -137,7 +147,7 @@ The desktop simulator registers 221 proposed operations across 33 modules. [Comp
 
 ## Sharing your mod
 
-The [Leonida SDK Community License](LICENSE.md) allows anyone to build and share **free, noncommercial mods**. Keep SDK notices intact. Include the license or its generated notice when sharing SDK code as part of a mod. Share the editable project and let each player create their own approval. Keep `.grant` files private.
+The [Leonida SDK Community License](LICENSE.md) allows anyone to build and share **free, noncommercial mods**. Keep SDK notices intact. Include the license or its generated notice when sharing SDK code as part of a mod. Use **Share mod → Download mod** to share a ready-to-install script. **Save project** shares an editable source ZIP. Each player creates their own approval. Keep `.grant` files private.
 
 **No paid mods or SDK redistribution.** This includes subscriptions, paid early access and paywalled features. Link to the official repository instead of posting SDK copies. GitHub’s viewing and forking rights still apply. See [Contributing](CONTRIBUTING.md) to report bugs or propose changes.
 

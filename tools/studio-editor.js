@@ -49,32 +49,7 @@ const StudioProject=(()=>{
   if(description)manifest.description=description;
   return {manifest,notes,result};
  }
- // The game download and the editable project each contain exactly two files.
- function zip(entries){
-  const body=[],directory=[];
-  let offset=0,centralSize=0;
-  for(const [filename,content] of entries){
-   const name=utf8.encode(filename),data=typeof content==='string'?utf8.encode(content):content;
-   let crc=-1;
-   for(const byte of data){
-    crc^=byte;
-    for(let i=0;i<8;i++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);
-   }
-   const head=new Uint8Array(30),view=new DataView(head.buffer);
-   view.setUint32(0,0x04034b50,true);view.setUint16(4,20,true);view.setUint16(6,0x800,true);
-   view.setUint16(12,33,true);view.setUint32(14,~crc,true);
-   view.setUint32(18,data.length,true);view.setUint32(22,data.length,true);view.setUint16(26,name.length,true);
-   const index=new Uint8Array(46),iv=new DataView(index.buffer);
-   iv.setUint32(0,0x02014b50,true);iv.setUint16(4,20,true);
-   index.set(head.subarray(4),6);iv.setUint32(42,offset,true);
-   body.push(head,name,data);directory.push(index,name);
-   offset+=head.length+name.length+data.length;centralSize+=index.length+name.length;
-  }
-  const end=new Uint8Array(22),view=new DataView(end.buffer);
-  view.setUint32(0,0x06054b50,true);view.setUint16(8,2,true);view.setUint16(10,2,true);
-  view.setUint32(12,centralSize,true);view.setUint32(16,offset,true);
-  return new Blob([...body,...directory,end],{type:'application/zip'});
- }
+ const zip=PluginFiles.zip;
  // Use the same JSON field order, byte escapes and permission order as the desktop exporter.
  function literal(value){
   if(typeof value==='string')return '"'+value.replace(/[\x00-\x1f"\\\x7f]/g,c=>'\\'+String(c.charCodeAt(0)).padStart(3,'0'))+'"';
@@ -106,17 +81,7 @@ const StudioProject=(()=>{
   if(/^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$/i.test(stem))stem='Mod-'+stem;
   return {raw,manifest,filename:stem+'.'+draft.lang};
  }
- async function gameFiles(plan){
-  const {manifest,raw,filename}=plan;
-  if(!globalThis.crypto?.subtle)throw Error('This browser cannot verify local files. Open Studio in a current version of Safari or Chrome.');
-  let flags=0;
-  directory.export.permissions.forEach((key,i)=>{if(manifest.permissions.includes(key))flags|=1<<i});
-  if(manifest.permissions.includes('world.time')&&directory.profiles['symbols-v1'].names.includes('World.advance'))flags|=1<<17;
-  const bytes=new Uint8Array(raw.length+4);
-  new DataView(bytes.buffer).setUint32(0,flags,true);bytes.set(raw,4);
-  const grant=new Uint8Array(36);grant.set(bytes.subarray(0,4));grant.set(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),4);
-  return zip([[filename,raw],[filename+'.grant',grant]]);
- }
+ const gameFiles=plan=>PluginFiles.gameFiles(plan,directory.export.permissions,directory.profiles["symbols-v1"].names.includes("World.advance"));
  async function readProject(file){
   if(file.size>160*1024)throw Error('Choose a source ZIP made with Save project.');
   const bytes=new Uint8Array(await file.arrayBuffer()),view=new DataView(bytes.buffer);
@@ -301,6 +266,18 @@ const projectEditor=(()=>{
   button(actions,'Mod details',()=>form(d),'action');
   button(actions,'My projects',choose,'action','book');
   button(actions,'Save project',download,'action','book');
+  button(actions,'Share mod',()=>{
+   try{
+    const plan=StudioProject.review(d);
+    modal('Share mod');
+    el('h3',plan.filename,sheet);
+    el('p','This file includes the mod code and SDK runtime. Anyone with the file can read the code. Your personal approval stays private.',sheet);
+    el('p','Send this file to players. They can open api/install.html from the official SDK, choose your file and approve access without Studio.',sheet);
+    const row=box(sheet,'toolrow');
+    button(row,'Download mod',()=>saveFile(plan.filename,new Blob([plan.raw],{type:'application/octet-stream'})),'solid','box');
+    button(row,'Back to editor',()=>panel.close());
+   }catch(error){modal('Check your code first');el('p',error.message,sheet).className='bad'}
+  },'action','box');
   button(actions,'Export for PS5',exportGuide,'solid','box');
   const layout=box(stage,'projectLayout');
   const main=box(layout,'projectMain');

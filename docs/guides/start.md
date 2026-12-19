@@ -20,6 +20,7 @@ In story mode, hold **L1** and press **R3** with **R1** released. Use up and dow
 | Button | What you get | What to do next |
 | --- | --- | --- |
 | **Save project** | A source ZIP with your script and `manifest.json` | Keep the ZIP intact. Choose **Create a mod → Open project** to reopen it. |
+| **Share mod** | One exported script with the SDK runtime | Send the script to players who use the offline installer. |
 | **Export for PS5** | A personal PS5 ZIP with a script and a matching `.grant` file | Unzip it and copy both files to your PS5. |
 
 If your browser automatically unzips downloads, keep the original source ZIP for **Open project**. You can also paste your saved script into a new mod of the same language.
@@ -31,6 +32,14 @@ If your browser automatically unzips downloads, keep the original source ZIP for
 3. In GTA VI story mode, open **Plugin Loader Menu → Lua/Luau Plugins Menu → Refresh list**. Select your script and choose **Start script**. Close the menu to see your greeting. **Stop script** removes it.
 
 The tiny `.grant` file records which actions you approved for that exact script. It does not identify the author or prove the mod is safe. Studio creates it for you. Keep it private. Use **Save project** when sharing source, subject to the [SDK license](../../LICENSE.md). Export again after changing the script. Never use a grant from someone else.
+
+## Share a mod
+
+**Authors** can select **Share mod → Download mod** in the editor. Share that single file. It contains readable code, including the SDK runtime. For an existing Symbols v1 export from Studio or Python, share only the `.lua` or `.luau` from the PS5 folder. Keep the original filename and the SDK notice. Keep your personal ZIP and `.grant` private.
+
+**Players** can open [api/install.html](../../api/install.html) from the official SDK locally. Drop the exported script onto the page, review the script and permissions, then check the actions you approve. Choose **Download PS5 ZIP** and follow steps 2 and 3 above. The installer does not run, edit or recompile the mod. It pairs those exact bytes with your local approval. A changed mod needs a fresh review.
+
+The installer accepts Symbols v1 exports up to 1 MiB. If you have an editable project, an unpackaged `main.lua` or a source ZIP, ask the author for the exported script. If you get an error, check the file name, extension and contents against the original. The permission list comes from the mod and cannot establish its safety.
 
 ## Start with AI or an example
 

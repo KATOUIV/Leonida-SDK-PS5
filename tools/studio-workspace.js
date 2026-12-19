@@ -3,19 +3,6 @@ const work=$('workspace');
 const sampleText=directory.examples.gauge['main.luau'];
 let graphFocus=null,files=[],current=null,initial=true,busy=false,workMode='Source',activeLine=1,selectedName='',fileSerial=0;
 const menuName=()=>profile.value==='symbols-v1'?'Leonida Menu v0.7.1':active?.label||'Simulator · all proposed API';
-const accessText={
- 'player.read':'Can read your character and current vehicle',
- 'vehicle.read':'Can read vehicle speed and condition',
- 'graphics.draw':'Can draw on your HUD','graphics.assets':'Loads images from the mod',
- 'input.read':'Reads controller input','input.focus':'May reserve D-pad, Cross and Circle while a menu is visible and play menu sounds',
- 'ped.read':'Reads character state','animation.read':'Reads the current animation',
- 'entity.read':'Reads object details','player.health':'Restores health or armor',
- 'player.teleport':'Moves your character or vehicle','player.wanted':'Changes your wanted level',
- 'player.protect':'Temporarily protects your character','blip.write':'Manages map markers',
- 'world.time':'Changes game time','world.read':'Reads the clock and waypoint',
- 'vehicle.repair':'Repairs your vehicle','storage.read':'Reads this mod’s settings',
- 'storage.write':'Saves this mod’s settings','hud.notify':'Shows notifications'
-};
 const describe=c=>accessText[c]||base.capabilities[c]||c;
 function accessSummary(parent,caps){
  const root=box(parent,'accessSummary');

@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Leonida · Mod Installer</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f3f6fc;--soft:#adb9cc;--line:#354156;--blue:#a4ceff;--mint:#78e3be}
+body{margin:0;background:#10141c;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{width:min(720px,92%);margin:0 auto 60px}
+header,footer,.between{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header{padding:25px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--soft)}
+.brand{display:flex;align-items:center;gap:12px;font-size:19px;color:var(--ink);font-weight:690}
+.brand svg{height:34px;width:34px}
+header small{color:var(--mint);letter-spacing:.08em;font-weight:650}
+h1{font-size:clamp(32px,6vw,46px);letter-spacing:-.045em;line-height:1.13;margin:38px 0 12px}
+h2{font-size:20px;letter-spacing:-.02em;margin:0 0 8px;overflow-wrap:anywhere}
+p{margin:0 0 18px;color:var(--soft)}
+#pick{padding:30px 16px;text-align:center;border:1.5px dashed #647d9f;border-radius:16px;background:#1a2535;margin:28px 0 14px}
+#pick.active{background:#263f4c;border-color:var(--mint)}
+#pick svg{display:block;width:44px;height:44px;margin:0 auto 14px;color:var(--blue)}
+#pick p,small,footer,summary{font-size:14px}
+button{border:0;border-radius:9px;padding:12px 21px;font:inherit;font-weight:660;background:var(--blue);color:#101825;cursor:pointer}
+button:disabled{opacity:.48;cursor:default}
+button:not(:disabled):hover{background:#c9e2ff}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+section{margin:22px 0;padding:24px;border:1px solid var(--line);background:#191f2a;border-radius:14px}
+#replace{font-size:14px;background:#273346;color:var(--blue);padding:8px 12px}
+#status{color:#ffb19a;overflow-wrap:anywhere}
+#checks label{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
+input{accent-color:var(--mint);height:18px;width:18px;flex-shrink:0}
+#checks small{display:block;color:var(--soft)}
+#approve{margin-top:16px;width:100%}
+details{margin:16px 0}summary{cursor:pointer;color:var(--blue)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;background:#0f131b;padding:12px;font-size:13px}
+code{font:14px ui-monospace,monospace;color:var(--mint);overflow-wrap:anywhere}#info{overflow-wrap:anywhere}
+ol{margin-bottom:0;padding-left:22px}li{margin:10px 0;color:var(--soft)}b{color:var(--ink);font-weight:600}
+footer{padding-top:16px;color:var(--soft)}
+#done{border-color:var(--mint)}#done h2{color:var(--mint)}
+[hidden]{display:none!important}
+@media(max-width:500px){section{padding:16px}header{padding:17px 0}h1{margin-top:25px}}
+</style>
+</head>
+<body><main>
+<header><div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#a4ceff"/><path d="M17 8h7l-6 17h13l-2 6H9z" fill="#101825"/></svg>Leonida <span style="font-weight:400;color:var(--soft)">Mod Installer</span></div><small>● OFFLINE</small></header>
+<h1>Install a shared mod</h1>
+<p>Choose a mod exported for PS5. Review its code and access, then download your personal ZIP. Everything stays on this device.</p>
+<input hidden id="file" type="file" accept=".lua,.luau">
+<div id="pick">
+<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 33v5q0 4 4 4h26q4 0 4-4v-5M24 32V6M13 17 24 6l11 11"/></svg>
+<h2>Drop a .lua or .luau file here</h2>
+<p>One exported mod · Up to 1 MiB</p>
+<button id="choose">Choose mod</button>
+</div>
+<p role="alert" id="status"></p>
+<section id="review" hidden>
+<div class="between"><h2 id="name"></h2><button id="replace">Change file</button></div>
+<p id="info"></p>
+<details><summary>Read the full script</summary><pre id="source" tabindex="0"></pre></details>
+<h2>Requested access</h2>
+<p>The mod declares these actions. Only approve code you trust. This tool cannot verify the author or test what the mod does.</p>
+<div id="checks"></div>
+<button id="approve" disabled>Download PS5 ZIP</button>
+</section>
+<section id="done" hidden role="status"><h2>Your ZIP is ready</h2><p id="result"></p>Keep this ZIP private. Share only the exported script.</section>
+<section>
+<h2>On your PS5</h2>
+<ol><li>Unzip the download. Stop any previous copy in Leonida Menu.</li>
+<li>Copy <b>both files</b> into <code>/data/leonida/plugins/lua4u/</code> without renaming them.</li>
+<li>In story mode, open <b>Plugin Loader Menu → Lua/Luau Plugins Menu → Refresh list</b>. Select the mod and choose <b>Start script</b>.</li></ol>
+</section>
+<footer>Leonida Menu v0.7.1 · Lua4u v13 <span>Symbols v1 · PS5 story mode</span></footer>
+</main>
+<script>
+'use strict';
+const accessText={
+ 'player.read':'Can read your character and current vehicle',
+ 'vehicle.read':'Can read vehicle speed and condition',
+ 'graphics.draw':'Can draw on your HUD','graphics.assets':'Loads images from the mod',
+ 'input.read':'Reads controller input','input.focus':'May reserve D-pad, Cross and Circle while a menu is visible and play menu sounds',
+ 'ped.read':'Reads character state','animation.read':'Reads the current animation',
+ 'entity.read':'Reads object details','player.health':'Restores health or armor',
+ 'player.teleport':'Moves your character or vehicle','player.wanted':'Changes your wanted level',
+ 'player.protect':'Temporarily protects your character','blip.write':'Manages map markers',
+ 'world.time':'Changes game time','world.read':'Reads the clock and waypoint',
+ 'vehicle.repair':'Repairs your vehicle','storage.read':'Reads this mod’s settings',
+ 'storage.write':'Saves this mod’s settings','hud.notify':'Shows notifications'
+};
+// Studio and the offline installer use the same local approval and ZIP writer.
+const PluginFiles=(()=>{
+ const utf8=new TextEncoder();
+ // The game download and the editable project each contain exactly two files.
+ function zip(entries){
+  const body=[],directory=[];
+  let offset=0,centralSize=0;
+  for(const [filename,content] of entries){
+   const name=utf8.encode(filename),data=typeof content==='string'?utf8.encode(content):content;
+   let crc=-1;
+   for(const byte of data){
+    crc^=byte;
+    for(let i=0;i<8;i++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);
+   }
+   const head=new Uint8Array(30),view=new DataView(head.buffer);
+   view.setUint32(0,0x04034b50,true);view.setUint16(4,20,true);view.setUint16(6,0x800,true);
+   view.setUint16(12,33,true);view.setUint32(14,~crc,true);
+   view.setUint32(18,data.length,true);view.setUint32(22,data.length,true);view.setUint16(26,name.length,true);
+   const index=new Uint8Array(46),iv=new DataView(index.buffer);
+   iv.setUint32(0,0x02014b50,true);iv.setUint16(4,20,true);
+   index.set(head.subarray(4),6);iv.setUint32(42,offset,true);
+   body.push(head,name,data);directory.push(index,name);
+   offset+=head.length+name.length+data.length;centralSize+=index.length+name.length;
+  }
+  const end=new Uint8Array(22),view=new DataView(end.buffer);
+  view.setUint32(0,0x06054b50,true);view.setUint16(8,2,true);view.setUint16(10,2,true);
+  view.setUint32(12,centralSize,true);view.setUint32(16,offset,true);
+  return new Blob([...body,...directory,end],{type:'application/zip'});
+ }
+ async function gameFiles(plan,permissionOrder,advance){
+  const {manifest,raw,filename}=plan;
+  if(!globalThis.crypto?.subtle)throw Error('This browser cannot verify local files. Open this file in a current version of Safari or Chrome.');
+  let flags=0;
+  permissionOrder.forEach((key,i)=>{if(manifest.permissions.includes(key))flags|=1<<i});
+  if(manifest.permissions.includes('world.time')&&advance)flags|=1<<17;
+  const bytes=new Uint8Array(raw.length+4);
+  new DataView(bytes.buffer).setUint32(0,flags,true);bytes.set(raw,4);
+  const grant=new Uint8Array(36);grant.set(bytes.subarray(0,4));grant.set(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),4);
+  return zip([[filename,raw],[filename+'.grant',grant]]);
+ }
+ return {zip,gameFiles};
+})();
+
+const rules={"order": ["player.teleport", "vehicle.repair", "player.health", "player.protect", "world.time", "graphics.draw", "input.read", "player.read", "vehicle.read", "world.read", "storage.read", "storage.write", "blip.write", "animation.read", "ped.read", "entity.read", "input.focus"], "allowed": ["animation.read", "blip.write", "entity.read", "graphics.assets", "graphics.draw", "hud.notify", "input.focus", "input.read", "ped.read", "player.health", "player.protect", "player.read", "player.teleport", "storage.read", "storage.write", "vehicle.read", "vehicle.repair", "world.read", "world.time"], "limit": 1048576, "advance": true, "notice": "-- Leonida SDK Community License 1.0 | Copyright (c) 2026 LeonidaSDK rights holders.\n-- Keep this notice. Anyone may use and share included SDK code free of charge as part of this mod.\n-- No paid mods, commercial use or separate SDK redistribution. Keep .grant files private.\n-- The mod author's own rights and mandatory rights under applicable law remain unchanged."};
+// Only inspect canonical export metadata. Uploaded source remains inert text.
+function inspectMod(filename,raw){
+ const match=/^([A-Za-z0-9_-]{1,51})\.(lua|luau)$/.exec(filename);
+ if(!match||/^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$/i.test(match[1]))
+  throw Error('Choose a .lua or .luau file with its original export name. Leave out ZIP and .grant files.');
+ if(!raw.length||raw.length>rules.limit||raw.includes(0)||raw[0]!==45)
+  throw Error('Choose a text mod exported for PS5, up to 1 MiB.');
+ const text=new TextDecoder('utf-8',{fatal:true}).decode(raw);
+ const header=/^-- LeonidaSDK Canvas v2\n(?:-- Settings v1 ([a-z0-9.-]{1,96})\n)?/.exec(text);
+ if(!header||!text.startsWith(rules.notice+'\nlocal factories = {\n["main.'+match[2]+'"]=function(require)\n',header[0].length))
+  throw Error('Ask the author for the exported mod from Share mod or a Symbols v1 PS5 ZIP. A project source file needs an export first.');
+ const configs=text.split('\nlocal config={["registry"]=');
+ const config=configs.length===2?configs[1].split('\n',1)[0]:'';
+ const invalid=()=>{throw Error('Cannot read this mod’s access list. Ask for the original Symbols v1 export.')};
+ if(!config.includes('["hostProfile"]="symbols-v1"')||!config.includes('["language"]="'+match[2]+'"')||
+    !text.endsWith('\n    pause(0)\nend\n'))invalid();
+ function readList(record,key){
+  const parts=record.split('["'+key+'"]=');
+  if(parts.length!==2)invalid();
+  const list=/^\{((?:"[a-z.]+"(?:,"[a-z.]+")*)?)\}[},]/.exec(parts[1]);
+  if(!list)invalid();
+  return JSON.parse('['+list[1]+']');
+ }
+ const permissions=readList(config,'grants');
+ const declared=config.split('["manifest"]=');
+ if(declared.length!==2||JSON.stringify(readList(declared[1],'permissions').sort())!==JSON.stringify(permissions)||
+    permissions.some(k=>!rules.allowed.includes(k))||new Set(permissions).size!==permissions.length)invalid();
+ for(const [key,required] of [['input.focus','input.read'],['hud.notify','graphics.draw'],['graphics.assets','graphics.draw']])
+  if(permissions.includes(key)&&!permissions.includes(required))invalid();
+ const settings=permissions.some(k=>k.startsWith('storage.'));
+ if(settings!==!!header[1]||(settings&&!config.includes('["id"]="'+header[1]+'",["language"]=')))invalid();
+ return {filename,raw,text,manifest:{permissions},id:header[1]};
+}
+// The review uses the selected bytes throughout, including after asynchronous file reads.
+const $=id=>document.getElementById(id);
+let generation=0,plan=null;
+function reset(){
+ ++generation;plan=null;
+ $('pick').hidden=false;$('review').hidden=$('done').hidden=true;
+ $('approve').disabled=true;$('checks').replaceChildren();$('source').textContent='';
+ $('status').textContent='';document.querySelector('details').open=false;
+}
+async function load(files){
+ const count=files.length,file=files[0];
+ reset();
+ const selected=generation;
+ try{
+  if(count!==1)throw Error('Choose one exported script at a time.');
+  if(file.size>rules.limit)throw Error('This file exceeds the 1 MiB limit.');
+  const raw=new Uint8Array(await file.arrayBuffer());
+  if(generation!==selected)return;
+  plan=inspectMod(file.name,raw);
+  $('pick').hidden=true;$('review').hidden=false;
+  $('name').textContent=plan.filename;
+  $('info').textContent=Math.ceil(raw.length/1024)+' KiB · '+(plan.filename.endsWith('.luau')?'Luau':'Lua')+(plan.id?' · Settings '+plan.id:'');
+  $('source').textContent=plan.text;
+  const list=plan.manifest.permissions;
+  for(const key of list.length?list:[null]){
+   const label=document.createElement('label'),input=document.createElement('input'),span=document.createElement('span');
+   input.type='checkbox';
+   span.textContent=key?accessText[key]:'I reviewed the script. It requests no extra access.';
+   if(key){const small=document.createElement('small');small.textContent=key;span.append(small)}
+   label.append(input,span);$('checks').append(label);
+  }
+  $('checks').querySelector('input').focus({preventScroll:true});
+ }catch(error){if(generation===selected)$('status').textContent=error.message}
+}
+$('checks').onchange=()=>{$('approve').disabled=!!$('checks').querySelector('input:not(:checked)')};
+$('approve').onclick=async()=>{
+ if(!plan||$('approve').disabled||$('checks').querySelector('input:not(:checked)'))return;
+ const selected=generation;
+ $('approve').disabled=true;
+ $('status').textContent='';
+ try{
+  const zip=await PluginFiles.gameFiles(plan,rules.order,rules.advance);
+  if(selected!==generation||$('checks').querySelector('input:not(:checked)'))return;
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(zip);link.download=plan.filename.replace(/\.luau?$/,'-PS5.zip');
+  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),5000);
+  $('result').textContent=plan.filename+' and '+plan.filename+'.grant';
+  $('done').hidden=false;$('done').scrollIntoView({block:'nearest'});
+ }catch(error){if(selected===generation)$('status').textContent=error.message}
+ finally{if(selected===generation)$('approve').disabled=!!$('checks').querySelector('input:not(:checked)')}
+};
+$('choose').onclick=()=>$('file').click();
+$('replace').onclick=()=>{reset();$('file').click()};
+$('file').onchange=()=>{load($('file').files);$('file').value=''};
+document.ondragover=e=>{e.preventDefault();$('pick').classList.add('active')};
+document.ondragleave=()=>$('pick').classList.remove('active');
+document.ondrop=e=>{e.preventDefault();$('pick').classList.remove('active');load(e.dataTransfer.files)};
+</script>
+</body></html>

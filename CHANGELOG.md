@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Added **Share mod** to Studio. Authors can distribute one exported Lua or Luau file with the runtime included.
+- Added the standalone [Mod Installer](api/install.html) for Symbols v1 exports. Players can review access and create a personal PS5 ZIP locally without Studio. The script stays unchanged and the approval format remains compatible with Leonida Menu v0.7.1.
+
 ## 0.1.0 · Public Beta
 
 - Updated [Base Menu](examples/base-menu/main.luau) with nested pages, smooth scrolling, aligned selectors, layout and header settings, and a controller guide.

@@ -16,7 +16,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 LIST = "tools/preview_files.txt"
 # Review every path before updating this digest. Never populate a preview by walking a checkout.
-LIST_SHA256 = "3567d1bcf43f2e97b1c152a358b3ce55470a3e2dd22bebeb4fa4669e4d858660"
+LIST_SHA256 = "d825d46c4feeb50fbfcdc50135dda866e25c06c0fe9db8788f19484d8e40ec28"
 DIALS = {"samples/atlas/assets/dial.png", "samples/atlas-game/assets/dial.png"}
 DIAL_SHA256 = "6c50e9d7049a476dd6bb9341ea11e3f9d7d3245259872459e317fd5b46e5319c"
 ARTWORK = dict.fromkeys(DIALS, DIAL_SHA256)
@@ -38,7 +38,7 @@ PREFIX = "LeonidaSDK/"
 INDEX = "PREVIEW-SHA256.txt"
 MAX_FILE = 4 * 1024 * 1024
 MAX_TOTAL = 32 * 1024 * 1024
-STUDIO = ('tools/studio-analysis.js', 'tools/studio-editor.js', 'tools/studio-workspace.js', 'tools/studio.css')
+STUDIO = ('tools/plugin-files.js', 'tools/studio-analysis.js', 'tools/studio-editor.js', 'tools/studio-workspace.js', 'tools/studio.css')
 TEXT = {".md", ".txt", ".json", ".html", ".lua", ".luau", ".inc", ".py"}
 # Guard against accidental local paths or credential material in an approved text file.
 # These checks supplement source review. The inventory is not a signature.

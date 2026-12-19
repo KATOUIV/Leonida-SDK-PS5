@@ -8,6 +8,10 @@ Run these commands from the SDK directory using Python 3.10 or later. Export req
 
 **PS5 target for public beta 0.1.0.** Install Leonida Menu v0.7.1 with Lua4u v13 separately. Use Symbols v1 for GTA VI 1.0.2.1 in single-player story mode. A desktop export cannot establish compatibility with a specific host build. Pursuit v1 is available only in the simulator.
 
+## Share a finished export
+
+With Symbols v1, the exported `.lua` or `.luau` includes the runtime, local modules and any packed assets. Send just this file with its original name and notice. Players can use the [offline installer](../../api/install.html) to review access and download a personal ZIP. [Player instructions](start.md#share-a-mod) cover the process. Each player keeps their own approval private.
+
 ## Check the target and size
 
 Use the same `--profile` for inspection, simulation, planning, export and verification. The manifest does not save your profile. The exporter defaults to `symbols-v1`. The simulator defaults to the full simulator API. The display name in the manifest can include spaces. The exporter's `--name` is a file stem such as `HelloPanel`. Use 1–51 ASCII letters, digits, hyphens or underscores. Omit the extension and avoid reserved device names.

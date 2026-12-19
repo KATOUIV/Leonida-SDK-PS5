@@ -18,6 +18,7 @@ api/compatibility.md
 api/creator.json
 api/creator.md
 api/explorer.html
+api/install.html
 api/migration.json
 api/migration.md
 api/modules/AI.md
@@ -332,6 +333,7 @@ tests/test_export_plugin.py
 tests/test_game_art.py
 tests/test_hud_profile.py
 tests/test_inspect.py
+tests/test_installer.py
 tests/test_lua_limits.py
 tests/test_lua_package_check.py
 tests/test_map_preview.py
@@ -370,12 +372,14 @@ tools/directory.py
 tools/explorer.html
 tools/export_plugin.py
 tools/hourglass_check.py
+tools/install.html
 tools/lua_contract.py
 tools/manifest.py
 tools/map_preview.py
 tools/motion_data.py
 tools/native_guides.py
 tools/native_scan.py
+tools/plugin-files.js
 tools/png_data.py
 tools/png_module.py
 tools/port_plan.py
