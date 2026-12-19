@@ -2,7 +2,6 @@
 .github/ISSUE_TEMPLATE/bug.md
 .github/ISSUE_TEMPLATE/feature.md
 .github/pull_request_template.md
-.github/workflows/checks.yml
 .gitignore
 CHANGELOG.md
 CONTRIBUTING.md

@@ -16,7 +16,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 LIST = "tools/preview_files.txt"
 # Review every path before updating this digest. Never populate a preview by walking a checkout.
-LIST_SHA256 = "d825d46c4feeb50fbfcdc50135dda866e25c06c0fe9db8788f19484d8e40ec28"
+LIST_SHA256 = "c3aa1f86dbd2a548af6db28233685c049534449449cf1d81e47762498b03c003"
 DIALS = {"samples/atlas/assets/dial.png", "samples/atlas-game/assets/dial.png"}
 DIAL_SHA256 = "6c50e9d7049a476dd6bb9341ea11e3f9d7d3245259872459e317fd5b46e5319c"
 ARTWORK = dict.fromkeys(DIALS, DIAL_SHA256)
@@ -28,11 +28,10 @@ ARTWORK["docs/assets/badges/menu.svg"] = "4d17aa813fbd6a68a5b24e62d13d252280e7bb
 ARTWORK["docs/assets/badges/platform.svg"] = "e666594ddc1fd08fb35a2f956ecd23b7e613995b85b6830277655a3a08ce738b"
 ARTWORK["docs/assets/badges/sdk.svg"] = "9a18f87057bdaad6f085ca37b8e7309c0ff682a7ba600835ff4ec8280d88f8c4"
 ARTWORK["docs/assets/base-menu.png"] = "fe97d394c0f4d2a59fc587acb01b4b0cb225cb78e8aad9ba1e310e23afdd6cc6"
-# Only these reviewed repository files can have a leading dot or a workflow extension.
+# Only these reviewed repository files can have a leading dot.
 REPOSITORY_FILES = frozenset({
     ".gitattributes", ".gitignore", ".github/ISSUE_TEMPLATE/bug.md",
     ".github/ISSUE_TEMPLATE/feature.md", ".github/pull_request_template.md",
-    ".github/workflows/checks.yml",
 })
 PREFIX = "LeonidaSDK/"
 INDEX = "PREVIEW-SHA256.txt"
